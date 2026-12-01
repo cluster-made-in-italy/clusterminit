@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cluster Made in Italy — Ecosistema Provinciale di Vibo Valentia (Phygital &amp; Hub &amp; Spoke)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans (geometrico istituzionale) + Lora (editoriale comunitario) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ferroBrunito: '#262423',
+            granitoScuro: '#3D3937',
+            arenaria: '#FAF8F4',
+            tufoChiaro: '#F1ECE2',
+            bluTirreno: '#0F5C8C',
+            rossoTropea: '#A62639',
+            ocraTufo: '#B88B4A',
+            grigioGranito: '#6B665F',
+            verdeAbete: '#1F513B'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Lora"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       PALETTE CROMATICA TERRITORIALE — CLUSTER MADE IN ITALY (VIBO VALENTIA)
+       Blu Tirreno (#0F5C8C), Rosso Tropea (#A62639), Grigio Granito & Ocra Tufo
+       (#6B665F / #B88B4A), Verde Abete delle Serre (#1F513B), Ferro Brunito (#262423).
+       ========================================================================== */
+    :root {
+      --ferro-brunito: #262423;
+      --granito-scuro: #3D3937;
+      --arenaria: #FAF8F4;
+      --tufo-chiaro: #F1ECE2;
+      --blu-tirreno: #0F5C8C;
+      --rosso-tropea: #A62639;
+      --ocra-tufo: #B88B4A;
+      --grigio-granito: #6B665F;
+      --verde-abete: #1F513B;
+      --gradiente-vibo: linear-gradient(135deg, #0F5C8C 0%, #A62639 48%, #B88B4A 78%, #1F513B 100%);
+      --gradiente-tirreno-tropea: linear-gradient(135deg, #0F5C8C 0%, #A62639 100%);
+      --gradiente-vibo-soft: linear-gradient(135deg, rgba(15, 92, 140, 0.09) 0%, rgba(166, 38, 57, 0.09) 50%, rgba(31, 81, 59, 0.10) 100%);
+    }
+
+    body {
+      background-color: var(--arenaria);
+      color: var(--ferro-brunito);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .bg-cluster-vibo {
+      background: var(--gradiente-vibo);
+    }
+
+    .bg-tirreno-tropea {
+      background: var(--gradiente-tirreno-tropea);
+    }
+
+    .bg-cluster-soft {
+      background: var(--gradiente-vibo-soft);
+    }
+
+    .text-tirreno-tropea {
+      background: var(--gradiente-tirreno-tropea);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Geometrie modulari ispirate al Cluster Made in Italy */
+    .modular-cut-card {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
+    }
+
+    .modular-badge {
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    }
+
+    /* Slider Livello di Impegno Fisico (Soft -> Medio/Attivo -> Estremo) */
+    input[type="range"].vibo-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0F5C8C 0%, #B88B4A 50%, #1F513B 100%);
+      outline: none;
+    }
+
+    input[type="range"].vibo-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 4px solid #A62639;
+      box-shadow: 0 3px 10px rgba(38, 36, 35, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].vibo-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].vibo-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 4px solid #A62639;
+      box-shadow: 0 3px 10px rgba(38, 36, 35, 0.35);
+      cursor: pointer;
+    }
+
+    /* Animazioni SVG Mappa Phygital */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -36;
+      }
+    }
+
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.9);
+        opacity: 0.85;
+      }
+      70% {
+        transform: scale(1.75);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.75);
+        opacity: 0;
+      }
+    }
+
+    .corridor-flow-line {
+      stroke-dasharray: 8 5;
+      animation: dashFlow 1.7s linear infinite;
+    }
+
+    .decompression-line {
+      stroke-dasharray: 4 4;
+      animation: dashFlow 1.1s linear infinite;
+    }
+
+    .poi-pulse {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    .quadrant-zone {
+      transition: opacity 0.25s ease, fill-opacity 0.25s ease, stroke-width 0.25s ease;
+      cursor: pointer;
+    }
+
+    .quadrant-zone:hover {
+      fill-opacity: 0.30;
+    }
+
+    .poi-marker {
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.25s ease;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    .poi-marker:hover {
+      transform: scale(1.14);
+    }
+
+    /* Transizione tra le 5 viste */
+    .tab-panel {
+      display: none;
+      animation: fadeSlideIn 0.28s ease-out forwards;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1ECE2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C4BBA8;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3D3937;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#A62639] selection:text-white">
+
+  <!-- ========================================================================
+       BARRA SUPERIORE RIFERIMENTO METODOLOGICO ESCLUSIVO (CLUSTER MADE IN ITALY)
+       ======================================================================== -->
+  <div class="bg-[#262423] text-white text-xs border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div class="flex items-center gap-2 text-stone-300">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#B88B4A]"></span>
+        <span>Riferimento Metodologico Esclusivo (<code class="text-stone-200 bg-white/10 px-1.5 py-0.5 rounded">clusterminit.it</code>):</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <a href="./Strategia di Valorizzazione dei Territori Interni — Cluster Made in Italy.pdf" target="_blank" rel="noopener noreferrer"
+           title="Apre il Quaderno Metodologico del Cluster Tecnologico Nazionale Made in Italy"
+           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white font-medium transition border border-white/15">
+          <svg class="w-3.5 h-3.5 text-[#B88B4A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>Quaderno Metodologico Cluster Made in Italy</span>
+          <span class="text-[10px] opacity-75">↗</span>
+        </a>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-tirreno-tropea text-white font-medium shadow-sm">
+          <span>Applicazione Territoriale: Provincia di Vibo Valentia</span>
+        </span>
+        <button onclick="switchTab('tab-metodologia')" class="text-stone-300 hover:text-white underline underline-offset-2 text-[11px] ml-1">
+          Quadro Metodologico
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       HEADER ISTITUZIONALE: ENDORSED BRANDING CLUSTER MADE IN ITALY + VIBO VALENTIA
+       ======================================================================== -->
+  <header class="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-stone-200/90 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3.5 gap-3">
+        <!-- Segno Geometrico Modulare (Rete Territoriale Cluster Made in Italy) -->
+        <div class="flex items-center justify-between">
+          <button onclick="switchTab('tab-mappa')" class="flex items-center gap-3.5 text-left group focus:outline-none">
+            <div class="w-12 h-12 rounded-xl bg-tirreno-tropea p-2 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+              <svg viewBox="0 0 64 48" class="w-full h-full" aria-label="Segno Modulare Cluster Made in Italy Vibo Valentia">
+                <!-- Aggregazione geometrica modulare in rete (Costa - Altopiano - Montagna) -->
+                <polygon points="14,12 32,7 50,12 54,32 32,41 10,32" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.7" />
+                <line x1="32" y1="7" x2="32" y2="41" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.65" />
+                <line x1="14" y1="12" x2="54" y2="32" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.65" />
+                <line x1="50" y1="12" x2="10" y2="32" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.65" />
+                <circle cx="32" cy="7" r="4" fill="#FFFFFF" />
+                <circle cx="14" cy="12" r="3.5" fill="#FFFFFF" />
+                <circle cx="50" cy="12" r="3.5" fill="#FFFFFF" />
+                <circle cx="32" cy="24" r="4.5" fill="#FFFFFF" />
+                <circle cx="10" cy="32" r="3.5" fill="#FFFFFF" />
+                <circle cx="54" cy="32" r="3.5" fill="#FFFFFF" />
+                <circle cx="32" cy="41" r="4" fill="#FFFFFF" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold tracking-wider text-base sm:text-lg text-[#262423] uppercase leading-none">
+                  Costa degli Dei · Monte Poro · Serre
+                </span>
+                <span class="hidden sm:inline-block modular-badge bg-[#1F513B] text-white text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5">
+                  Cluster Made in Italy
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-2 text-xs text-stone-500 mt-1">
+                <span class="font-serif italic text-[#3D3937]">Endorsed by Cluster Tecnologico Nazionale Made in Italy</span>
+                <span class="text-stone-300">•</span>
+                <span class="font-semibold text-[#A62639]">«Dalla Costa degli Dei alle Serre: l’ingegno, la pietra e il bosco oltre i luoghi comuni»</span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Navigazione principale a 5 schede -->
+        <nav aria-label="Navigazione principale" class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          <button id="btn-tab-mappa" onclick="switchTab('tab-mappa')"
+                  class="nav-btn active whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-tirreno-tropea text-white shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+            <span>1. Mappa Phygital &amp; Hub &amp; Spoke</span>
+          </button>
+
+          <button id="btn-tab-matrice" onclick="switchTab('tab-matrice')"
+                  class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#3D3937] hover:bg-stone-100 transition">
+            2. Matrice Identitaria &amp; Toolkit
+          </button>
+
+          <button id="btn-tab-rete" onclick="switchTab('tab-rete')"
+                  class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#3D3937] hover:bg-stone-100 transition">
+            3. Rete &amp; Infrastruttura Phygital
+          </button>
+
+          <button id="btn-tab-flussi" onclick="switchTab('tab-flussi')"
+                  class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#3D3937] hover:bg-stone-100 transition">
+            4. Decongestione &amp; 12 Mesi
+          </button>
+
+          <button id="btn-tab-metodologia" onclick="switchTab('tab-metodologia')"
+                  class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#3D3937] hover:bg-stone-100 transition">
+            5. Metodologia Cluster
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast di notifica inline -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#262423] text-white px-4 py-3 rounded-2xl shadow-xl border border-white/15 flex items-center gap-3 text-xs sm:text-sm">
+    <span class="w-2.5 h-2.5 rounded-full bg-[#B88B4A] shrink-0"></span>
+    <span id="toast-message">Azione completata.</span>
+  </div>
+
+  <!-- ========================================================================
+       CONTENUTO PRINCIPALE: 5 SEZIONI SCHEMATICHE E INTERATTIVE
+       ======================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ======================================================================
+         PAGINA 1: SIMULATORE INTERATTIVO MAPPA PHYGITAL & ECOSISTEMA HUB & SPOKE
+         ====================================================================== -->
+    <section id="tab-mappa" class="tab-panel active space-y-6">
+
+      <!-- Banner Introduttivo & Metriche Live -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-3xl">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0F5C8C]">
+            <span>Cerniera Territoriale Dal Tirreno alle Serre (&lt; 45 km) • Modello Cluster Made in Italy</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#262423] tracking-tight">
+            Mappa Phygital Schematica &amp; Rete Interconnessa della Provincia di Vibo Valentia
+          </h1>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            Superamento della polarizzazione tra sovraffollamento estivo costiero e marginalità dei borghi interni: <strong class="text-[#262423]">4 Hub principali</strong> ridistribuiscono i flussi verso l’altopiano agro-pastorale del <strong class="text-[#A62639]">Monte Poro</strong>, l’Oasi del <strong class="text-[#0F5C8C]">Lago Angitola</strong> e le foreste monumentali delle <strong class="text-[#1F513B]">Serre</strong> lungo <strong class="text-[#262423]">4 corridoi tematici</strong>.
+          </p>
+        </div>
+
+        <!-- Indicatori sintetici reattivi -->
+        <div class="grid grid-cols-3 gap-2.5 shrink-0">
+          <div class="bg-[#FAF8F4] border border-stone-200 rounded-2xl px-3.5 py-2.5 text-center">
+            <div id="stat-active-pois" class="text-xl sm:text-2xl font-extrabold text-tirreno-tropea">10 / 10</div>
+            <div class="text-[11px] font-medium text-stone-500">Nodi POI Attivi</div>
+          </div>
+          <div class="bg-[#FAF8F4] border border-stone-200 rounded-2xl px-3.5 py-2.5 text-center">
+            <div id="stat-corridors" class="text-xl sm:text-2xl font-extrabold text-[#0F5C8C]">4</div>
+            <div class="text-[11px] font-medium text-stone-500">Corridoi Tematici</div>
+          </div>
+          <div class="bg-[#FAF8F4] border border-stone-200 rounded-2xl px-3.5 py-2.5 text-center">
+            <div id="stat-altimetry" class="text-xl sm:text-2xl font-extrabold text-[#1F513B]">0–1.423m</div>
+            <div class="text-[11px] font-medium text-stone-500">Gradiente DEM</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANNELLO DI CONTROLLO INTERATTIVO (FILTRI QUADRANTE, IMPEGNO FISICO, SCENARIO 12 MESI) -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-100">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-tirreno-tropea text-white flex items-center justify-center font-bold text-xs shadow-sm">3D</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#262423]">Regia Territoriale Phygital — Filtri di Esplorazione e Decongestione</h2>
+              <p class="text-xs text-stone-500">Seleziona quadrante morfologico, livello di impegno fisico (Tassonomia Cluster) e scenario stagionale/flussi.</p>
+            </div>
+          </div>
+          <button onclick="resetSimulator()" class="self-start sm:self-auto text-xs font-semibold text-[#262423] hover:text-[#A62639] bg-stone-100 hover:bg-stone-200/70 px-3 py-1.5 rounded-xl transition">
+            Ripristina Rete Completa
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- 1. Filtro Quadrante Morfologico (5 col) -->
+          <div class="lg:col-span-5 space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#262423]">
+              1. Quadrante Morfologico (Mappa 3D Schematica)
+            </label>
+            <div class="flex flex-wrap gap-1.5" id="quadrant-filters">
+              <button data-quadrant="all" onclick="setQuadrant('all')"
+                      class="quad-btn active px-3 py-1.5 rounded-xl text-xs font-bold bg-[#262423] text-white transition">
+                Tutta la Provincia (4)
+              </button>
+              <button data-quadrant="costa" onclick="setQuadrant('costa')"
+                      class="quad-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-[#0F5C8C] hover:bg-stone-200 transition">
+                1. Costa degli Dei &amp; Capo Vaticano
+              </button>
+              <button data-quadrant="poro" onclick="setQuadrant('poro')"
+                      class="quad-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-[#A62639] hover:bg-stone-200 transition">
+                2. Monte Poro &amp; Valle Mesima
+              </button>
+              <button data-quadrant="angitola" onclick="setQuadrant('angitola')"
+                      class="quad-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-[#8F6830] hover:bg-stone-200 transition">
+                3. Vibo &amp; Valle Angitola
+              </button>
+              <button data-quadrant="serre" onclick="setQuadrant('serre')"
+                      class="quad-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-[#1F513B] hover:bg-stone-200 transition">
+                4. Altopiano &amp; Foreste Serre
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Slider Livello di Impegno Fisico (3 col) -->
+          <div class="lg:col-span-3 space-y-2 bg-[#FAF8F4] p-3.5 rounded-2xl border border-stone-200/80">
+            <div class="flex items-center justify-between">
+              <label for="intensity-slider" class="text-xs font-bold uppercase tracking-wider text-[#262423]">
+                2. Impegno Fisico Asset
+              </label>
+              <span id="intensity-badge" class="text-xs font-extrabold text-[#A62639] bg-white px-2 py-0.5 rounded-lg border border-stone-200">
+                50 • Medio/Attivo
+              </span>
+            </div>
+            <input id="intensity-slider" type="range" min="0" max="100" value="50" step="5"
+                   oninput="setIntensity(this.value)" class="vibo-slider" />
+            <div class="flex justify-between text-[11px] font-medium text-stone-500">
+              <span>0 Soft / Borghi</span>
+              <span>100 Estremo / Serre</span>
+            </div>
+          </div>
+
+          <!-- 3. Selettore Scenario Flussi & Stagionalità 12 Mesi (4 col) -->
+          <div class="lg:col-span-4 space-y-2">
+            <label for="scenario-select" class="block text-xs font-bold uppercase tracking-wider text-[#262423]">
+              3. Governance Flussi &amp; Stagionalità (12 Mesi)
+            </label>
+            <select id="scenario-select" onchange="setScenario(this.value)"
+                    class="w-full rounded-2xl border border-stone-300 bg-[#FAF8F4] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#262423] focus:outline-none focus:ring-2 focus:ring-[#A62639]">
+              <option value="peak">Decongestione Estiva (Load Balancing 15–30 min)</option>
+              <option value="spring_autumn">Primavera &amp; Autunno (Affruntata, Cipolla IGP, Funghi &amp; Pecorino DOP)</option>
+              <option value="winter">Inverno Lento (Certosa Serre, 'Nduja, Pignate &amp; Tartufo di Pizzo)</option>
+              <option value="intermodal">Accessibilità Intermodale (Ferrovia Tirrenica + Lamezia + SS 182)</option>
+            </select>
+            <p id="scenario-summary" class="text-[11px] text-stone-600 leading-snug">
+              Fasce orarie su Tropea, Capo Vaticano e Castello Murat di Pizzo; decompressione entro 15–30 min verso Zungri, Monte Poro, Oasi Angitola, Soriano Calabro e Parco delle Serre.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRIGLIA PRINCIPALE: MAPPA SVG PROVINCIA DI VIBO VALENTIA (SX) + SCHEDA NODO POI (DX) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+        <!-- COLONNA SINISTRA (7 col): MAPPA SCHEMATICA DELLA PROVINCIA DI VIBO VALENTIA -->
+        <div class="xl:col-span-7 bg-white rounded-3xl p-4 sm:p-5 border border-stone-200/90 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F5C8C]">Plastico Digitale Orientativo • 4 Quadranti &amp; 4 Corridoi</span>
+              <h3 class="text-base sm:text-lg font-bold text-[#262423]">Provincia di Vibo Valentia — Dal Tirreno (0 m) alle Serre (1.423 m)</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-stone-600 bg-[#FAF8F4] px-3 py-1.5 rounded-xl border border-stone-200">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-[#262423] rotate-45 inline-block"></span> 4 Hub Principali
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-tirreno-tropea"></span> 10 Nodi Spoke
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-4 h-0.5 bg-[#A62639] inline-block"></span> Corridoi Tematici
+              </span>
+            </div>
+          </div>
+
+          <!-- Contenitore SVG Responsivo -->
+          <div class="relative w-full rounded-2xl overflow-hidden border border-stone-200 bg-[#F4EFE6]">
+            <svg id="vibo-map-svg" viewBox="0 0 840 660" class="w-full h-auto block select-none" role="img" aria-label="Mappa schematica interattiva della Provincia di Vibo Valentia">
+              <defs>
+                <linearGradient id="svgTirrenoTropea" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0F5C8C" />
+                  <stop offset="55%" stop-color="#A62639" />
+                  <stop offset="100%" stop-color="#1F513B" />
+                </linearGradient>
+
+                <linearGradient id="svgMarTirreno" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#B9D9EE" />
+                  <stop offset="100%" stop-color="#DCECF6" />
+                </linearGradient>
+
+                <pattern id="topoVibo" width="72" height="72" patternUnits="userSpaceOnUse">
+                  <path d="M0 36 Q 18 22, 36 36 T 72 36" fill="none" stroke="#E2DACB" stroke-width="0.9" />
+                  <path d="M0 64 Q 22 50, 44 64 T 72 64" fill="none" stroke="#E8E1D3" stroke-width="0.7" />
+                </pattern>
+
+                <filter id="pinShadow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#262423" flood-opacity="0.28" />
+                </filter>
+              </defs>
+
+              <!-- Sfondo Territoriale -->
+              <rect width="840" height="660" fill="#F5F1E8" />
+              <rect width="840" height="660" fill="url(#topoVibo)" />
+
+              <!-- MAR TIRRENO (Settore Ovest / Nord-Ovest / Sud-Ovest - Golfo di Sant'Eufemia & Costa degli Dei) -->
+              <path d="M 0,0 L 425,0 L 395,85 L 345,145 L 255,195 L 175,235 L 95,295 L 65,355 L 125,405 L 175,465 L 145,565 L 110,660 L 0,660 Z"
+                    fill="url(#svgMarTirreno)" />
+              <!-- Linea di costa tirrenica (Costa degli Dei) -->
+              <path d="M 425,0 L 395,85 L 345,145 L 255,195 L 175,235 L 95,295 L 65,355 L 125,405 L 175,465 L 145,565 L 110,660"
+                    fill="none" stroke="#0F5C8C" stroke-width="2.6" opacity="0.72" />
+
+              <!-- Etichette Geografiche di Confine & Mare -->
+              <text x="28" y="135" fill="#0F5C8C" font-size="13" font-weight="800" letter-spacing="2.8" opacity="0.8">MAR TIRRENO</text>
+              <text x="18" y="153" fill="#0F5C8C" font-size="9.5" font-weight="700" letter-spacing="1.2">GOLFO DI S. EUFEMIA</text>
+              <text x="16" y="455" fill="#0F5C8C" font-size="9.5" font-weight="700" letter-spacing="1.1">PARCO MARINO</text>
+              <text x="16" y="468" fill="#0F5C8C" font-size="9.5" font-weight="700" letter-spacing="1.1">COSTA DEGLI DEI</text>
+
+              <text x="485" y="32" fill="#8C8378" font-size="10.5" font-weight="700" letter-spacing="2">PROVINCIA DI CATANZARO</text>
+              <text x="435" y="575" fill="#8C8378" font-size="10.5" font-weight="700" letter-spacing="2">PROVINCIA DI REGGIO CALABRIA</text>
+
+              <!-- ============================================================
+                   I 4 QUADRANTI MORFOLOGICI DELLA PROVINCIA DI VIBO VALENTIA
+                   ============================================================ -->
+              <!-- Quadrante 1: Costa degli Dei e Capo Vaticano (Ovest / Fascia Tirrenica) -->
+              <path id="zone-costa" onclick="setQuadrant('costa')"
+                    class="quadrant-zone"
+                    d="M 385,95 L 345,145 L 255,195 L 175,235 L 95,295 L 65,355 L 125,405 L 175,465 L 155,545 L 235,535 L 230,385 L 245,275 L 395,165 Z"
+                    fill="#0F5C8C" fill-opacity="0.17" stroke="#0F5C8C" stroke-width="2" />
+
+              <!-- Quadrante 3: Vibo Capoluogo e Valle dell'Angitola (Nord / Nord-Est) -->
+              <path id="zone-angitola" onclick="setQuadrant('angitola')"
+                    class="quadrant-zone"
+                    d="M 395,85 L 595,75 L 625,195 L 445,255 L 325,245 L 345,145 Z"
+                    fill="#B88B4A" fill-opacity="0.18" stroke="#B88B4A" stroke-width="2" />
+
+              <!-- Quadrante 2: Altopiano del Monte Poro e Valle del Mesima (Centro-Ovest / Sud-Ovest) -->
+              <path id="zone-poro" onclick="setQuadrant('poro')"
+                    class="quadrant-zone"
+                    d="M 245,275 L 325,245 L 445,255 L 455,445 L 235,535 L 230,385 Z"
+                    fill="#A62639" fill-opacity="0.15" stroke="#A62639" stroke-width="2" />
+
+              <!-- Quadrante 4: Altopiano e Foreste delle Serre (Est / Sud-Est fino a 1.423 m) -->
+              <path id="zone-serre" onclick="setQuadrant('serre')"
+                    class="quadrant-zone"
+                    d="M 445,255 L 625,195 L 755,275 L 735,495 L 535,535 L 455,445 Z"
+                    fill="#1F513B" fill-opacity="0.18" stroke="#1F513B" stroke-width="2" />
+
+              <!-- Etichette dei 4 Quadranti -->
+              <g pointer-events="none" font-weight="800" font-size="10" letter-spacing="0.6">
+                <text x="108" y="330" fill="#0B466B">1. COSTA DEGLI DEI</text>
+                <text x="108" y="342" fill="#0B466B" font-size="9">&amp; CAPO VATICANO</text>
+
+                <text x="255" y="310" fill="#851D2C">2. ALTOPIANO MONTE PORO</text>
+                <text x="255" y="322" fill="#851D2C" font-size="9">&amp; VALLE DEL MESIMA</text>
+
+                <text x="432" y="102" fill="#7D5B29">3. VIBO CAPOLUOGO &amp; VALLE ANGITOLA</text>
+
+                <text x="535" y="245" fill="#173D2C">4. ALTOPIANO &amp; FORESTE DELLE SERRE</text>
+                <text x="535" y="257" fill="#173D2C" font-size="9">(Monte Pecoraro 1.423 m)</text>
+              </g>
+
+              <!-- ============================================================
+                   IDROGRAFIA E ZONE UMIDE: LAGO ANGITOLA & FIUME MESIMA
+                   ============================================================ -->
+              <g fill="none" stroke="#2A7AA8" stroke-linecap="round" opacity="0.78">
+                <!-- Fiume Angitola (dalle Serre all'Oasi Lago Angitola fino al Tirreno) -->
+                <path d="M 595,145 Q 505,155 445,152 T 365,132" stroke-width="3.4" />
+                <!-- Fiume Mesima (dalle Serre verso la piana sud-occidentale) -->
+                <path d="M 565,345 Q 445,405 345,465 T 215,545" stroke-width="3.6" />
+              </g>
+              <!-- Oasi Naturalistica Lago Angitola (Zona Umida Ramsar) -->
+              <ellipse cx="445" cy="152" rx="21" ry="10" transform="rotate(-10 445 152)" fill="#1D6FA0" opacity="0.88" />
+              <text x="415" y="136" fill="#185275" font-size="9" font-weight="800">Oasi Lago Angitola (Ramsar)</text>
+              <text x="348" y="452" fill="#1D6FA0" font-size="9" font-weight="700" transform="rotate(-28 348,452)">Fiume Mesima</text>
+
+              <!-- ============================================================
+                   INFRASTRUTTURA INTERMODALE (AEROPORTO SUF, A2, SS 182)
+                   ============================================================ -->
+              <g pointer-events="none">
+                <!-- Gateway Aeroporto Internazionale di Lamezia Terme (SUF - 25 min) -->
+                <rect x="335" y="46" width="146" height="20" rx="6" fill="#262423" />
+                <text x="408" y="59" text-anchor="middle" fill="#E3C565" font-size="8.5" font-weight="800">✈ Hub Lamezia SUF (25 min)</text>
+
+                <!-- Asse SS 182 Trasversale delle Serre (Vibo Valentia <-> Soriano <-> Serra San Bruno) -->
+                <path d="M 335,215 Q 435,265 510,295 T 625,335" fill="none" stroke="#6E655F" stroke-width="2.1" stroke-dasharray="3 3" opacity="0.75" />
+                <text x="425" y="258" fill="#574F4A" font-size="8.5" font-weight="800" transform="rotate(19 425,258)">SS 182 Trasversale delle Serre</text>
+              </g>
+
+              <!-- ============================================================
+                   I 4 HUB PRINCIPALI (CERNIERE DELL'ECOSISTEMA VIBONESE)
+                   ============================================================ -->
+              <g pointer-events="none">
+                <!-- HUB 1: Tropea & Capo Vaticano (Ricadi) -->
+                <rect x="94" y="344" width="12" height="12" transform="rotate(45 100 350)" fill="#262423" stroke="#0F5C8C" stroke-width="2.5" />
+                <text x="22" y="378" fill="#262423" font-size="9.5" font-weight="800">HUB 1: Tropea</text>
+                <text x="22" y="389" fill="#0F5C8C" font-size="8.5" font-weight="700">&amp; Capo Vaticano</text>
+
+                <!-- HUB 2: Pizzo & Vibo Marina -->
+                <rect x="369" y="134" width="12" height="12" transform="rotate(45 375 140)" fill="#262423" stroke="#B88B4A" stroke-width="2.5" />
+                <text x="262" y="135" fill="#262423" font-size="9.5" font-weight="800">HUB 2: Pizzo</text>
+                <text x="262" y="146" fill="#8F6830" font-size="8.5" font-weight="700">&amp; Vibo Marina</text>
+
+                <!-- HUB 3: Vibo Valentia Capoluogo & Mileto -->
+                <rect x="329" y="209" width="12" height="12" transform="rotate(45 335 215)" fill="#262423" stroke="#A62639" stroke-width="2.5" />
+                <text x="242" y="210" fill="#262423" font-size="9.5" font-weight="800">HUB 3: Vibo</text>
+                <text x="242" y="221" fill="#A62639" font-size="8.5" font-weight="700">Capoluogo</text>
+
+                <!-- HUB 4: Serra San Bruno & Mongiana -->
+                <rect x="619" y="329" width="12" height="12" transform="rotate(45 625 335)" fill="#262423" stroke="#1F513B" stroke-width="2.5" />
+                <text x="642" y="333" fill="#262423" font-size="9.5" font-weight="800">HUB 4: Serra S. Bruno</text>
+                <text x="642" y="344" fill="#1F513B" font-size="8.5" font-weight="700">&amp; Mongiana</text>
+              </g>
+
+              <!-- ============================================================
+                   CONNESSIONI DINAMICHE (4 CORRIDOI TEMATICI & DECOMPRESSIONE)
+                   ============================================================ -->
+              <g id="dynamic-corridors-layer" pointer-events="none">
+                <!-- Popolato dinamicamente via JS -->
+              </g>
+
+              <!-- ============================================================
+                   BARRA INFERIORE INTERMODALE (FERROVIA TIRRENICA & SS 182 GPX)
+                   ============================================================ -->
+              <g transform="translate(85, 596)">
+                <rect x="0" y="0" width="670" height="48" rx="14" fill="#262423" />
+                <text x="18" y="19" fill="#B88B4A" font-size="9.5" font-weight="800" letter-spacing="1.2">
+                  ARCHITETTURA ACCESSO INTERMODALE • CLUSTER MADE IN ITALY
+                </text>
+                <text x="18" y="36" fill="#FAF8F4" font-size="10.2" font-weight="600">
+                  ✈ Lamezia SUF (25 min) + 🚆 Ferrovia Tirrenica (Vibo-Pizzo · Tropea · Ricadi · Nicotera) + 🚌 A2, SS 182 &amp; Ciclovia Parchi GPX
+                </text>
+              </g>
+
+              <!-- ============================================================
+                   MARKER INTERATTIVI DEI 10 NODI POI (GENERATI VIA JS)
+                   ============================================================ -->
+              <g id="poi-markers-layer">
+                <!-- Popolato dinamicamente via JS -->
+              </g>
+            </svg>
+          </div>
+
+          <!-- Accesso rapido ai 10 Nodi POI -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+              Seleziona uno dei 10 Nodi dell'Ecosistema Provinciale di Vibo Valentia:
+            </div>
+            <div id="poi-quick-pills" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              <!-- Popolato dinamicamente via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- COLONNA DESTRA (5 col): SCHEDA OPERATIVA DEL NODO POI SELEZIONATO -->
+        <div class="xl:col-span-5 space-y-5">
+          <article id="poi-detail-card" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-md modular-cut-card space-y-4">
+            <!-- Popolato dinamicamente da renderPoiDetail() -->
+          </article>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           MINI-SIMULATORE: CO-PILOTA NARRATIVO & KIT CO-MARKETING DI FILIERA
+           ====================================================================== -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-stone-200/90 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-stone-100">
+          <div>
+            <span class="modular-badge inline-block bg-cluster-soft text-[#A62639] text-[11px] font-bold uppercase tracking-wider px-3 py-1 mb-1">
+              Kit di Co-Marketing di Filiera &amp; Registro Comunitario
+            </span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-[#262423]">
+              Generatore di Etichette Narrate &amp; Schede Bottega (Prima Persona Plurale Comunitaria)
+            </h3>
+            <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+              Coerentemente con la metodologia del Cluster Made in Italy, la narrazione abbandona il registro impersonale per affidare il racconto ai maestri pipai di Brognaturo, ai vasai di Gerocarne, ai casari del Monte Poro, ai coltivatori della Cipolla Rossa di Tropea IGP e ai mastri gelatai di Pizzo.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Input attore locale (5 col) -->
+          <div class="lg:col-span-5 space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#262423]">
+              Seleziona una filiera o inserisci una nota di bottega/azienda:
+            </label>
+            <div class="grid grid-cols-2 gap-2" id="copilot-presets">
+              <button onclick="selectCopilotPreset(0)" class="preset-btn text-left p-2.5 rounded-xl border border-[#A62639] bg-cluster-soft text-xs font-bold text-[#262423] transition">
+                🪈 Maestro Pipaio (Brognaturo)
+              </button>
+              <button onclick="selectCopilotPreset(1)" class="preset-btn text-left p-2.5 rounded-xl border border-stone-200 bg-[#FAF8F4] hover:bg-stone-100 text-xs font-semibold text-[#262423] transition">
+                🧅 Cipolla Rossa IGP (Tropea)
+              </button>
+              <button onclick="selectCopilotPreset(2)" class="preset-btn text-left p-2.5 rounded-xl border border-stone-200 bg-[#FAF8F4] hover:bg-stone-100 text-xs font-semibold text-[#262423] transition">
+                🧀 Pecorino Monte Poro DOP
+              </button>
+              <button onclick="selectCopilotPreset(3)" class="preset-btn text-left p-2.5 rounded-xl border border-stone-200 bg-[#FAF8F4] hover:bg-stone-100 text-xs font-semibold text-[#262423] transition">
+                🏺 Vasai Pignate (Gerocarne)
+              </button>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="copilot-raw-input" class="block text-xs font-semibold text-stone-600">
+                Nota grezza del produttore / artigiano / custode:
+              </label>
+              <textarea id="copilot-raw-input" rows="4"
+                        class="w-full rounded-2xl border border-stone-300 bg-[#FAF8F4] p-3 text-xs sm:text-sm text-[#262423] focus:outline-none focus:ring-2 focus:ring-[#A62639]"></textarea>
+            </div>
+
+            <button onclick="runCopilotTransform()"
+                    class="w-full py-2.5 px-4 rounded-xl bg-tirreno-tropea hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <span>Genera Etichetta Narrata &amp; Scheda Filiera</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Output Kit Co-Marketing (7 col) -->
+          <div class="lg:col-span-7 bg-[#FAF8F4] rounded-2xl p-4 sm:p-5 border border-stone-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#262423] text-white text-[11px] font-bold">Kit Co-Marketing Cluster</span>
+                <span id="copilot-theme-tag" class="px-2.5 py-0.5 rounded-lg bg-white border border-stone-200 text-[#A62639] text-[11px] font-bold">
+                  Manifattura &amp; Artigianato
+                </span>
+              </div>
+              <button onclick="copyCopilotOutput()" class="text-xs font-bold text-[#262423] hover:text-[#A62639] bg-white px-3 py-1 rounded-lg border border-stone-200 transition">
+                Copia Etichetta Narrata
+              </button>
+            </div>
+
+            <div class="bg-white rounded-xl p-3.5 border border-stone-200/80 space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                Registro Narrativo Comunitario • Prima Persona Plurale («Noi custodiamo / Noi lavoriamo»)
+              </div>
+              <p id="copilot-out-it" class="font-serif text-sm sm:text-base text-[#262423] leading-relaxed"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white rounded-xl p-3 border border-stone-200/80 space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#0F5C8C]">Certificato &amp; Abbinamento Passaporto Digitale</div>
+                <p id="copilot-out-cert" class="text-xs text-stone-700 leading-relaxed"></p>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-stone-200/80 space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#1F513B]">Pacchetto Esperienziale Collegato</div>
+                <p id="copilot-out-pack" class="text-xs text-stone-700 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+              <span class="font-bold text-[#A62639]">Endorsed Branding: Cluster Tecnologico Nazionale Made in Italy</span>
+              <span class="text-[#1F513B] font-semibold">✓ Conversione visita culturale → acquisto in bottega</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGINA 2: 01. MATRICE IDENTITARIA & 02. BRANDING TOOLKIT
+         ====================================================================== -->
+    <section id="tab-matrice" class="tab-panel space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-3">
+        <span class="modular-badge inline-block bg-tirreno-tropea text-white text-xs font-bold uppercase tracking-wider px-3 py-1">
+          Fasi 01 e 02 • Metodologia Cluster Made in Italy
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#262423]">
+          Matrice Identitaria, Genius Loci e Toolkit Operativo di Vibo Valentia
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 max-w-4xl leading-relaxed">
+          Allineamento del Comune capoluogo, dei comuni costieri, collinari e montani, dell’Ente Parco delle Serre, dei consorzi di tutela, delle imprese artigiane e agroalimentari e delle comunità residenti attorno a quattro pilastri valoriali coerenti con il posizionamento del Made in Italy.
+        </p>
+      </div>
+
+      <!-- I 4 Pilastri Valoriali -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-xl bg-[#A62639]/10 text-[#A62639] text-xs font-extrabold">Pilastro 01</span>
+            <span class="text-xs font-semibold text-stone-400">Comunità, Certosa &amp; Riti</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-[#262423]">Autenticità Vivente</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Presidio attivo delle comunità rurali, artigiane e monastiche dell’entroterra vibonese — dalla continuità spirituale e silenziosa della <strong>Certosa di Serra San Bruno</strong> ai riti comunitari della Settimana Santa e dell’<em>Affruntata</em> (Vibo Valentia, Mileto, Soriano Calabro, Sant’Onofrio), fino alla memoria marinara delle tonnare di Pizzo e Bivona e alle consuetudini agro-pastorali del Monte Poro.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-xl bg-[#B88B4A]/15 text-[#7D5B29] text-xs font-extrabold">Pilastro 02</span>
+            <span class="text-xs font-semibold text-stone-400">Botteghe, Ferriere &amp; DOP/IGP</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-[#262423]">Eccellenza del Saper Fare e Filiere Identitarie</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Pipe in radica di erica arborea a <strong>Brognaturo</strong>, arte dei vasai e delle <em>pignate</em> in terracotta a <strong>Gerocarne</strong>, intreccio del vimini a <strong>Soriano Calabro</strong>, lavorazione del granito tra <strong>Parghelia, Zambrone e le Serre</strong>, ceramiche preitaliche a <strong>Caria (Drapia)</strong> e archeologia siderurgica delle <strong>Reali Ferriere di Mongiana</strong>, insieme a <strong>Cipolla Rossa di Tropea IGP</strong>, <strong>Pecorino del Monte Poro DOP</strong>, <strong>’Nduja di Spilinga</strong> e <strong>Tartufo e Tonno di Pizzo</strong>.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-xl bg-[#0F5C8C]/10 text-[#0F5C8C] text-xs font-extrabold">Pilastro 03</span>
+            <span class="text-xs font-semibold text-stone-400">Gradiente 0 – 1.423 m</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-[#262423]">Spettacolarità Diffusa</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Tutela attiva e fruizione regolamentata di un gradiente ecologico straordinario che abbraccia le acque cristalline e le baie del <strong>Parco Marino Regionale «Costa degli Dei»</strong> (Capo Vaticano, Tropea, Zambrone, Briatico, Pizzo), la biodiversità avifaunistica dell’<strong>Oasi Naturalistica Lago Angitola</strong> (zona umida Ramsar), i terrazzamenti rurali del <strong>Monte Poro</strong> e le foreste monumentali del <strong>Parco Naturale Regionale delle Serre</strong> (Bosco Archiforo, Riserva Marchesale, Monte Pecoraro).
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-xl bg-[#1F513B]/10 text-[#1F513B] text-xs font-extrabold">Pilastro 04</span>
+            <span class="text-xs font-semibold text-stone-400">Hipponion · Normanni · Certosa</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-[#262423]">Profondità Culturale</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Stratificazione storica tra la polis magno-greca di <strong>Hipponion</strong> (Vibo Valentia) e <strong>Medma</strong> (Nicotera), il municipium romano di <strong>Valentia</strong>, l’insediamento rupestre bizantino delle <strong>Grotte degli Sbariati di Zungri</strong>, la capitale normanna di <strong>Mileto</strong> (Ruggero I d’Altavilla), il <strong>Castello Normanno-Svevo di Vibo</strong>, il <strong>Castello Murat</strong> e <strong>Piedigrotta a Pizzo</strong>, San Domenico a Soriano, la <strong>Certosa di Serra San Bruno</strong> e le Ferriere di Mongiana.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tabella delle 4 Dimensioni Identitarie -->
+      <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm overflow-x-auto">
+        <h3 class="text-lg font-extrabold text-[#262423] mb-4">Matrice delle Quattro Dimensioni Identitarie (Comprensorio Vibonese)</h3>
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b-2 border-stone-200 text-[#262423]">
+              <th class="py-3 px-4 font-extrabold">Dimensione Identitaria</th>
+              <th class="py-3 px-4 font-extrabold">Principio Strategico</th>
+              <th class="py-3 px-4 font-extrabold">Espressione nel Comprensorio Vibonese</th>
+              <th class="py-3 px-4 font-extrabold">Valore nel Cluster Made in Italy</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100 text-stone-700">
+            <tr>
+              <td class="py-3 px-4 font-bold text-[#0F5C8C]">Patrimonio Naturale</td>
+              <td class="py-3 px-4">Tutela attiva e fruizione responsabile</td>
+              <td class="py-3 px-4">Parco Marino Costa degli Dei e Capo Vaticano, Oasi Lago Angitola, Altopiano del Monte Poro, Parco Naturale Regionale delle Serre (Bosco Archiforo)</td>
+              <td class="py-3 px-4 font-semibold">Sostenibilità ambientale, capitale naturale intatto e biodiversità marino-montana</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-[#262423]">Cultura &amp; Memoria</td>
+              <td class="py-3 px-4">Connessione tra mondo antico, Medioevo e ingegno</td>
+              <td class="py-3 px-4">Hipponion e Castello Normanno-Svevo (Vibo Valentia), Mileto Antica, Grotte degli Sbariati (Zungri), Certosa di Serra San Bruno, Reali Ferriere di Mongiana</td>
+              <td class="py-3 px-4 font-semibold">Eredità umanistica, spirituale e proto-industriale policentrica</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-[#7D5B29]">Manifattura &amp; Artigianato</td>
+              <td class="py-3 px-4">Valorizzazione del gesto tecnico e creativo</td>
+              <td class="py-3 px-4">Pipe in radica di Brognaturo, terracotta di Gerocarne, vimini di Soriano Calabro, granito di Parghelia/Serre, archeologia industriale di Mongiana</td>
+              <td class="py-3 px-4 font-semibold">Qualità costruttiva, ingegno materiale e design territoriale</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-[#A62639]">Enogastronomia</td>
+              <td class="py-3 px-4">Filiera corta e biodiversità agricola</td>
+              <td class="py-3 px-4">Cipolla Rossa di Tropea IGP, Pecorino del Monte Poro DOP, ’Nduja di Spilinga, Tartufo e Tonno di Pizzo, funghi, castagne e miele delle Serre</td>
+              <td class="py-3 px-4 font-semibold">Cultura del cibo, tracciabilità certificata e ospitalità identitaria</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Branding Strategy, Palette Cromatica e Tassonomia Standardizzata in 6 Categorie -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Endorsed Branding & Palette (5 col) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#A62639]">Endorsed Branding &amp; Sistema Visivo</span>
+          <h3 class="text-lg font-extrabold text-[#262423]">Palette Cromatica Territoriale</h3>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            La credibilità internazionale del <strong>Cluster Made in Italy</strong> garantisce qualità, ricerca e autenticità; il brand territoriale esprime la scoperta lenta: <em>«Dalla Costa degli Dei alle Serre: l’ingegno, la pietra e il bosco oltre i luoghi comuni»</em>.
+          </p>
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF8F4] border border-stone-200">
+              <span class="w-8 h-8 rounded-lg bg-[#0F5C8C] shrink-0"></span>
+              <div>
+                <div class="font-bold text-[#262423]">Blu Tirreno (#0F5C8C)</div>
+                <div class="text-stone-500">Fondali di Capo Vaticano, Tropea e Pizzo</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF8F4] border border-stone-200">
+              <span class="w-8 h-8 rounded-lg bg-[#A62639] shrink-0"></span>
+              <div>
+                <div class="font-bold text-[#262423]">Rosso Tropea (#A62639)</div>
+                <div class="text-stone-500">Cipolla Rossa di Tropea IGP e ’Nduja di Spilinga</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF8F4] border border-stone-200">
+              <span class="w-8 h-8 rounded-lg bg-[#B88B4A] shrink-0"></span>
+              <div>
+                <div class="font-bold text-[#262423]">Grigio Granito &amp; Ocra Tufo (#6B665F / #B88B4A)</div>
+                <div class="text-stone-500">Falesie costiere, Grotte di Zungri e cave delle Serre</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF8F4] border border-stone-200">
+              <span class="w-8 h-8 rounded-lg bg-[#1F513B] shrink-0"></span>
+              <div>
+                <div class="font-bold text-[#262423]">Verde Abete (#1F513B)</div>
+                <div class="text-stone-500">Boschi monumentali di Serra San Bruno e Mongiana</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tassonomia Standardizzata degli Asset (7 col) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#0F5C8C]">Interoperabilità Dati &amp; Stagionalità</span>
+              <h3 class="text-lg font-extrabold text-[#262423]">Tassonomia Standardizzata degli Asset (6 Categorie)</h3>
+            </div>
+            <span class="text-[11px] font-bold bg-stone-100 px-2.5 py-1 rounded-lg text-stone-600">Soft · Medio/Attivo · Estremo</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-[#FAF8F4] border border-stone-200 space-y-1">
+              <div class="font-extrabold text-[#262423]">1. Musei e Arte</div>
+              <p class="text-stone-600">Museo Archeologico «Vito Capialbi» (Vibo Valentia), Museo della Certosa (Serra San Bruno), MUFAR Reali Ferriere (Mongiana), Museo Statale di Mileto, Museo Diocesano di Nicotera, Museo Civiltà Contadina (Monterosso), Museo del Mare (Pizzo).</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF8F4] border border-stone-200 space-y-1">
+              <div class="font-extrabold text-[#262423]">2. Borghi e Artigianato</div>
+              <p class="text-stone-600">Tropea, Pizzo, Zungri, Monterosso Calabro, Brognaturo (pipe in radica), Gerocarne (vasai), Soriano Calabro (vimini), Caria di Drapia (ceramiche preitaliche), Parghelia e Zambrone (granito).</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF8F4] border border-stone-200 space-y-1">
+              <div class="font-extrabold text-[#262423]">3. Parchi e Natura</div>
+              <p class="text-stone-600">Parco Naturale Regionale delle Serre (Bosco Archiforo, Riserva Marchesale, Pietra dell’Innamorato), Oasi Lago Angitola, Parco Marino «Costa degli Dei», Capo Vaticano (Ricadi), Monte Poro.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF8F4] border border-stone-200 space-y-1">
+              <div class="font-extrabold text-[#262423]">4. Archeologia e Storia</div>
+              <p class="text-stone-600">Mura greche di Hipponion e Santuario di Scrimbia (Vibo), Grotte degli Sbariati (Zungri), Parco Archeologico Mileto Antica, San Domenico (Soriano), Reali Ferriere di Mongiana, Piedigrotta (Pizzo), Megaliti di Nardodipace.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF8F4] border border-stone-200 space-y-1">
+              <div class="font-extrabold text-[#262423]">5. Gastronomia e Slow Food</div>
+              <p class="text-stone-600">Cipolla Rossa di Tropea Calabria IGP, caseifici Pecorino del Monte Poro DOP (Rombiolo, Zungri, Ricadi, Drapia), ’Nduja di Spilinga, Tartufo e Tonno di Pizzo, funghi porcini, castagne e miele delle Serre.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF8F4] border border-stone-200 space-y-1">
+              <div class="font-extrabold text-[#262423]">6. Castelli e Dimore Storiche</div>
+              <p class="text-stone-600">Castello Normanno-Svevo di Vibo Valentia, Castello Aragonese Murat di Pizzo, Castello Ruffo di Nicotera, Palazzo Gagliardi (Vibo), palazzi nobiliari di Tropea, torri costiere di Briatico, Parghelia e Joppolo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGINA 3: 03. RETE HUB & SPOKE & 04. INFRASTRUTTURA PHYGITAL
+         ====================================================================== -->
+    <section id="tab-rete" class="tab-panel space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-3">
+        <span class="modular-badge inline-block bg-[#0F5C8C] text-white text-xs font-bold uppercase tracking-wider px-3 py-1">
+          Fasi 03 e 04 • Connessioni Verticali, Orizzontali e Phygital
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#262423]">
+          Ecosistema Hub &amp; Spoke, 4 Corridoi Tematici e Infrastruttura Phygital 3D
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 max-w-4xl leading-relaxed">
+          Per superare l’isolamento dei centri collinari e montani rispetto alla fascia tirrenica, quattro cerniere principali (Hub) smistano sistematicamente i flussi verso l’entroterra lungo quattro corridoi tematici e touchpoint fisici/digitali senza barriere d’ingresso.
+        </p>
+      </div>
+
+      <!-- I 4 Hub Principali -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white rounded-3xl p-5 border-t-4 border-[#0F5C8C] border-x border-b border-stone-200 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase text-[#0F5C8C]">Hub 01 • Costa &amp; Poro</div>
+          <h3 class="text-base font-extrabold text-[#262423]">Tropea / Capo Vaticano</h3>
+          <p class="text-xs text-stone-600">Smista i flussi balneari verso <strong>Zungri</strong> (Grotte), <strong>Spilinga</strong> ('Nduja), <strong>Caria di Drapia</strong> (ceramiche) e <strong>Rombiolo</strong> (Pecorino Monte Poro DOP).</p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border-t-4 border-[#B88B4A] border-x border-b border-stone-200 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase text-[#7D5B29]">Hub 02 • Porta Nord</div>
+          <h3 class="text-base font-extrabold text-[#262423]">Pizzo / Vibo Marina</h3>
+          <p class="text-xs text-stone-600">Porta settentrionale della Costa degli Dei: alimenta l’<strong>Oasi Lago Angitola</strong>, <strong>Monterosso Calabro</strong>, <strong>Maierato</strong> e <strong>Filadelfia</strong>.</p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border-t-4 border-[#A62639] border-x border-b border-stone-200 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase text-[#A62639]">Hub 03 • Polo Museale</div>
+          <h3 class="text-base font-extrabold text-[#262423]">Vibo Capoluogo / Mileto</h3>
+          <p class="text-xs text-stone-600">Polo archeologico (Hipponion e Castello Normanno-Svevo) collegato a <strong>Mileto Antica</strong>, <strong>Soriano Calabro</strong> e <strong>Gerocarne</strong>.</p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border-t-4 border-[#1F513B] border-x border-b border-stone-200 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase text-[#1F513B]">Hub 04 • Dorsale Montana</div>
+          <h3 class="text-base font-extrabold text-[#262423]">Serra S. Bruno / Mongiana</h3>
+          <p class="text-xs text-stone-600">La Certosa e le Reali Ferriere ridistribuiscono verso <strong>Brognaturo</strong> (pipai), <strong>Spadola, Simbario, Fabrizia</strong> e <strong>Nardodipace</strong>.</p>
+        </div>
+      </div>
+
+      <!-- I 4 Corridoi Tematici Trasversali -->
+      <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
+        <h3 class="text-lg font-extrabold text-[#262423]">I 4 Corridoi Tematici di Connessione Orizzontale e Verticale</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-2xl bg-[#FAF8F4] border border-stone-200 space-y-1.5">
+            <div class="font-extrabold text-[#0F5C8C] uppercase text-xs">Corridoio 1 • Falesie, Rupe &amp; Tufo</div>
+            <div class="font-bold text-[#262423]">Corridoio del Mito, della Pietra e delle Rupe</div>
+            <p class="text-stone-600">Pizzo (Chiesetta di Piedigrotta) ↔ Zambrone e Parghelia (cave e scogliere granitiche) ↔ Tropea e Capo Vaticano ↔ Zungri (architettura rupestre delle Grotte degli Sbariati) ↔ Nicotera (Castello Ruffo).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FAF8F4] border border-stone-200 space-y-1.5">
+            <div class="font-extrabold text-[#A62639] uppercase text-xs">Corridoio 2 • Magna Grecia, Altavilla &amp; Certosa</div>
+            <div class="font-bold text-[#262423]">Corridoio delle Origini, dei Normanni e del Sacro</div>
+            <p class="text-stone-600">Vibo Valentia (mura di Hipponion, Castello Normanno-Svevo e Museo «Vito Capialbi») ↔ Mileto (Parco Archeologico Medievale) ↔ Soriano Calabro (Santuario di San Domenico) ↔ Serra San Bruno (Certosa e Santa Maria del Bosco).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FAF8F4] border border-stone-200 space-y-1.5">
+            <div class="font-extrabold text-[#7D5B29] uppercase text-xs">Corridoio 3 • Botteghe &amp; Archeologia Siderurgica</div>
+            <div class="font-bold text-[#262423]">Corridoio del Saper Fare Artigiano e dell’Archeologia Industriale</div>
+            <p class="text-stone-600">Caria di Drapia (ceramica preitalica) ↔ Soriano Calabro (intreccio del vimini) ↔ Gerocarne (terracotta e <em>pignate</em>) ↔ Brognaturo (pipe in radica) ↔ Mongiana (Reali Ferriere Borboniche e MUFAR) ↔ Nardodipace.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FAF8F4] border border-stone-200 space-y-1.5">
+            <div class="font-extrabold text-[#1F513B] uppercase text-xs">Corridoio 4 • Gradiente 0 – 1.423 m</div>
+            <div class="font-bold text-[#262423]">Corridoio Agroalimentare Dal Tirreno al Monte Poro e alle Serre</div>
+            <p class="text-stone-600">Pizzo (Tonno e Tartufo IGP) ↔ Tropea e Ricadi (Cipolla Rossa IGP) ↔ Spilinga (’Nduja) ↔ Rombiolo (Pecorino del Monte Poro DOP) ↔ Oasi Lago Angitola e Serra San Bruno (funghi porcini, castagne e miele).</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#262423] text-white text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="font-extrabold text-[#E3C565]">Architettura dell’Accesso Intermodale:</span>
+            <span>Ferrovia Tirrenica Meridionale (Vibo-Pizzo, Tropea, Zambrone, Briatico, Parghelia, Ricadi, Joppolo, Nicotera) + Aeroporto Internazionale di Lamezia Terme (25 min) + A2 e SS 182 Trasversale delle Serre + Ciclovia dei Parchi (GPX).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Infrastruttura Phygital -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0F5C8C]">Doppia Cartografia 3D Interattiva</span>
+          <h3 class="text-lg font-extrabold text-[#262423]">Mappa 3D Reale (DEM 1:1) &amp; Mappa 3D Schematica</h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-stone-600">
+            <li class="p-3 rounded-xl bg-[#FAF8F4] border border-stone-200">
+              <strong class="text-[#262423]">1. Mappa 3D Reale Georeferenziata:</strong> modelli digitali di elevazione (DEM) calibrati 1:1 dal profilo costiero di Tropea, Capo Vaticano e Pizzo (0 m s.l.m.) fino all’altopiano del Monte Poro (710 m) e alle vette delle Serre (Monte Pecoraro, 1.423 m).
+            </li>
+            <li class="p-3 rounded-xl bg-[#FAF8F4] border border-stone-200">
+              <strong class="text-[#262423]">2. Mappa 3D Schematica Orientativa:</strong> plastico digitale concettuale dei quattro quadranti morfologici (Costa degli Dei e Capo Vaticano, Altopiano del Monte Poro e Valle del Mesima, Vibo Capoluogo e Valle dell’Angitola, Altopiano e Foreste delle Serre).
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#A62639]">Touchpoint sul Territorio Senza App</span>
+          <h3 class="text-lg font-extrabold text-[#262423]">Totem Phygital (NFC / QR) &amp; Passaporto Digitale</h3>
+          <p class="text-xs sm:text-sm text-stone-600">
+            Realizzati con materiali autoctoni (<strong>granito delle Serre, legno di abete bianco/castagno e ferro brunito</strong> in omaggio alle Ferriere di Mongiana), attivano istantaneamente via browser tre livelli di servizio:
+          </p>
+          <ul class="space-y-2 text-xs sm:text-sm text-stone-700">
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-[#B88B4A]">●</span>
+              <span><strong>Narrazioni vocali del Genius Loci:</strong> pillole audio interpretate da pipai di Brognaturo, vasai di Gerocarne, casari del Monte Poro, coltivatori della Cipolla Rossa, gelatai di Pizzo e guide delle Serre.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-[#0F5C8C]">●</span>
+              <span><strong>Mobilità smart e tracciati GPX:</strong> coincidenze treno/bus in tempo reale, prenotazione navette locali e percorsi GPX per trekking e cicloturismo.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-[#1F513B]">●</span>
+              <span><strong>Passaporto Digitale Costa degli Dei – Monte Poro – Serre:</strong> raccolta di timbri digitali geolocalizzati presso musei, siti archeologici, botteghe artigiane e produttori DOP/IGP con sblocco di incentivi all’acquisto diretto.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGINA 4: 05. STRATEGIE DI DECONGESTIONE E DESTAGIONALIZZAZIONE
+         ====================================================================== -->
+    <section id="tab-flussi" class="tab-panel space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-3">
+        <span class="modular-badge inline-block bg-[#1F513B] text-white text-xs font-bold uppercase tracking-wider px-3 py-1">
+          Fase 05 • Governance dei Flussi Spaziali e Temporali
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#262423]">
+          Decongestione Costiera (Load Balancing) e Attivazione su 12 Mesi
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 max-w-4xl leading-relaxed">
+          L’integrazione tra rete relazionale Hub &amp; Spoke, mobilità intermodale e strumenti Phygital riequilibra l’intensa pressione estiva sulla Costa degli Dei a favore dei borghi del Monte Poro e dell’area montana delle Serre.
+        </p>
+      </div>
+
+      <!-- Decongestione Spaziale (2 box) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-2.5">
+          <div class="text-xs font-extrabold uppercase text-[#0F5C8C]">Decongestione Spaziale • Regolamentazione Picchi</div>
+          <h3 class="text-lg font-extrabold text-[#262423]">Prenotazione Fasce Orarie &amp; Parcheggi di Interscambio</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Accesso governato mediante fasce orarie consigliate, prenotazione digitale dei parcheggi di interscambio e navette dedicate dalle stazioni ferroviarie per il centro storico e la rupe di <strong>Tropea</strong>, le calette di <strong>Capo Vaticano</strong>, il <strong>Castello Murat di Pizzo</strong>, <strong>Bosco Archiforo</strong> e l’<strong>Oasi Lago Angitola</strong>.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-2.5">
+          <div class="text-xs font-extrabold uppercase text-[#A62639]">Decongestione Spaziale • Raggio 15–30 Minuti</div>
+          <h3 class="text-lg font-extrabold text-[#262423]">Decompressione di Prossimità Costa → Monte Poro &amp; Serre</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            Nelle ore di massima affluenza balneare lungo Tropea, Ricadi e Pizzo, i Totem NFC e la mappa 3D propongono itinerari alternativi entro <strong>15–30 minuti</strong> verso i borghi collinari (<strong>Zungri, Spilinga, Rombiolo, Monterosso Calabro, Mileto, Soriano Calabro</strong>) e verso il microclima fresco dell’altopiano montano (<strong>Serra San Bruno, Mongiana, Brognaturo</strong>).
+          </p>
+        </div>
+      </div>
+
+      <!-- Palinsesto su 12 Mesi (4 Stagioni) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-3xl p-5 border-t-4 border-[#A62639] border-x border-b border-stone-200 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase text-[#A62639]">Primavera</div>
+          <h4 class="font-extrabold text-[#262423]">Affruntata, Cipolla IGP &amp; Didattica</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Riti della Settimana Santa e dell’<strong>Affruntata</strong> pasquale (Vibo Valentia, Mileto, Soriano Calabro, Sant’Onofrio), raccolte primaverili della Cipolla Rossa di Tropea IGP e turismo scolastico tra Hipponion, Grotte di Zungri, Ferriere di Mongiana e Museo della Certosa.
+          </p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border-t-4 border-[#0F5C8C] border-x border-b border-stone-200 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase text-[#0F5C8C]">Estate</div>
+          <h4 class="font-extrabold text-[#262423]">Parco Marino &amp; Clima delle Serre</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Fruizione regolamentata nel <strong>Parco Marino della Costa degli Dei</strong>, soggiorni climatici, escursionismo e <em>forest bathing</em> nelle foreste di abete bianco del Parco Naturale Regionale delle Serre (<strong>Bosco Archiforo</strong>) e rassegne culturali nei castelli.
+          </p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border-t-4 border-[#B88B4A] border-x border-b border-stone-200 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase text-[#7D5B29]">Autunno</div>
+          <h4 class="font-extrabold text-[#262423]">Funghi, Castagne &amp; Pecorino DOP</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Raccolta dei <strong>funghi porcini</strong> e delle castagne nelle Serre (rassegne micologiche a Serra San Bruno), stagione casearia del <strong>Pecorino del Monte Poro DOP</strong>, apertura dei laboratori artigiani di Gerocarne, Brognaturo e Soriano Calabro e foliage nelle faggete.
+          </p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border-t-4 border-[#1F513B] border-x border-b border-stone-200 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase text-[#1F513B]">Inverno</div>
+          <h4 class="font-extrabold text-[#262423]">Cultura, ’Nduja &amp; Birdwatching</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Patrimonio spirituale, museale e archeologico (Serra San Bruno, Soriano Calabro, Mileto, Vibo Valentia), esperienze gastronomiche d’inverno (<strong>’Nduja di Spilinga</strong>, zuppe nelle <em>pignate</em> di Gerocarne, Tartufo di Pizzo IGP), birdwatching all’Oasi Angitola e cammini nelle Serre.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tabella Matrice Criticità -> Impatto Misurabile -->
+      <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm overflow-x-auto">
+        <h3 class="text-lg font-extrabold text-[#262423] mb-4">Matrice di Governance: Criticità, Leva Strategica e Impatto Misurabile</h3>
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b-2 border-stone-200 text-[#262423]">
+              <th class="py-3 px-4 font-extrabold">Criticità Territoriale</th>
+              <th class="py-3 px-4 font-extrabold">Leva Strategica</th>
+              <th class="py-3 px-4 font-extrabold">Applicazione Operativa (Provincia di Vibo Valentia)</th>
+              <th class="py-3 px-4 font-extrabold">Impatto Misurabile</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100 text-stone-700">
+            <tr>
+              <td class="py-3 px-4 font-bold text-[#262423]">Over-tourism estivo su Tropea, Capo Vaticano e Pizzo</td>
+              <td class="py-3 px-4 font-semibold text-[#0F5C8C]">Decompressione spaziale (Hub &amp; Spoke)</td>
+              <td class="py-3 px-4">Suggerimenti contestuali su Mappa 3D e Totem NFC verso Zungri, Monte Poro, Oasi Angitola, Soriano Calabro e Parco delle Serre entro 15–30 min</td>
+              <td class="py-3 px-4 font-semibold">Riduzione della pressione sui siti costieri fragili e aumento della permanenza media</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-[#262423]">Forte stagionalità balneare dei flussi</td>
+              <td class="py-3 px-4 font-semibold text-[#A62639]">Attivazione delle filiere produttive e culturali su 12 mesi</td>
+              <td class="py-3 px-4">Palinsesto annuale con Affruntata primaverile, soggiorni climatici estivi nelle Serre, raccolte autunnali (funghi, castagne, Pecorino DOP) e cultura invernale</td>
+              <td class="py-3 px-4 font-semibold">Destagionalizzazione delle presenze e continuità occupazionale per gli operatori</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-[#262423]">Dipendenza dall’auto privata e frattura costa-montagna</td>
+              <td class="py-3 px-4 font-semibold text-[#1F513B]">Intermodalità ferro-gomma e mobilità dolce</td>
+              <td class="py-3 px-4">Schede di accesso integrate tra Ferrovia Tirrenica, hub Lamezia Terme, SS 182 Trasversale delle Serre, navette e tracce GPX</td>
+              <td class="py-3 px-4 font-semibold">Riduzione del traffico costiero e collinare e accessibilità per il turismo internazionale</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-[#262423]">Frammentazione tra attrattori balneari, borghi e botteghe</td>
+              <td class="py-3 px-4 font-semibold text-[#7D5B29]">Co-branding Cluster Made in Italy</td>
+              <td class="py-3 px-4">Toolkit condiviso e Passaporto Digitale tra musei, castelli, artigiani (Brognaturo, Gerocarne, Soriano) e filiere DOP/IGP</td>
+              <td class="py-3 px-4 font-semibold">Incremento della vendita diretta e rafforzamento dell’identità economica locale</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGINA 5: METODOLOGIA DEL CLUSTER MADE IN ITALY & FONTI
+         ====================================================================== -->
+    <section id="tab-metodologia" class="tab-panel space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-3">
+        <span class="modular-badge inline-block bg-tirreno-tropea text-white text-xs font-bold uppercase tracking-wider px-3 py-1">
+          Riferimento Metodologico Esclusivo
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#262423]">
+          Cluster Tecnologico Nazionale Made in Italy — Quaderni Metodologici
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 max-w-4xl leading-relaxed">
+          L’intero impianto applicato alla Provincia di Vibo Valentia deriva esclusivamente dal modello integrato del <strong>Cluster Tecnologico Nazionale Made in Italy</strong> (<em>clusterminit.it</em>) per la competitività delle aree rurali, montane e collinari.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-xl bg-[#262423] text-white text-xs font-bold">Fonte Metodologica Unica</span>
+              <span class="text-xs font-semibold text-stone-500">clusterminit.it</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-[#262423]">Strategia di Valorizzazione dei Territori Interni</h3>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+              Quaderno Metodologico dedicato a Trasferimento Tecnologico, Design e Sviluppo dei Territori Interni: definisce i 5 moduli operativi (01 Matrice Identitaria, 02 Branding Strategy e Toolkit Operativo, 03 Approccio a Rete Interconnessa Hub &amp; Spoke, 04 Infrastruttura Phygital, 05 Strategie di Decongestione e Destagionalizzazione).
+            </p>
+          </div>
+          <a href="./Strategia di Valorizzazione dei Territori Interni — Cluster Made in Italy.pdf" target="_blank" rel="noopener noreferrer"
+             class="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-[#262423] hover:bg-[#3D3937] text-white font-bold text-sm transition">
+            <span>Apri Quaderno Metodologico PDF</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-xl bg-tirreno-tropea text-white text-xs font-bold">Sintesi Applicativa</span>
+              <span class="text-xs font-semibold text-stone-500">Provincia di Vibo Valentia</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-[#262423]">Architettura Ecosistema Costa degli Dei – Monte Poro – Serre</h3>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+              Declinazione puntuale dei cinque moduli del Cluster Made in Italy sul comprensorio vibonese lungo l’asse di meno di quarantacinque chilometri tra il Parco Marino della Costa degli Dei, l’altopiano del Monte Poro, l’Oasi Lago Angitola e le foreste del Parco Naturale Regionale delle Serre fino a Serra San Bruno e Mongiana.
+            </p>
+          </div>
+          <button onclick="switchTab('tab-mappa')"
+                  class="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-tirreno-tropea hover:opacity-95 text-white font-bold text-sm transition">
+            <span>Esplora la Mappa Phygital Interattiva</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       FOOTER ISTITUZIONALE
+       ======================================================================== -->
+  <footer class="bg-white border-t border-stone-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+      <div class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-sm bg-tirreno-tropea inline-block"></span>
+        <span class="font-bold text-[#262423]">Cluster Tecnologico Nazionale Made in Italy — Ecosistema Provinciale di Vibo Valentia</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="./Strategia di Valorizzazione dei Territori Interni — Cluster Made in Italy.pdf" target="_blank" rel="noopener noreferrer" class="hover:text-[#A62639] underline">Quaderno Metodologico Cluster (clusterminit.it)</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MOTORE JAVASCRIPT: DATI VIBO VALENTIA, RETE HUB & SPOKE, TOTEM NFC/QR E CO-PILOTA
+       ======================================================================== -->
+  <script>
+    const POI_DATA = [
+      {
+        id: 'poi-01',
+        code: '#01',
+        name: 'Tropea & Capo Vaticano (Parco Marino Costa degli Dei)',
+        quadrant: 'costa',
+        quadrantLabel: '1. Costa degli Dei & Capo Vaticano',
+        taxonomy: 'Parchi e Natura · Castelli e Dimore Storiche · Gastronomia e Slow Food',
+        coords: { x: 100, y: 350 },
+        hubLink: { x: 100, y: 350, label: 'HUB 1: Tropea & Capo Vaticano (Ricadi)' },
+        corridor: 'Corridoio 1: Mito, Pietra e Rupe',
+        effort: 20,
+        effortLabel: 'Soft',
+        pillar: 'Spettacolarità Diffusa & Eccellenza del Saper Fare',
+        geniusLoci: 'Cerniera costiera tra la rupe e i palazzi nobiliari di Tropea, le calette e le falesie granitiche di Capo Vaticano (Ricadi), le acque del Parco Marino Regionale «Costa degli Dei» e i terrazzamenti agricoli della Cipolla Rossa di Tropea Calabria IGP.',
+        communityVoice: '«Coltiviamo la Cipolla Rossa di Tropea IGP sui terrazzamenti affacciati sul Tirreno e custodiamo le calette granitiche di Capo Vaticano. Ti accompagniamo oltre la spiaggia per scoprire i borghi e i pascoli del Monte Poro a pochi minuti da qui.»',
+        scenarioNotes: {
+          peak: 'Accesso regolamentato a fasce orarie su centro storico/rupe di Tropea e calette di Capo Vaticano con parcheggi di interscambio; decompressione entro 15–30 min verso Zungri, Spilinga, Caria di Drapia e Rombiolo.',
+          spring_autumn: 'Raccolta primaverile della Cipolla Rossa di Tropea Calabria IGP e percorsi escursionistici costieri lungo le falesie granitiche di Capo Vaticano e Parghelia.',
+          winter: 'Visite ai palazzi nobiliari sulla rupe di Tropea, laboratori agroalimentari della Cipolla IGP e percorsi costieri lenti lungo il Parco Marino.',
+          intermodal: 'Stazioni FS Tropea, Parghelia e Ricadi sulla Ferrovia Tirrenica Meridionale + navette costiere e collinari verso il Monte Poro.'
+        },
+        intermodal: 'Stazioni FS Tropea, Parghelia e Ricadi (Ferrovia Tirrenica) + navette per Capo Vaticano e Monte Poro.',
+        totemInfo: 'Totem in granito delle Serre, legno di abete/castagno e ferro brunito sul belvedere di Tropea e Capo Vaticano: audio-racconto dei coltivatori IGP e tracce GPX delle calette.',
+        passportReward: 'Timbro Parco Marino Costa degli Dei + Timbro Azienda Agricola Cipolla Rossa di Tropea IGP.'
+      },
+      {
+        id: 'poi-02',
+        code: '#02',
+        name: 'Pizzo & Oasi Naturalistica Lago Angitola (Ramsar)',
+        quadrant: 'costa',
+        quadrantLabel: '1. Costa degli Dei & 3. Valle Angitola',
+        taxonomy: 'Castelli e Dimore Storiche · Parchi e Natura · Gastronomia e Slow Food',
+        coords: { x: 375, y: 140 },
+        hubLink: { x: 375, y: 140, label: 'HUB 2: Pizzo & Vibo Marina' },
+        corridor: 'Corridoio 4: Agroalimentare Dal Tirreno al Monte Poro e alle Serre',
+        effort: 25,
+        effortLabel: 'Soft',
+        pillar: 'Profondità Culturale & Spettacolarità Diffusa',
+        geniusLoci: 'Porta settentrionale della Costa degli Dei: unisce il Castello Aragonese Murat, la Chiesetta rupestre di Piedigrotta, la tradizione delle tonnare e del Tartufo di Pizzo IGP alla zona umida internazionale Ramsar dell’Oasi Naturalistica Lago Angitola.',
+        communityVoice: '«Dalla memoria delle antiche tonnare e delle nostre gelaterie storiche del Tartufo di Pizzo IGP, ti guidiamo in dieci minuti fino alle acque calme dell’Oasi Lago Angitola e ai boschi che salgono verso le Serre.»',
+        scenarioNotes: {
+          peak: 'Fasce orarie consigliate per il centro storico, Castello Murat e Piedigrotta con parcheggi di interscambio; decompressione rapida verso Oasi Lago Angitola, Monterosso Calabro e Maierato.',
+          spring_autumn: 'Migrazioni avifaunistiche nell’Oasi Naturalistica Lago Angitola e visite al Museo del Mare e alle tonnare storiche.',
+          winter: 'Birdwatching invernale all’Oasi Lago Angitola e degustazioni nelle gelaterie storiche del Tartufo di Pizzo IGP.',
+          intermodal: 'Stazione nodo FS Vibo Valentia-Pizzo (Ferrovia Tirrenica), svincolo A2 Pizzo e collegamento diretto con l’Aeroporto di Lamezia Terme (25 min).'
+        },
+        intermodal: 'Stazione nodo FS Vibo Valentia-Pizzo + Aeroporto Lamezia Terme (25 min) + svincolo A2 Pizzo + navette Oasi Angitola.',
+        totemInfo: 'Totem NFC/QR in Piazza della Repubblica a Pizzo e all’ingresso dell’Oasi Lago Angitola: voci dei mastri gelatai, dei pescatori e delle guide naturalistiche.',
+        passportReward: 'Timbro Castello Murat / Piedigrotta + Timbro Oasi Lago Angitola & Gelateria Tartufo di Pizzo IGP.'
+      },
+      {
+        id: 'poi-03',
+        code: '#03',
+        name: 'Zungri, Spilinga & Altopiano del Monte Poro (Rombiolo · Drapia)',
+        quadrant: 'poro',
+        quadrantLabel: '2. Altopiano Monte Poro & Valle Mesima',
+        taxonomy: 'Archeologia e Storia · Gastronomia e Slow Food · Borghi e Artigianato',
+        coords: { x: 255, y: 365 },
+        hubLink: { x: 100, y: 350, label: 'HUB 1: Tropea & Capo Vaticano' },
+        corridor: 'Corridoio 1: Mito, Pietra e Rupe & Corridoio 4 Agroalimentare',
+        effort: 45,
+        effortLabel: 'Medio/Attivo',
+        pillar: 'Eccellenza del Saper Fare & Profondità Culturale',
+        geniusLoci: 'Cuore dell’altopiano agro-pastorale del Monte Poro (710 m): l’insediamento rupestre bizantino delle Grotte degli Sbariati a Zungri, i caseifici del Pecorino del Monte Poro DOP (Rombiolo, Zungri, Ricadi, Drapia), i laboratori della ’Nduja di Spilinga e le ceramiche preitaliche di Caria di Drapia.',
+        communityVoice: '«Sull’altopiano del Monte Poro custodiamo le antiche Grotte degli Sbariati scavate nel tufo, pascoliamo le nostre greggi per il Pecorino DOP e lavoriamo la ’Nduja di Spilinga secondo il gesto tramandato nelle nostre famiglie.»',
+        scenarioNotes: {
+          peak: 'Destinazione d’elezione per la decompressione pomeridiana/giornaliera (entro 15–20 min) dai lidi affollati di Tropea e Capo Vaticano.',
+          spring_autumn: 'Stagione d’eccellenza per la caseificazione del Pecorino del Monte Poro DOP, escursioni alle Grotte di Zungri e visite ai laboratori ceramici di Caria.',
+          winter: 'Degustazioni invernali nei laboratori artigianali della ’Nduja di Spilinga e nei caseifici del Monte Poro.',
+          intermodal: 'Navette collinari dedicate dalla stazione FS di Tropea e Ricadi lungo la dorsale del Monte Poro + tracce GPX.'
+        },
+        intermodal: 'Navette dedicate da Stazione FS Tropea / Ricadi + itinerari ciclopedonali GPX sul Monte Poro.',
+        totemInfo: 'Totem in tufo e granito all’ingresso delle Grotte degli Sbariati di Zungri: ricostruzione storica rupestre e mappa dei caseifici DOP e laboratori della ’Nduja.',
+        passportReward: 'Timbro Grotte degli Sbariati (Zungri) + Timbro Caseificio Pecorino Monte Poro DOP / Laboratorio ’Nduja di Spilinga.'
+      },
+      {
+        id: 'poi-04',
+        code: '#04',
+        name: 'Nicotera & Costa Meridionale (Medma & Castello Ruffo)',
+        quadrant: 'costa',
+        quadrantLabel: '1. Costa degli Dei & 2. Valle Mesima',
+        taxonomy: 'Castelli e Dimore Storiche · Musei e Arte · Archeologia e Storia',
+        coords: { x: 185, y: 495 },
+        hubLink: { x: 100, y: 350, label: 'HUB 1: Tropea & Capo Vaticano' },
+        corridor: 'Corridoio 1: Mito, Pietra e Rupe',
+        effort: 25,
+        effortLabel: 'Soft',
+        pillar: 'Profondità Culturale',
+        geniusLoci: 'Cerniera meridionale della provincia affacciata sul Tirreno e sulla foce del Mesima: custodisce il Castello Ruffo, il Museo Diocesano d’Arte Sacra, l’eredità magno-greca dell’antica Medma e i rioni storici della Giudecca e del Baglio.',
+        communityVoice: '«Dal belvedere del Castello Ruffo abbracciamo il Tirreno fino alle Eolie e custodiamo la memoria magno-greca di Medma, i vicoli della Giudecca e la cultura alimentare mediterranea.»',
+        scenarioNotes: {
+          peak: 'Itinerario culturale pomeridiano alternativo alle spiagge più affollate lungo la direttrice Capo Vaticano – Joppolo – Nicotera.',
+          spring_autumn: 'Percorsi storici tra il Castello Ruffo, il Museo Diocesano e i siti archeologici dell’antica Medma.',
+          winter: 'Visite museali e passeggiate nei rioni storici di Nicotera.',
+          intermodal: 'Stazioni FS Nicotera e Joppolo sulla Ferrovia Tirrenica Meridionale + navette costiere.'
+        },
+        intermodal: 'Stazioni FS Nicotera e Joppolo (Ferrovia Tirrenica Meridionale) + collegamento bus costiero.',
+        totemInfo: 'Totem phygital presso il Castello Ruffo: narrazione storica di Medma e tracciato costiero verso Joppolo e Capo Vaticano.',
+        passportReward: 'Timbro Castello Ruffo & Museo Diocesano di Nicotera.'
+      },
+      {
+        id: 'poi-05',
+        code: '#05',
+        name: 'Vibo Valentia Capoluogo (Hipponion & Castello Normanno-Svevo)',
+        quadrant: 'angitola',
+        quadrantLabel: '3. Vibo Capoluogo & Valle Angitola',
+        taxonomy: 'Archeologia e Storia · Musei e Arte · Castelli e Dimore Storiche',
+        coords: { x: 335, y: 215 },
+        hubLink: { x: 335, y: 215, label: 'HUB 3: Vibo Valentia Capoluogo' },
+        corridor: 'Corridoio 2: Origini, Normanni e Sacro',
+        effort: 20,
+        effortLabel: 'Soft',
+        pillar: 'Profondità Culturale & Autenticità Vivente',
+        geniusLoci: 'Polo urbano, museale e archeologico provinciale: le imponenti mura greche di Hipponion, il Santuario di Scrimbia, il Castello Normanno-Svevo sede del Museo Archeologico Nazionale «Vito Capialbi», Palazzo Gagliardi e i riti comunitari della Settimana Santa.',
+        communityVoice: '«Custodiamo le mura ciclopiche della polis magno-greca di Hipponion, le laminette orfiche del Museo Capialbi e il Castello Normanno-Svevo che domina il golfo: da qui partono tutte le vie verso l’entroterra vibonese.»',
+        scenarioNotes: {
+          peak: 'Hub culturale e museale di smistamento tra la Costa degli Dei (15 min) e la Trasversale delle Serre (SS 182).',
+          spring_autumn: 'Riti pasquali dell’Affruntata nel centro storico e turismo scolastico didattico tra le mura greche di Hipponion e il Museo Capialbi.',
+          winter: 'Percorsi museali al coperto nel Castello Normanno-Svevo e a Palazzo Gagliardi.',
+          intermodal: 'Stazione nodo FS Vibo Valentia-Pizzo, svincolo A2 Sant’Onofrio-Vibo Valentia e partenza della SS 182 Trasversale delle Serre.'
+        },
+        intermodal: 'Stazione nodo FS Vibo Valentia-Pizzo + A2 svincolo Sant’Onofrio-Vibo + SS 182 Trasversale delle Serre.',
+        totemInfo: 'Totem in granito e ferro brunito al Castello Normanno-Svevo e alle Mura di Hipponion: audio-racconto degli archeologi e coincidenze bus verso Mileto, Soriano e Serra San Bruno.',
+        passportReward: 'Timbro Museo Archeologico «Vito Capialbi» & Mura Greche di Hipponion.'
+      },
+      {
+        id: 'poi-06',
+        code: '#06',
+        name: 'Mileto Antica (Capitale Normanna di Ruggero I)',
+        quadrant: 'poro',
+        quadrantLabel: '2. Monte Poro & Valle del Mesima',
+        taxonomy: 'Archeologia e Storia · Musei e Arte',
+        coords: { x: 365, y: 345 },
+        hubLink: { x: 335, y: 215, label: 'HUB 3: Vibo Valentia & Mileto' },
+        corridor: 'Corridoio 2: Origini, Normanni e Sacro',
+        effort: 30,
+        effortLabel: 'Soft',
+        pillar: 'Profondità Culturale & Autenticità Vivente',
+        geniusLoci: 'Antica capitale della contea normanna scelta da Ruggero I d’Altavilla: ospita il Parco Archeologico Medievale di Mileto Antica (resti dell’Abbazia della Santissima Trinità), il Museo Statale e la tradizione storica dell’Affruntata.',
+        communityVoice: '«Tra le rovine monumentali dell’Abbazia normanna della Santissima Trinità raccontiamo il tempo in cui Mileto fu capitale del Mezzogiorno di Ruggero I, mantenendo vivi i nostri riti comunitari.»',
+        scenarioNotes: {
+          peak: 'Decompressione culturale entro 20 minuti dalla costa tirrenica verso la Valle del Mesima.',
+          spring_autumn: 'Celebrazione storica dell’Affruntata pasquale e visite guidate al Parco Archeologico Medievale di Mileto Antica.',
+          winter: 'Percorsi museali al Museo Statale di Mileto e collegamento con le filiere agroalimentari del Mesima.',
+          intermodal: 'Svincolo A2 Mileto + navette da Vibo Valentia lungo la direttrice storica della Valle del Mesima.'
+        },
+        intermodal: 'A2 Autostrada del Mediterraneo (svincolo Mileto) + autobus extraurbani da Vibo Valentia.',
+        totemInfo: 'Totem NFC/QR al Parco Archeologico Medievale di Mileto Antica: ricostruzione virtuale dell’abbazia normanna e calendario dei riti.',
+        passportReward: 'Timbro Parco Archeologico Medievale & Museo Statale di Mileto.'
+      },
+      {
+        id: 'poi-07',
+        code: '#07',
+        name: 'Soriano Calabro & Gerocarne (Vimini & Vasai delle Pignate)',
+        quadrant: 'serre',
+        quadrantLabel: '4. Pedemontana & Foreste delle Serre',
+        taxonomy: 'Borghi e Artigianato · Archeologia e Storia',
+        coords: { x: 505, y: 315 },
+        hubLink: { x: 335, y: 215, label: 'HUB 3: Vibo & HUB 4: Serre' },
+        corridor: 'Corridoio 3: Saper Fare Artigiano e Archeologia Industriale',
+        effort: 45,
+        effortLabel: 'Medio/Attivo',
+        pillar: 'Eccellenza del Saper Fare & Profondità Culturale',
+        geniusLoci: 'Cerniera artigiana e monumentale alle porte delle Serre: il Complesso Monumentale di San Domenico a Soriano Calabro, i maestri dell’intreccio del vimini e il quartiere dei vasai di Gerocarne, custodi delle antiche pignate in terracotta.',
+        communityVoice: '«Intrecciamo il vimini a Soriano Calabro e modelliamo l’argilla al tornio nelle botteghe dei vasai di Gerocarne per creare le nostre pignate tradizionali: apriamo i laboratori per far vivere il gesto artigiano delle Serre.»',
+        scenarioNotes: {
+          peak: 'Tappa intermedia ideale lungo la SS 182 Trasversale delle Serre per chi sale dalla Costa degli Dei verso il fresco montano.',
+          spring_autumn: 'Apertura dei laboratori dei vasai di Gerocarne e dei maestri del vimini di Soriano Calabro abbinata al passaporto di bottega.',
+          winter: 'Degustazione delle zuppe tradizionali cotte nelle pignate di Gerocarne e visita al Complesso di San Domenico.',
+          intermodal: 'Direttamente sull’asse SS 182 Trasversale delle Serre (svincolo A2 Serre) con linee bus da Vibo Valentia.'
+        },
+        intermodal: 'Svincolo A2 Serre + Asse SS 182 Trasversale delle Serre + linee bus Vibo Valentia – Serra San Bruno.',
+        totemInfo: 'Totem in granito e legno delle Serre presso San Domenico (Soriano) e il Borgo dei Vasai (Gerocarne): video-racconti delle botteghe.',
+        passportReward: 'Timbro Complesso di San Domenico + Timbro Bottega Vasai di Gerocarne / Vimini di Soriano.'
+      },
+      {
+        id: 'poi-08',
+        code: '#08',
+        name: 'Monterosso Calabro & Borghi dell’Angitola (Maierato · Filadelfia)',
+        quadrant: 'angitola',
+        quadrantLabel: '3. Vibo Capoluogo & Valle Angitola',
+        taxonomy: 'Musei e Arte · Borghi e Artigianato · Parchi e Natura',
+        coords: { x: 515, y: 145 },
+        hubLink: { x: 375, y: 140, label: 'HUB 2: Pizzo & Valle Angitola' },
+        corridor: 'Corridoio 4: Agroalimentare Dal Tirreno al Monte Poro e alle Serre',
+        effort: 50,
+        effortLabel: 'Medio/Attivo',
+        pillar: 'Autenticità Vivente & Spettacolarità Diffusa',
+        geniusLoci: 'Sistema collinare che corona l’Oasi Naturalistica Lago Angitola: Monterosso Calabro (sede del Museo della Civiltà Contadina e Artigiana della Calabria), Maierato e Filadelfia, immersi tra uliveti, boschi e sentieri panoramici verso il Golfo di Sant’Eufemia.',
+        communityVoice: '«Dalle alture che guardano l’Oasi del Lago Angitola custodiamo gli attrezzi, i telai e la memoria del lavoro contadino e artigiano nel nostro museo di Monterosso Calabro.»',
+        scenarioNotes: {
+          peak: 'Decompressione di prossimità (entro 20–25 min da Pizzo e dall’Oasi Angitola) verso i centri storici collinari.',
+          spring_autumn: 'Escursioni ad anello tra l’Oasi Lago Angitola, Monterosso Calabro e i boschi di Filadelfia.',
+          winter: 'Visite al Museo della Civiltà Contadina e Artigiana e percorsi enogastronomici collinari.',
+          intermodal: 'Collegamento dalla Stazione FS Vibo-Pizzo e dallo svincolo A2 Pizzo lungo la valle dell’Angitola.'
+        },
+        intermodal: 'Stazione FS Vibo Valentia-Pizzo + svincolo A2 Pizzo + tracce GPX Valle dell’Angitola.',
+        totemInfo: 'Totem phygital a Monterosso Calabro: tracciati GPX verso l’Oasi Angitola e audio-racconti della civiltà contadina.',
+        passportReward: 'Timbro Museo della Civiltà Contadina (Monterosso Calabro) + Sentiero Oasi Angitola.'
+      },
+      {
+        id: 'poi-09',
+        code: '#09',
+        name: 'Serra San Bruno & Bosco Archiforo (Parco Naturale delle Serre)',
+        quadrant: 'serre',
+        quadrantLabel: '4. Altopiano & Foreste delle Serre',
+        taxonomy: 'Parchi e Natura · Musei e Arte · Gastronomia e Slow Food',
+        coords: { x: 625, y: 335 },
+        hubLink: { x: 625, y: 335, label: 'HUB 4: Serra San Bruno & Mongiana' },
+        corridor: 'Corridoio 2: Origini, Normanni e Sacro & Corridoio 4 Agroalimentare',
+        effort: 70,
+        effortLabel: 'Medio/Attivo',
+        pillar: 'Autenticità Vivente & Spettacolarità Diffusa',
+        geniusLoci: 'Cuore spirituale e forestale del Parco Naturale Regionale delle Serre: la Certosa fondata da San Bruno di Colonia, il Museo della Certosa, il Santuario di Santa Maria del Bosco, gli abeti bianchi monumentali di Bosco Archiforo e la filiera del fungo porcino.',
+        communityVoice: '«Nel silenzio millenario della Certosa e sotto gli abeti bianchi giganti di Bosco Archiforo custodiamo un equilibrio unico tra spiritualità, gestione forestale sostenibile e sapori del bosco.»',
+        scenarioNotes: {
+          peak: 'Soggiorni climatici estivi, escursionismo e forest bathing nel microclima fresco delle abetine di Bosco Archiforo (decompressione dalla costa).',
+          spring_autumn: 'Stagione centrale per la raccolta dei funghi porcini e delle castagne, rassegne micologiche a Serra San Bruno e foliage nelle faggete.',
+          winter: 'Turismo spirituale e culturale al Museo della Certosa, a Santa Maria del Bosco e cammini lenti nelle foreste delle Serre.',
+          intermodal: 'Asse SS 182 Trasversale delle Serre con autobus extraurbani da Vibo Valentia e tracce GPX della Ciclovia dei Parchi.'
+        },
+        intermodal: 'Asse SS 182 Trasversale delle Serre + linee bus da Vibo Valentia FS + Ciclovia dei Parchi della Calabria (GPX).',
+        totemInfo: 'Totem in granito delle Serre e legno di abete bianco presso il Museo della Certosa e Bosco Archiforo: tracce GPX forestali e voci dei micologi e boscaioli.',
+        passportReward: 'Timbro Museo della Certosa & Bosco Archiforo + Produttori Funghi & Castagne delle Serre.'
+      },
+      {
+        id: 'poi-10',
+        code: '#10',
+        name: 'Mongiana, Brognaturo & Megaliti di Nardodipace (1.423 m)',
+        quadrant: 'serre',
+        quadrantLabel: '4. Altopiano & Foreste delle Serre',
+        taxonomy: 'Archeologia e Storia · Borghi e Artigianato · Parchi e Natura',
+        coords: { x: 655, y: 455 },
+        hubLink: { x: 625, y: 335, label: 'HUB 4: Serra San Bruno & Mongiana' },
+        corridor: 'Corridoio 3: Saper Fare Artigiano e Archeologia Industriale',
+        effort: 85,
+        effortLabel: 'Estremo',
+        pillar: 'Eccellenza del Saper Fare & Profondità Culturale',
+        geniusLoci: 'Polo dell’ingegno tecnico e dell’alta quota delle Serre (fino a Monte Pecoraro, 1.423 m): le Reali Ferriere e Fonderie Borboniche di Mongiana con il MUFAR, la Riserva Naturale Marchesale, le botteghe dei maestri pipai in radica di Brognaturo e il sito megalitico di Nardodipace.',
+        communityVoice: '«Dalla storia siderurgica delle Reali Ferriere di Mongiana alla radica di erica arborea scolpita a mano nelle botteghe di Brognaturo, fino ai megaliti di Nardodipace: qui l’ingegno umano dialoga con la montagna più autentica.»',
+        scenarioNotes: {
+          peak: 'Trekking ad alta quota verso Monte Pecoraro (1.423 m) e visite alle Reali Ferriere di Mongiana al fresco delle foreste delle Serre.',
+          spring_autumn: 'Turismo scolastico e culturale al MUFAR di Mongiana, apertura delle botteghe dei maestri pipai a Brognaturo ed escursioni ai Megaliti di Nardodipace.',
+          winter: 'Laboratori artigiani della radica a Brognaturo e percorsi storici di archeologia industriale a Mongiana.',
+          intermodal: 'Proseguimento da Serra San Bruno lungo la dorsale montana delle Serre e la Ciclovia dei Parchi (GPX).'
+        },
+        intermodal: 'Collegamento da Serra San Bruno (SS 182 / dorsale Serre) + Ciclovia dei Parchi + tracce GPX Monte Pecoraro e Megaliti.',
+        totemInfo: 'Totem in ferro brunito (omaggio alle Ferriere di Mongiana), granito e legno delle Serre: audioguida MUFAR e schede dei maestri pipai di Brognaturo.',
+        passportReward: 'Timbro MUFAR Reali Ferriere di Mongiana + Bottega Maestri Pipai di Brognaturo.'
+      }
+    ];
+
+    const COPILOT_PRESETS = [
+      {
+        raw: 'Nella nostra bottega a Brognaturo selezioniamo la radica di erica arborea delle Serre e scolpiamo a mano ogni pipa secondo la tradizione dei maestri pipai.',
+        theme: 'Manifattura & Artigianato · Maestri Pipai di Brognaturo',
+        it: '«Nei boschi delle Serre selezioniamo la radica di erica arborea più pregiata e nella nostra bottega di Brognaturo la scolpiamo a mano secondo un gesto tramandato da generazioni. Ti apriamo il laboratorio per mostrarti come nasce ogni pipa.»',
+        cert: 'Scheda di Bottega Artigiana • Filiera Legno & Radica delle Serre (Cluster Made in Italy)',
+        pack: 'Visita alle Reali Ferriere di Mongiana (MUFAR) + Laboratorio Pipai di Brognaturo + Timbro Passaporto Digitale.'
+      },
+      {
+        raw: 'Sui nostri terrazzamenti tra Tropea e Ricadi coltiviamo la Cipolla Rossa di Tropea Calabria IGP con raccolta manuale e intreccio tradizionale.',
+        theme: 'Enogastronomia · Cipolla Rossa di Tropea Calabria IGP',
+        it: '«Sui terrazzamenti che guardano il mare della Costa degli Dei coltiviamo e intrecciamo a mano la nostra Cipolla Rossa di Tropea Calabria IGP. Ti accogliamo in campo per farti conoscere una biodiversità agricola unica al mondo.»',
+        cert: 'Etichetta Narrata di Filiera • Consorzio Cipolla Rossa di Tropea Calabria IGP',
+        pack: 'Escursione a Capo Vaticano e Tropea + Visita in Azienda Agricola IGP + Timbro Passaporto Digitale.'
+      },
+      {
+        raw: 'Nel nostro caseificio a Rombiolo lavoriamo il latte delle pecore al pascolo sull’altopiano del Monte Poro per produrre Pecorino del Monte Poro DOP.',
+        theme: 'Enogastronomia · Pecorino del Monte Poro DOP',
+        it: '«Sull’altopiano del Monte Poro lavoriamo ogni giorno il latte delle nostre greggi al pascolo per dare vita al Pecorino del Monte Poro DOP. Vieni in caseificio a scoprire i tempi della nostra stagionatura.»',
+        cert: 'Scheda di Filiera Corta • Consorzio Pecorino del Monte Poro DOP',
+        pack: 'Visita alle Grotte degli Sbariati di Zungri + Degustazione guidata in Caseificio DOP sul Monte Poro.'
+      },
+      {
+        raw: 'Nel quartiere dei vasai a Gerocarne lavoriamo al tornio l’argilla locale delle Serre per realizzare le pignate e le terrecotte tradizionali da cucina.',
+        theme: 'Manifattura & Artigianato · Vasai e Pignate di Gerocarne',
+        it: '«Nel quartiere dei vasai di Gerocarne modelliamo al tornio l’argilla delle nostre colline per creare le pignate tradizionali delle Serre. Ti invitiamo in bottega per scoprire come la terra prende forma tra le nostre mani.»',
+        cert: 'Certificato di Lavorazione Artigianale • Rete Artigiani delle Serre (Gerocarne · Soriano)',
+        pack: 'Visita al Complesso di San Domenico (Soriano Calabro) + Laboratorio Vasai di Gerocarne.'
+      }
+    ];
+
+    const appState = {
+      activeTab: 'tab-mappa',
+      selectedQuadrant: 'all',
+      effort: 50,
+      scenario: 'peak',
+      selectedPoiId: 'poi-01',
+      totemTriggered: false
+    };
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-tirreno-tropea', 'text-white', 'shadow-sm', 'font-bold');
+        btn.classList.add('text-[#3D3937]', 'hover:bg-stone-100', 'font-semibold');
+      });
+
+      const activeBtn = document.getElementById('btn-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-[#3D3937]', 'hover:bg-stone-100', 'font-semibold');
+        activeBtn.classList.add('bg-tirreno-tropea', 'text-white', 'shadow-sm', 'font-bold');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3400);
+    }
+
+    function setQuadrant(quad) {
+      appState.selectedQuadrant = quad;
+
+      document.querySelectorAll('.quad-btn').forEach(btn => {
+        if (btn.dataset.quadrant === quad) {
+          btn.classList.remove('bg-stone-100', 'font-semibold');
+          btn.classList.add('bg-[#262423]', 'text-white', 'font-bold');
+        } else {
+          btn.classList.remove('bg-[#262423]', 'text-white', 'font-bold');
+          btn.classList.add('bg-stone-100', 'font-semibold');
+        }
+      });
+
+      ['costa', 'poro', 'angitola', 'serre'].forEach(z => {
+        const el = document.getElementById('zone-' + z);
+        if (!el) return;
+        if (quad === 'all' || quad === z) {
+          el.style.opacity = '1';
+          el.setAttribute('fill-opacity', quad === z ? '0.30' : '0.16');
+          el.setAttribute('stroke-width', quad === z ? '3.5' : '2');
+        } else {
+          el.style.opacity = '0.35';
+          el.setAttribute('fill-opacity', '0.07');
+          el.setAttribute('stroke-width', '1.5');
+        }
+      });
+
+      if (quad !== 'all') {
+        const currentPoi = POI_DATA.find(p => p.id === appState.selectedPoiId);
+        if (!currentPoi || currentPoi.quadrant !== quad) {
+          const firstInQuad = POI_DATA.find(p => p.quadrant === quad);
+          if (firstInQuad) {
+            appState.selectedPoiId = firstInQuad.id;
+            appState.totemTriggered = false;
+          }
+        }
+      }
+      updateSimulationView();
+    }
+
+    function setIntensity(val) {
+      appState.effort = parseInt(val, 10);
+      const badge = document.getElementById('intensity-badge');
+      let label = 'Medio/Attivo';
+      if (appState.effort <= 30) label = 'Soft';
+      else if (appState.effort >= 75) label = 'Estremo';
+      if (badge) badge.textContent = `${appState.effort} • ${label}`;
+      updateSimulationView();
+    }
+
+    function setScenario(scenario) {
+      appState.scenario = scenario;
+      const summaryEl = document.getElementById('scenario-summary');
+      if (summaryEl) {
+        if (scenario === 'peak') {
+          summaryEl.textContent = 'Fasce orarie su Tropea, Capo Vaticano e Castello Murat di Pizzo; decompressione entro 15–30 min verso Zungri, Monte Poro, Oasi Angitola, Soriano Calabro e Parco delle Serre.';
+        } else if (scenario === 'spring_autumn') {
+          summaryEl.textContent = 'Attivazione di Affruntata pasquale, raccolta Cipolla Rossa IGP, funghi porcini e castagne nelle Serre, Pecorino del Monte Poro DOP e foliage.';
+        } else if (scenario === 'winter') {
+          summaryEl.textContent = 'Patrimonio spirituale e museale (Certosa di Serra San Bruno, Soriano, Mileto, Vibo), ’Nduja di Spilinga, pignate di Gerocarne, Tartufo di Pizzo IGP e birdwatching Oasi Angitola.';
+        } else {
+          summaryEl.textContent = 'Integrazione ferro-gomma tra Ferrovia Tirrenica (Vibo-Pizzo, Tropea, Ricadi, Nicotera), hub Lamezia Terme (25 min), A2, SS 182 Trasversale delle Serre e tracce GPX.';
+        }
+      }
+      updateSimulationView();
+    }
+
+    function resetSimulator() {
+      appState.selectedQuadrant = 'all';
+      appState.effort = 50;
+      appState.scenario = 'peak';
+      const slider = document.getElementById('intensity-slider');
+      const select = document.getElementById('scenario-select');
+      if (slider) slider.value = 50;
+      if (select) select.value = 'peak';
+      setIntensity(50);
+      setScenario('peak');
+      setQuadrant('all');
+      showToast('Mappa Phygital ripristinata sull’intera rete provinciale di Vibo Valentia (10 nodi).');
+    }
+
+    function selectPoi(poiId) {
+      appState.selectedPoiId = poiId;
+      appState.totemTriggered = false;
+      updateSimulationView();
+    }
+
+    function triggerPhygitalTotem() {
+      appState.totemTriggered = !appState.totemTriggered;
+      renderPoiDetail();
+      if (appState.totemTriggered) {
+        showToast('Totem NFC/QR attivato: audio Genius Loci, tracce GPX e Passaporto Digitale sbloccati.');
+      }
+    }
+
+    function isPoiMatching(poi) {
+      const quadMatch = appState.selectedQuadrant === 'all' || poi.quadrant === appState.selectedQuadrant;
+      const effortDiff = Math.abs(poi.effort - appState.effort);
+      return quadMatch && effortDiff <= 45;
+    }
+
+    function updateSimulationView() {
+      const matchingPois = POI_DATA.filter(isPoiMatching);
+      const statPois = document.getElementById('stat-active-pois');
+      if (statPois) statPois.textContent = `${matchingPois.length} / 10`;
+
+      renderMapCorridors();
+      renderMapMarkers(matchingPois);
+      renderQuickPills(matchingPois);
+      renderPoiDetail();
+    }
+
+    function renderMapCorridors() {
+      const container = document.getElementById('dynamic-corridors-layer');
+      if (!container) return;
+
+      // I 4 Corridoi Tematici della Provincia di Vibo Valentia
+      let svg = `
+        <!-- Corridoio 1: Mito, Pietra e Rupe (Blu Tirreno) -->
+        <path d="M 375,140 Q 225,245 100,350 L 255,365 L 185,495" fill="none" stroke="#0F5C8C" stroke-width="2.6" opacity="0.85" class="corridor-flow-line" />
+
+        <!-- Corridoio 2: Origini, Normanni e Sacro (Rosso Tropea) -->
+        <path d="M 335,215 L 365,345 L 505,315 L 625,335" fill="none" stroke="#A62639" stroke-width="2.6" opacity="0.82" class="corridor-flow-line" />
+
+        <!-- Corridoio 3: Saper Fare Artigiano e Archeologia Industriale (Ocra Tufo) -->
+        <path d="M 255,365 L 505,315 L 655,455" fill="none" stroke="#B88B4A" stroke-width="2.4" opacity="0.82" class="corridor-flow-line" />
+
+        <!-- Corridoio 4: Agroalimentare Dal Tirreno al Monte Poro e alle Serre (Verde Abete) -->
+        <path d="M 375,140 L 515,145 L 625,335 M 100,350 L 255,365" fill="none" stroke="#1F513B" stroke-width="2.6" opacity="0.85" class="corridor-flow-line" />
+      `;
+
+      // Evidenziazione extra per Decongestione Estiva (raggi 15-30 min da Tropea/Capo Vaticano e Pizzo verso entroterra)
+      if (appState.scenario === 'peak') {
+        svg += `
+          <line x1="100" y1="350" x2="255" y2="365" stroke="#0F5C8C" stroke-width="2.2" class="decompression-line" />
+          <line x1="375" y1="140" x2="515" y2="145" stroke="#0F5C8C" stroke-width="2.2" class="decompression-line" />
+          <line x1="335" y1="215" x2="505" y2="315" stroke="#0F5C8C" stroke-width="2.2" class="decompression-line" />
+        `;
+      }
+
+      container.innerHTML = svg;
+    }
+
+    function renderMapMarkers(matchingPois) {
+      const layer = document.getElementById('poi-markers-layer');
+      if (!layer) return;
+      const matchingIds = new Set(matchingPois.map(p => p.id));
+
+      layer.innerHTML = POI_DATA.map(poi => {
+        const isSelected = poi.id === appState.selectedPoiId;
+        const isMatch = matchingIds.has(poi.id);
+        const opacity = isSelected ? 1 : (isMatch ? 0.95 : 0.30);
+
+        const shortLabel = poi.name.split('&')[0].split('(')[0].trim();
+
+        return `
+          <g class="poi-marker" onclick="selectPoi('${poi.id}')" style="opacity: ${opacity};" filter="url(#pinShadow)">
+            ${isSelected ? `<circle cx="${poi.coords.x}" cy="${poi.coords.y}" r="22" fill="#B88B4A" class="poi-pulse" />` : ''}
+            <circle cx="${poi.coords.x}" cy="${poi.coords.y}" r="${isSelected ? 15 : 12.5}"
+                    fill="${isSelected ? 'url(#svgTirrenoTropea)' : '#FFFFFF'}"
+                    stroke="${isSelected ? '#FFFFFF' : '#A62639'}"
+                    stroke-width="${isSelected ? 3 : 2.2}" />
+            <text x="${poi.coords.x}" y="${poi.coords.y + 3.8}" text-anchor="middle"
+                  font-size="9.5" font-weight="800"
+                  fill="${isSelected ? '#FFFFFF' : '#262423'}">
+              ${poi.code.replace('#', '')}
+            </text>
+            <rect x="${poi.coords.x - 46}" y="${poi.coords.y + 16}" width="92" height="15" rx="5"
+                  fill="${isSelected ? '#262423' : '#FFFFFF'}" fill-opacity="0.94"
+                  stroke="${isSelected ? '#B88B4A' : '#D6CFC2'}" stroke-width="1" />
+            <text x="${poi.coords.x}" y="${poi.coords.y + 26.5}" text-anchor="middle"
+                  font-size="8" font-weight="700"
+                  fill="${isSelected ? '#FFFFFF' : '#262423'}">
+              ${shortLabel.length > 16 ? shortLabel.slice(0, 15) + '…' : shortLabel}
+            </text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function renderQuickPills(matchingPois) {
+      const container = document.getElementById('poi-quick-pills');
+      if (!container) return;
+      const matchingIds = new Set(matchingPois.map(p => p.id));
+
+      container.innerHTML = POI_DATA.map(poi => {
+        const isSelected = poi.id === appState.selectedPoiId;
+        const isMatch = matchingIds.has(poi.id);
+
+        let btnClasses = 'text-left px-2 py-1.5 rounded-xl border text-[11px] transition flex items-center gap-1.5 ';
+        if (isSelected) {
+          btnClasses += 'bg-tirreno-tropea text-white border-transparent font-bold shadow-sm';
+        } else if (isMatch) {
+          btnClasses += 'bg-[#FAF8F4] hover:bg-stone-100 text-[#262423] border-stone-200 font-semibold';
+        } else {
+          btnClasses += 'bg-stone-50 text-stone-400 border-stone-100 opacity-60';
+        }
+
+        return `
+          <button onclick="selectPoi('${poi.id}')" class="${btnClasses}">
+            <span class="px-1 py-0.5 rounded text-[9.5px] font-extrabold ${isSelected ? 'bg-white/20 text-white' : 'bg-white text-[#A62639] border border-stone-200'}">
+              ${poi.code}
+            </span>
+            <span class="truncate">${poi.name.split('(')[0].trim()}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPoiDetail() {
+      const card = document.getElementById('poi-detail-card');
+      if (!card) return;
+
+      const poi = POI_DATA.find(p => p.id === appState.selectedPoiId) || POI_DATA[0];
+      const activeScenarioNote = poi.scenarioNotes[appState.scenario] || poi.scenarioNotes.peak;
+
+      const scenarioTitles = {
+        peak: 'Decongestione Spaziale (Load Balancing 15–30 min)',
+        spring_autumn: 'Stagioni del Saper Fare (Primavera & Autunno)',
+        winter: 'Inverno Lento, Spirituale & Gastronomico',
+        intermodal: 'Accesso Intermodale Ferro-Gomma & GPX'
+      };
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-stone-100">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span class="modular-badge bg-tirreno-tropea text-white text-xs font-extrabold px-2.5 py-0.5">
+                NODO ${poi.code}
+              </span>
+              <span class="text-[11px] font-bold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-lg">
+                ${poi.quadrantLabel}
+              </span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-[#262423] leading-tight">${poi.name}</h3>
+            <p class="text-xs font-medium text-stone-500 mt-0.5">${poi.taxonomy}</p>
+          </div>
+          <div class="text-right shrink-0 bg-[#FAF8F4] px-2.5 py-1.5 rounded-xl border border-stone-200">
+            <div class="text-[10px] font-bold uppercase text-stone-400">Impegno</div>
+            <div class="text-xs font-extrabold text-[#A62639]">${poi.effortLabel} (${poi.effort})</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-0.5 rounded-full bg-cluster-soft text-[#A62639] text-[11px] font-bold">
+            ★ ${poi.pillar}
+          </span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#0F5C8C]/10 text-[#0F5C8C] text-[11px] font-bold">
+            ⇄ ${poi.corridor}
+          </span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#262423]">Identità &amp; Genius Loci</div>
+          <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${poi.geniusLoci}</p>
+        </div>
+
+        <div class="bg-[#FAF8F4] rounded-2xl p-4 border-l-4 border-[#B88B4A] space-y-1">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#7D5B29]">
+            Registro Narrativo Comunitario • Prima Persona Plurale («Noi»)
+          </div>
+          <p class="font-serif italic text-sm text-[#262423] leading-relaxed">
+            ${poi.communityVoice}
+          </p>
+        </div>
+
+        <div class="bg-cluster-soft rounded-2xl p-4 border border-[#A62639]/20 space-y-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#A62639] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#A62639]"></span>
+            Regia Operativa Attiva: ${scenarioTitles[appState.scenario]}
+          </span>
+          <p class="text-xs sm:text-sm text-[#262423] font-medium leading-relaxed">
+            ${activeScenarioNote}
+          </p>
+        </div>
+
+        <div class="bg-[#1F513B]/10 rounded-2xl p-3.5 border border-[#1F513B]/25 space-y-1">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#1F513B]">
+            🚆 Connessione Intermodale &amp; Tracce GPX
+          </div>
+          <p class="text-xs text-stone-700 leading-snug">${poi.intermodal}</p>
+        </div>
+
+        <div class="bg-[#262423] text-white rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#E3C565]">Infrastruttura Phygital sul Territorio</div>
+              <div class="text-xs font-bold">Totem in Granito delle Serre, Legno di Abete/Castagno e Ferro Brunito</div>
+            </div>
+            <button onclick="triggerPhygitalTotem()"
+                    class="px-3 py-1.5 rounded-xl bg-tirreno-tropea hover:opacity-95 text-white text-xs font-bold transition shrink-0">
+              ${appState.totemTriggered ? 'Chiudi Totem' : 'Simula NFC / QR'}
+            </button>
+          </div>
+          <p class="text-xs text-stone-300 leading-relaxed">${poi.totemInfo}</p>
+
+          ${appState.totemTriggered ? `
+            <div class="mt-2 p-3 rounded-xl bg-white/10 border border-white/15 text-xs space-y-1.5">
+              <div class="font-bold text-[#E3C565]">● Web-App Avviata Senza Installazione — Passaporto Digitale Attivo:</div>
+              <p class="text-stone-100 leading-relaxed">
+                <strong>Hub di riferimento:</strong> ${poi.hubLink.label}.<br/>
+                <strong>Timbro sbloccabile:</strong> ${poi.passportReward}
+              </p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    let currentPresetIndex = 0;
+
+    function selectCopilotPreset(idx) {
+      currentPresetIndex = idx;
+      const preset = COPILOT_PRESETS[idx];
+      if (!preset) return;
+
+      document.querySelectorAll('#copilot-presets .preset-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.remove('border-stone-200', 'bg-[#FAF8F4]', 'font-semibold');
+          btn.classList.add('border-[#A62639]', 'bg-cluster-soft', 'font-bold');
+        } else {
+          btn.classList.remove('border-[#A62639]', 'bg-cluster-soft', 'font-bold');
+          btn.classList.add('border-stone-200', 'bg-[#FAF8F4]', 'font-semibold');
+        }
+      });
+
+      const textarea = document.getElementById('copilot-raw-input');
+      if (textarea) textarea.value = preset.raw;
+      applyCopilotOutput(preset);
+    }
+
+    function runCopilotTransform() {
+      const textarea = document.getElementById('copilot-raw-input');
+      if (!textarea) return;
+      const userText = textarea.value.trim();
+
+      if (!userText) {
+        showToast('Inserisci una nota di bottega o azienda prima di generare.');
+        return;
+      }
+
+      const preset = COPILOT_PRESETS[currentPresetIndex];
+      if (preset && userText === preset.raw) {
+        applyCopilotOutput(preset);
+      } else {
+        const cleaned = userText.replace(/^[«"]|[»"]$/g, '');
+        applyCopilotOutput({
+          theme: 'Kit Co-Marketing di Filiera · Provincia di Vibo Valentia',
+          it: `«Nel comprensorio tra la Costa degli Dei, il Monte Poro e le Serre custodiamo il nostro saper fare: ${cleaned.charAt(0).toLowerCase() + cleaned.slice(1)} Ti accogliamo nella nostra realtà produttiva per condividere questa esperienza dal vivo.»`,
+          cert: 'Scheda di Bottega & Filiera Identitaria • Endorsed by Cluster Made in Italy',
+          pack: 'Visita culturale al nodo Hub/Spoke più vicino + Sosta produttiva con timbro Passaporto Digitale.'
+        });
+      }
+      showToast('Etichetta narrata generata nel Registro Comunitario del Cluster Made in Italy.');
+    }
+
+    function applyCopilotOutput(data) {
+      document.getElementById('copilot-theme-tag').textContent = data.theme;
+      document.getElementById('copilot-out-it').textContent = data.it;
+      document.getElementById('copilot-out-cert').textContent = data.cert;
+      document.getElementById('copilot-out-pack').textContent = data.pack;
+    }
+
+    function copyCopilotOutput() {
+      const itText = document.getElementById('copilot-out-it')?.textContent || '';
+      const certText = document.getElementById('copilot-out-cert')?.textContent || '';
+      const fullText = `${itText}
+[${certText} — Cluster Made in Italy · Vibo Valentia]`;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = fullText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Etichetta narrata e certificazione di filiera copiate negli appunti.');
+      } catch (err) {
+        showToast('Seleziona manualmente il testo dal riquadro.');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      selectCopilotPreset(0);
+      updateSimulationView();
+    });
+  </script>
+</body>
+</html>
