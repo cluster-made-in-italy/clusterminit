@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTNA Command Center — Distretti Aerospaziali Italiani</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            space: {
+              950: '#040812',
+              900: '#081021',
+              850: '#0d172e',
+              800: '#132240',
+              700: '#1c3159',
+            },
+            cyanx: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            },
+            amberx: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & aerospace grid aesthetics */
+    body {
+      background-color: #040812;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.06) 0%, transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #081021;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1c3159;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(2.2); opacity: 0; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    .pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .network-line {
+      stroke-dasharray: 4 4;
+      animation: dashFlow 1.8s linear infinite;
+    }
+
+    .region-shape {
+      transition: fill 0.25s ease, stroke 0.25s ease, filter 0.25s ease;
+    }
+    .region-shape:hover {
+      fill: rgba(56, 189, 248, 0.22);
+      stroke: #38bdf8;
+    }
+    .region-active {
+      fill: rgba(56, 189, 248, 0.28) !important;
+      stroke: #38bdf8 !important;
+      stroke-width: 1.8 !important;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+    }
+    .region-space-active {
+      fill: rgba(245, 158, 11, 0.26) !important;
+      stroke: #fbbf24 !important;
+      stroke-width: 1.8 !important;
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.45));
+    }
+
+    .tab-fade {
+      animation: fadeSlide 0.28s ease-out forwards;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- TOP COMMAND HEADER & KPI BAR -->
+  <header class="sticky top-0 z-40 bg-space-950/90 backdrop-blur-md border-b border-cyan-500/20 px-4 py-3 lg:px-6">
+    <div class="max-w-[1600px] mx-auto flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      
+      <!-- Brand / Title -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-amber-500/20 border border-cyan-400/40 shadow-lg shadow-cyan-500/10">
+            <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke-linecap="round" />
+              <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-32 12 12)" class="text-amber-400" stroke="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[11px] uppercase tracking-widest px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">CTNA • Ecosystem Radar</span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> SISTEMA ATTIVO
+              </span>
+            </div>
+            <h1 class="text-base sm:text-lg lg:text-xl font-bold tracking-tight text-white mt-0.5">
+              Distretti Aerospaziali Italiani
+            </h1>
+          </div>
+        </div>
+
+        <!-- View Mode Toggle (Mobile visible) -->
+        <div class="flex xl:hidden items-center bg-space-900 p-1 rounded-xl border border-slate-700/70">
+          <button id="btnViewMapMobile" onclick="setViewMode('map')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">
+            Mappa
+          </button>
+          <button id="btnViewDashboardMobile" onclick="setViewMode('dashboard')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">
+            Dashboard
+          </button>
+          <button id="btnViewTableMobile" onclick="setViewMode('table')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">
+            Tabella
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Mini Dashboard -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 lg:gap-3">
+        <div class="bg-space-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+          <div class="w-2 h-7 rounded-full bg-cyan-400"></div>
+          <div>
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Distretti Mappati</div>
+            <div class="text-sm sm:text-base font-bold font-mono text-white">14 <span class="text-xs font-normal text-cyan-400">+ CTNA</span></div>
+          </div>
+        </div>
+        <div class="bg-space-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+          <div class="w-2 h-7 rounded-full bg-amber-400"></div>
+          <div>
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Addetti Filiera</div>
+            <div class="text-sm sm:text-base font-bold font-mono text-white">&gt; 65.000</div>
+          </div>
+        </div>
+        <div class="bg-space-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+          <div class="w-2 h-7 rounded-full bg-emerald-400"></div>
+          <div>
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Fatturato Annuo</div>
+            <div class="text-sm sm:text-base font-bold font-mono text-white">~18,5 Mld €</div>
+          </div>
+        </div>
+        <div class="bg-space-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+          <div class="w-2 h-7 rounded-full bg-indigo-400"></div>
+          <div>
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Orizzonte Piano</div>
+            <div class="text-sm sm:text-base font-bold font-mono text-white">2026–2030+</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop View Switcher -->
+      <div class="hidden xl:flex items-center bg-space-900 p-1 rounded-xl border border-slate-700/70 shrink-0">
+        <button id="btnViewMapDesktop" onclick="setViewMode('map')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          Mappa Interattiva
+        </button>
+        <button id="btnViewDashboardDesktop" onclick="setViewMode('dashboard')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+          Dashboard Analitica
+        </button>
+        <button id="btnViewTableDesktop" onclick="setViewMode('table')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Tabella Comparativa
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTROL BAR: INSTANT SEARCH & DOMAIN FILTERS -->
+  <section id="globalControlBar" class="bg-space-900/70 border-b border-slate-800/90 px-4 py-3 lg:px-6">
+          </svg>
+        </div>
+        <input
+          type="text"
+          id="searchInput"
+          oninput="handleSearch(this.value)"
+          placeholder="Cerca azienda, distretto, regione o tecnologia (es. Leonardo, Vega, Droni, CIRA, Avio)..."
+          class="w-full bg-space-950/90 border border-slate-700/80 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 rounded-xl pl-10 pr-20 py-2 text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition"
+        />
+        <button
+          id="clearSearchBtn"
+          onclick="clearSearch()"
+          class="hidden absolute inset-y-1.5 right-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition"
+        >
+          Reset
+        </button>
+      </div>
+
+      <!-- Domain Filters -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar" id="filterButtons">
+        <button onclick="setDomainFilter('all')" data-filter="all" class="filter-chip active shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 transition">
+          Tutti (14)
+        </button>
+        <button onclick="setDomainFilter('spazio')" data-filter="spazio" class="filter-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-space-950/80 text-slate-300 border border-slate-700/80 hover:border-amber-400/50 hover:text-amber-300 transition">
+          🛰️ Spazio &amp; Satelliti
+        </button>
+        <button onclick="setDomainFilter('aeronautica')" data-filter="aeronautica" class="filter-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-space-950/80 text-slate-300 border border-slate-700/80 hover:border-cyan-400/50 hover:text-cyan-300 transition">
+          ✈️ Aeronautica &amp; Elicotteri
+        </button>
+        <button onclick="setDomainFilter('droni')" data-filter="droni" class="filter-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-space-950/80 text-slate-300 border border-slate-700/80 hover:border-cyan-400/50 hover:text-cyan-300 transition">
+          🚁 Droni / UAM
+        </button>
+        <button onclick="setDomainFilter('propulsione')" data-filter="propulsione" class="filter-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-space-950/80 text-slate-300 border border-slate-700/80 hover:border-cyan-400/50 hover:text-cyan-300 transition">
+          🔥 Propulsione &amp; Materiali
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 lg:p-6">
+
+    <!-- VIEW 1: SPLIT-SCREEN INTERACTIVE MAP + COMMAND DETAIL PANEL -->
+    <div id="mapWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      
+      <!-- LEFT / CENTER COLUMN: INTERACTIVE ITALY SVG RADAR MAP (6 cols on lg, 5 on xl) -->
+      <div class="lg:col-span-6 xl:col-span-5 bg-space-900/85 border border-slate-800 rounded-2xl p-4 shadow-2xl relative overflow-hidden">
+        
+        <!-- Map Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              Mappa Strategica dei Cluster Regionali
+            </h2>
+            <p id="matchCounter" class="text-xs text-slate-400 mt-0.5">
+              Seleziona un nodo sulla mappa o usa i pulsanti rapidi
+            </p>
+          </div>
+          <button
+            onclick="selectDistrict('ctna')"
+            id="btnSelectCtna"
+            class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-gradient-to-r from-cyan-500/20 to-amber-500/20 hover:from-cyan-500/30 hover:to-amber-500/30 text-white border border-cyan-400/50 shadow-sm transition flex items-center gap-1.5"
+          >
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            HUB CTNA Nazionale
+          </button>
+        </div>
+
+        <!-- SVG Map Container -->
+        <div class="relative w-full bg-space-950/90 border border-slate-800/90 rounded-2xl p-2 sm:p-3 flex items-center justify-center">
+          
+          <!-- Legend overlay -->
+          <div class="absolute bottom-3 left-3 z-10 bg-space-900/90 backdrop-blur-sm border border-slate-700/80 rounded-xl p-2.5 text-[11px] space-y-1.5 pointer-events-none">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-1">Legenda Nodi</div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-amber-400 border border-white inline-block shadow shadow-amber-400/50"></span>
+              <span class="text-slate-200">Hub Spaziale / Lanciatori</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-cyan-400 border border-white inline-block shadow shadow-cyan-400/50"></span>
+              <span class="text-slate-200">Cluster Aeronautico / Misto</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rotate-45 bg-indigo-400 border border-white inline-block"></span>
+              <span class="text-slate-200">Regia Nazionale CTNA</span>
+            </div>
+          </div>
+
+          <!-- Radar Coordinates Tag -->
+          <div class="absolute top-3 right-3 z-10 font-mono text-[10px] text-cyan-400/70 bg-space-950/80 px-2 py-1 rounded-lg border border-cyan-500/20 pointer-events-none">
+            LAT 41.90° N • LON 12.49° E
+          </div>
+
+          <!-- Stylized Interactive SVG Map of Italy (All 20 Regions + Geographically Accurate District Pins) -->
+          <svg id="italyMapSvg" viewBox="0 0 520 620" class="w-full max-w-[470px] h-auto select-none">
+            <defs>
+              <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#040812" stop-opacity="0" />
+              </radialGradient>
+              <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- Background Radar Rings -->
+            <circle cx="265" cy="310" r="245" fill="url(#radarGlow)" />
+            <circle cx="265" cy="310" r="230" fill="none" stroke="#1e293b" stroke-width="0.8" stroke-dasharray="4 4" />
+            <circle cx="265" cy="310" r="155" fill="none" stroke="#1e293b" stroke-width="0.8" stroke-dasharray="2 6" />
+            <circle cx="265" cy="310" r="80" fill="none" stroke="#1e293b" stroke-width="0.8" />
+
+            <!-- 20 ITALIAN REGIONS POLYGONS -->
+            <g id="regionsLayer" stroke="#284270" stroke-width="1.2" fill="#0f1e3a">
+              <!-- 1. Valle d'Aosta -->
+              <polygon id="reg-vda" points="58,108 82,104 86,120 62,123" class="region-shape" />
+              <!-- 2. Piemonte -->
+              <polygon id="reg-piemonte" onclick="selectDistrict('piemonte')" points="55,125 88,121 108,105 116,136 112,175 74,186 52,162" class="region-shape cursor-pointer" />
+              <!-- 3. Liguria -->
+              <polygon id="reg-liguria" onclick="selectDistrict('liguria')" points="74,186 112,175 148,185 144,198 106,192 72,204" class="region-shape cursor-pointer" />
+              <!-- 4. Lombardia -->
+              <polygon id="reg-lombardia" onclick="selectDistrict('lombardia')" points="108,105 142,88 176,96 172,146 144,158 116,136" class="region-shape cursor-pointer" />
+              <!-- 5. Trentino-Alto Adige -->
+              <polygon id="reg-taa" points="176,68 218,64 224,104 176,104" class="region-shape" />
+              <!-- 6. Veneto -->
+              <polygon id="reg-veneto" onclick="selectDistrict('veneto')" points="176,104 224,104 242,126 226,158 184,154 172,146" class="region-shape cursor-pointer" />
+              <!-- 7. Friuli-Venezia Giulia -->
+              <polygon id="reg-fvg" points="224,96 266,94 268,132 242,126" class="region-shape" />
+              <!-- 8. Emilia-Romagna -->
+              <polygon id="reg-emilia" onclick="selectDistrict('emilia')" points="116,154 184,154 226,158 236,188 182,194 148,185" class="region-shape cursor-pointer" />
+              <!-- 9. Toscana -->
+              <polygon id="reg-toscana" onclick="selectDistrict('toscana')" points="148,185 182,194 206,225 194,264 156,256 144,212" class="region-shape cursor-pointer" />
+              <!-- 10. Umbria -->
+              <polygon id="reg-umbria" onclick="selectDistrict('umbria')" points="206,225 232,228 234,266 204,266 194,250" class="region-shape cursor-pointer" />
+              <!-- 11. Marche -->
+              <polygon id="reg-marche" onclick="selectDistrict('marche')" points="222,192 246,196 268,236 244,254 232,228 206,225" class="region-shape cursor-pointer" />
+              <!-- 12. Lazio -->
+              <polygon id="reg-lazio" onclick="selectDistrict('lazio')" points="194,264 234,266 254,296 248,332 206,318 190,286" class="region-shape cursor-pointer" />
+              <!-- 13. Abruzzo -->
+              <polygon id="reg-abruzzo" onclick="selectDistrict('abruzzo')" points="234,258 268,248 292,282 266,304 244,290" class="region-shape cursor-pointer" />
+              <!-- 14. Molise -->
+              <polygon id="reg-molise" points="266,304 292,282 312,298 294,318 268,314" class="region-shape" />
+              <!-- 15. Campania -->
+              <polygon id="reg-campania" onclick="selectDistrict('campania')" points="248,320 288,316 314,344 302,384 268,368 248,338" class="region-shape cursor-pointer" />
+              <!-- 16. Puglia -->
+              <polygon id="reg-puglia" onclick="selectDistrict('puglia')" points="296,302 346,308 378,348 424,376 414,404 366,378 334,354 312,334" class="region-shape cursor-pointer" />
+              <!-- 17. Basilicata -->
+              <polygon id="reg-basilicata" onclick="selectDistrict('basilicata')" points="304,344 338,354 352,386 322,396 306,376" class="region-shape cursor-pointer" />
+              <!-- 18. Calabria -->
+              <polygon id="reg-calabria" points="322,396 354,394 366,438 344,488 324,484 332,438" class="region-shape" />
+              <!-- 19. Sicilia -->
+              <polygon id="reg-sicilia" points="238,494 324,492 312,538 266,544 226,518" class="region-shape" />
+              <!-- 20. Sardegna -->
+              <polygon id="reg-sardegna" onclick="selectDistrict('sardegna')" points="76,322 122,318 128,398 82,404 72,364" class="region-shape cursor-pointer" />
+            </g>
+
+            <!-- Dynamic Network Connection Lines from CTNA Hub (Rome) to Active/All Districts -->
+            <g id="networkLinesLayer" opacity="0.55"></g>
+
+            <!-- CTNA Central Hub Marker (Roma) -->
+            <g id="ctnaHubMarker" onclick="selectDistrict('ctna')" class="cursor-pointer group">
+              <circle cx="222" cy="296" r="14" fill="none" stroke="#818cf8" stroke-width="1.5" class="pin-pulse" />
+              <rect x="215" y="289" width="14" height="14" rx="3" transform="rotate(45 222 296)" fill="#6366f1" stroke="#ffffff" stroke-width="1.8" />
+              <text x="168" y="314" fill="#c7d2fe" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">CTNA HUB</text>
+            </g>
+
+            <!-- District Markers Layer (Populated by JS) -->
+            <g id="markersLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Quick District Selector Pills -->
+        <div class="mt-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Accesso Rapido Cluster (14)</span>
+            <span class="text-[11px] text-slate-500">Clicca per ispezionare</span>
+          </div>
+          <div id="quickDistrictPills" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: DETAILED COMMAND PANEL WITH 4 TABS (6 cols on lg, 7 on xl) -->
+      <div class="lg:col-span-6 xl:col-span-7 bg-space-900/90 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+        
+        <!-- District Hero Header -->
+        <div id="detailHeader" class="p-5 sm:p-6 bg-gradient-to-r from-space-850 via-space-900 to-space-850 border-b border-slate-800">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- 4 Navigation Tabs -->
+        <div class="bg-space-950/80 border-b border-slate-800 px-3 sm:px-5 pt-2 flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+          <button onclick="switchTab('organizzazione')" data-tab="organizzazione" class="detail-tab shrink-0 px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-cyan-400 text-cyan-300 transition flex items-center gap-1.5">
+            <span>🏛️</span> Organizzazione &amp; Filiera
+          </button>
+          <button onclick="switchTab('ambiti')" data-tab="ambiti" class="detail-tab shrink-0 px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+            <span>🛰️</span> Ambiti di Azione
+          </button>
+          <button onclick="switchTab('roadmap')" data-tab="roadmap" class="detail-tab shrink-0 px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+            <span>🚀</span> Roadmap 2026–2030+
+          </button>
+          <button onclick="switchTab('risorse')" data-tab="risorse" class="detail-tab shrink-0 px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+            <span>🔗</span> Link &amp; Siti Ufficiali
+          </button>
+        </div>
+
+        <!-- Tab Body Content -->
+        <div id="detailTabContent" class="p-5 sm:p-6 space-y-5 min-h-[460px]">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: NATIONAL COMPARATIVE TABLE -->
+    <div id="tableWorkspace" class="hidden bg-space-900/90 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Matrice Comparativa Nazionale dei Distretti Aerospaziali</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Confronto sintetico di governance, player industriali, specializzazioni e portali ufficiali</p>
+        </div>
+        <button onclick="setViewMode('map')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 transition">
+          ← Torna alla Mappa Radar
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-space-950/90 border-b border-slate-800 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="py-3.5 px-4">Regione</th>
+              <th class="py-3.5 px-4">Distretto / Cluster</th>
+              <th class="py-3.5 px-4">Principali Industrie &amp; Ricerca</th>
+              <th class="py-3.5 px-4">Ambiti Principali</th>
+              <th class="py-3.5 px-4 text-right">Azioni &amp; Sito</th>
+            </tr>
+          </thead>
+          <tbody id="comparativeTableBody" class="divide-y divide-slate-800/80 text-xs sm:text-sm">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- VIEW 3: STRATEGIC & ANALYTICAL DASHBOARD -->
+    <div id="dashboardWorkspace" class="hidden space-y-5 tab-fade">
+      
+      <!-- Dashboard Top Header & Controls -->
+      <div class="bg-space-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              TELEMETRY &amp; ANALYTICS • OSSERVATORIO CTNA
+            </span>
+            <span id="dashActiveFilterBadge" class="font-mono text-[11px] text-cyan-300 bg-cyan-500/10 px-2.5 py-0.5 rounded border border-cyan-500/30">
+              Perimetro: Italia (Tutti i Comparti)
+            </span>
+          </div>
+          <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-white mt-1.5">
+            Dashboard Strategica dell'Ecosistema Aerospaziale Italiano
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Analisi quantitativa, specializzazioni tecnologiche, proiezioni 2022–2030 e stato dei programmi nazionali ed europei
+          </p>
+        </div>
+
+        <!-- Filters & Quick Export Action -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-col">
+            <label for="dashMacroAreaFilter" class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-1">Macro-Area Geografica</label>
+            <select id="dashMacroAreaFilter" onchange="updateDashboardFilters()" class="bg-space-950 border border-slate-700/90 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-white outline-none transition">
+              <option value="all">🇮🇹 Tutte le Macro-Aree (14 Distretti)</option>
+              <option value="nord-ovest">Nord-Ovest (Piemonte, Lombardia, Liguria)</option>
+              <option value="nord-est">Nord-Est (Veneto, Emilia-Romagna)</option>
+              <option value="centro">Centro (Lazio, Toscana, Umbria, Marche, Abruzzo)</option>
+              <option value="sud-isole">Sud e Isole (Campania, Puglia, Basilicata, Sardegna)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col">
+            <label for="dashSectorFilter" class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-1">Comparto Tecnologico</label>
+            <select id="dashSectorFilter" onchange="updateDashboardFilters()" class="bg-space-950 border border-slate-700/90 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-white outline-none transition">
+              <option value="all">Tutti i Comparti</option>
+              <option value="spazio">🛰️ Spazio &amp; Satelliti</option>
+              <option value="aeronautica">✈️ Aeronautica &amp; Difesa</option>
+              <option value="propulsione">🔥 Propulsione &amp; Materiali</option>
+              <option value="droni">🚁 Droni &amp; UAM</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col justify-end self-end">
+            <button onclick="exportDashboardReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-500/20 to-amber-500/20 hover:from-cyan-500/30 hover:to-amber-500/30 text-white border border-cyan-400/50 transition shadow-sm">
+              <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              Esporta Sintesi KPI
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Notification Banner (Hidden by default, no alert() used) -->
+      <div id="dashToastBanner" class="hidden bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="dashToastText">Sintesi KPI copiata negli appunti e pronta per il report.</span>
+        </div>
+        <button onclick="document.getElementById('dashToastBanner').classList.add('hidden')" class="text-xs font-mono uppercase text-emerald-300 hover:text-white">Chiudi ✕</button>
+      </div>
+
+      <!-- 1. EXECUTIVE KPI CARDS (4 Cards) -->
+      <div id="dashExecutiveKpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- 2. CHARTS ROW 1: HORIZONTAL BAR CHART + DONUT CHART -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Horizontal Bar Chart: District Industrial Weight & Employees -->
+        <div class="lg:col-span-7 bg-space-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col justify-between">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Peso Industriale &amp; Addetti Diretti per Distretto
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Clicca su una barra per ispezionare il distretto nella Mappa Radar</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-mono">
+              <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Hub Spazio</span>
+              <span class="flex items-center gap-1.5 text-cyan-300"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span> Cluster Misto/Aero</span>
+            </div>
+          </div>
+
+          <div id="dashBarChartContainer" class="space-y-2.5 my-auto">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Donut Chart: Revenue & Projects Breakdown by Domain -->
+        <div class="lg:col-span-5 bg-space-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col justify-between">
+          <div class="mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              Ripartizione Fatturato per Ambito Tecnologico
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Passa il cursore sugli spicchi per i dettagli economici e di progetto</p>
+          </div>
+
+          <div id="dashDonutContainer" class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-center gap-5 my-auto py-2">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. CHARTS ROW 2: TREND & PROJECTIONS (2022-2030) + SPECIALIZATION HEATMAP -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Line / Area Chart: Historical & 2030 Projections -->
+        <div class="lg:col-span-6 bg-space-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col justify-between">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Trend Storico &amp; Proiezioni Roadmap (2022–2030)
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Fatturato aggregato (Mld €) e investimenti R&amp;S / Space Economy (Mld €)</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-mono shrink-0">
+              <span class="flex items-center gap-1.5 text-cyan-300"><span class="w-3 h-0.5 bg-cyan-400"></span> Fatturato</span>
+              <span class="flex items-center gap-1.5 text-amber-300"><span class="w-3 h-0.5 bg-amber-400"></span> R&amp;S / Space</span>
+            </div>
+          </div>
+
+          <div id="dashTrendChartContainer" class="relative w-full bg-space-950/80 border border-slate-800/90 rounded-xl p-3">
+            <!-- Populated via JS -->
+          </div>
+
+          <div class="mt-3 grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
+            <div class="bg-space-950/70 border border-slate-800 rounded-lg py-1.5 px-2">
+              <div class="text-slate-400 text-[10px]">CAGR 2022–2026</div>
+              <div class="text-emerald-400 font-bold">+7,9% / anno</div>
+            </div>
+            <div class="bg-space-950/70 border border-slate-800 rounded-lg py-1.5 px-2">
+              <div class="text-slate-400 text-[10px]">Target 2030</div>
+              <div class="text-cyan-300 font-bold">~24,2 Mld €</div>
+            </div>
+            <div class="bg-space-950/70 border border-slate-800 rounded-lg py-1.5 px-2">
+              <div class="text-slate-400 text-[10px]">Driver Chiave</div>
+              <div class="text-amber-300 font-bold">IRIDE • Vega-E</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Specialization Heatmap Matrix across Main Hubs -->
+        <div class="lg:col-span-6 bg-space-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col justify-between">
+          <div class="mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+              Matrice di Specializzazione sulle 5 Direttrici CTNA
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Intensità tecnologica (0–100) dei principali hub regionali italiani</p>
+          </div>
+
+          <div id="dashHeatmapContainer" class="overflow-x-auto">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. STRATEGIC PROGRAMS & ROADMAP PROGRESS -->
+      <div class="bg-space-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              Indicatori Roadmap &amp; Avanzamento Programmi Strategici Nazionali ed Europei
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Stato di avanzamento dei grandi programmi PNRR, ASI, ESA e Clean Aviation JU che coinvolgono i distretti</p>
+          </div>
+          <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-space-950 text-cyan-300 border border-slate-700">
+            AGGIORNAMENTO TELEMETRIA: Q4 2026
+          </span>
+        </div>
+
+        <div id="dashProgramsContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- SHARED FLOATING TOOLTIP FOR DASHBOARD CHARTS -->
+  <div id="chartTooltip" class="fixed z-50 pointer-events-none hidden bg-space-950/95 backdrop-blur-md border border-cyan-400/50 rounded-xl px-3 py-2 text-xs text-white shadow-2xl max-w-xs"></div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-space-950/90 px-4 py-4 lg:px-6 text-xs text-slate-400">
+    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>
+        Ecosistema Aerospaziale Italiano • Coordinamento <strong class="text-cyan-400">CTNA</strong> (Cluster Tecnologico Nazionale Aerospazio)
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="https://www.ctna.it" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 transition">CTNA.it ↗</a>
+        <a href="https://www.asi.it" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition">ASI.it ↗</a>
+        <a href="https://www.aiad.it" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 transition">AIAD.it ↗</a>
+        <a href="https://www.esa.int" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition">ESA.int ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION DATA & LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. DATASET COMPLETO: CTNA + 14 DISTRETTI / CLUSTER AEROSPAZIALI REGIONALI
+    // =========================================================================
+    const AEROSPACE_DATA = {
+      ctna: {
+        id: 'ctna',
+        region: 'Italia (Coordinamento Nazionale)',
+        regionId: null,
+        acronym: 'CTNA',
+        name: 'Cluster Tecnologico Nazionale Aerospazio',
+        type: 'hub',
+        isSpaceHeavy: true,
+        coords: { x: 222, y: 296 },
+        domains: ['spazio', 'aeronautica', 'droni', 'propulsione'],
+        tagline: 'La cabina di regia nazionale che unisce industria, ricerca, ASI, AIAD e i distretti regionali.',
+        governance: {
+          legalForm: 'Associazione riconosciuta dal MUR (Ministero dell’Università e della Ricerca)',
+          members: '14 Distretti/Cluster Regionali, Grandi Gruppi Industriali (Leonardo, Avio, Thales Alenia Space, Telespazio), ASI (Agenzia Spaziale Italiana), AIAD, CNR, CIRA, ENEA e principali Politecnici/Università.',
+          valueChainRole: 'Coordinamento Strategico Nazionale, Trasferimento Tecnologico, Raccordo tra PNR (Programma Nazionale per la Ricerca), Horizon Europe, Clean Aviation ed ESA.',
+          stats: { companies: 'Oltre 800 imprese in rete', employees: '~55.000 addetti diretti', exportRate: '> 70% propensione export' }
+        },
+        industries: [
+          { name: 'ASI (Agenzia Spaziale Italiana)', role: 'Ente Spaziale Nazionale' },
+          { name: 'AIAD', role: 'Federazione Aziende Aerospazio, Difesa e Sicurezza' },
+          { name: 'Leonardo S.p.A.', role: 'Prime Contractor Nazionale' },
+          { name: 'CIRA', role: 'Centro Italiano Ricerche Aerospaziali' },
+          { name: 'CNR & ENEA', role: 'Enti Pubblici di Ricerca' },
+          { name: 'Avio & Thales Alenia Space', role: 'Lanciatori & Infrastrutture Orbitali' }
+        ],
+        focusAreas: [
+          { title: 'Clean Aviation & Decarbonizzazione', level: 96, desc: 'Propulsione ibrida/idrogeno, aerostrutture ultra-leggere e riduzione emissioni CO2/NOx secondo gli obiettivi europei.' },
+          { title: 'New Space Economy & Esplorazione', level: 98, desc: 'Accesso allo spazio (Vega-C/E), moduli abitativi lunari/orbitali, costellazioni satellitari e servizi downstream.' },
+          { title: 'Innovative Air Mobility (UAM / Droni)', level: 90, desc: 'Sistemi a pilotaggio remoto (UAS), mobilità aerea urbana e gestione intelligente dello spazio aereo (U-Space).' },
+          { title: 'Fabbrica Digitale 5.0 & Materiali Avanzati', level: 92, desc: 'Digital Twin, manifattura additiva metallica/composita e intelligenza artificiale applicata alla produzione aerospaziale.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Avvio Piano di Azione Triennale CTNA 2026–2028',
+            desc: 'Allineamento delle traiettorie tecnologiche regionali con i bandi europei Clean Aviation Fase 2, Horizon Europe e i programmi nazionali Space Economy.',
+            tag: 'Governance & PNR'
+          },
+          {
+            period: '2027',
+            title: 'Dimostratori Tecnologici & Filiera Idrogeno/SAF',
+            desc: 'Sviluppo di banchi prova integrati tra distretti per propulsione sostenibile, motori a idrogeno/SAF e sistemi avionici di nuova generazione.',
+            tag: 'Clean Aviation'
+          },
+          {
+            period: '2028',
+            title: 'Consolidamento Infrastrutture Orbitali & Lunar Gateway',
+            desc: 'Contributo strategico dei distretti italiani ai moduli pressurizzati orbitali (Axiom, Lunar Gateway) e al potenziamento della famiglia di lanciatori Vega.',
+            tag: 'Space Economy'
+          },
+          {
+            period: '2030+',
+            title: 'Sovranità Tecnologica & Mobilità Aerea Autonoma',
+            desc: 'Piena operatività delle reti UAM/droni in ambito civile, costellazioni nazionali per osservazione della Terra e azzeramento netto dell’impronta carbonica.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.ctna.it',
+        officialLabel: 'Portale Ufficiale CTNA'
+      },
+
+      piemonte: {
+        id: 'piemonte',
+        region: 'Piemonte',
+        regionId: 'reg-piemonte',
+        acronym: 'DAP',
+        name: 'Distretto Aerospaziale Piemonte (PIF Aerospazio)',
+        type: 'district',
+        isSpaceHeavy: true,
+        coords: { x: 84, y: 152 },
+        domains: ['spazio', 'aeronautica', 'propulsione', 'droni'],
+        tagline: 'Eccellenza storica nella propulsione aeronautica, moduli orbitali abitativi e meccanica di precisione.',
+        governance: {
+          legalForm: 'Comitato / Partenariato pubblico-privato promosso da Regione Piemonte, Politecnico di Torino, Università di Torino, Unione Industriali e PMI.',
+          members: 'Oltre 350 imprese (grandi player e PMI altamente specializzate), Politecnico di Torino, Università di Torino e centri R&S.',
+          valueChainRole: 'Capofila nazionale per l’esplorazione spaziale abitata e la propulsione aerea; forte integrazione tra Prime Contractor, Tier-1 e subfornitura meccatronica.',
+          stats: { companies: '350+ imprese', employees: '~20.000 addetti', exportRate: 'Eccellenza Space & Propulsione' }
+        },
+        industries: [
+          { name: 'Avio Aero (GE Aerospace)', role: 'Propulsione Aeronautica & Trasmissioni' },
+          { name: 'Leonardo (Velivoli & Elettronica)', role: 'Sistemi Aeronautici, Difesa & Spazio' },
+          { name: 'Thales Alenia Space Italia', role: 'Moduli Orbitali & Esplorazione Spaziale' },
+          { name: 'Collins Aerospace', role: 'Sistemi Avionici & Attuazione' },
+          { name: 'ALTEC', role: 'Logistica & Supporto Operazioni Spaziali' },
+          { name: 'Politecnico di Torino', role: 'Ricerca Aerospaziale & Ingegneria' }
+        ],
+        focusAreas: [
+          { title: 'Propulsione Aeronautica & Manifattura Additiva', level: 98, desc: 'Turbine di bassa pressione, trasmissioni meccaniche e componenti stampati in 3D metallico (Camere di combustione, pale).' },
+          { title: 'Moduli Orbitali & Esplorazione Lunare/Marziana', level: 97, desc: 'Progettazione e integrazione di moduli pressurizzati (ISS, Cygnus, Lunar Gateway, stazioni spaziali commerciali) e rover.' },
+          { title: 'Avionica, Sistemi di Bordo & Velivoli senza Pilota', level: 90, desc: 'Sistemi di comando volo, avionica integrata e piattaforme UAS avanzate.' },
+          { title: 'Città dell’Aerospazio di Torino', level: 94, desc: 'Hub fisico di innovazione aperta dove grandi imprese, startup, laboratori del Politecnico e PMI co-progettano.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Operatività dei Poli della Città dell’Aerospazio',
+            desc: 'Attivazione dei laboratori congiunti industria-università a Torino per additive manufacturing, intelligenza artificiale e test spaziali.',
+            tag: 'Infrastrutture R&S'
+          },
+          {
+            period: '2027–2028',
+            title: 'Motori Next-Gen & Moduli Lunar Gateway',
+            desc: 'Sviluppo di architetture propulsive ad altissima efficienza (RISE / Clean Aviation) e consegna moduli abitativi per l’orbita cislunare.',
+            tag: 'Spazio & Propulsione'
+          },
+          {
+            period: '2030+',
+            title: 'Logistica Cislunare & Propulsione a Zero Emissioni',
+            desc: 'Consolidamento del Piemonte come polo europeo per l’esplorazione umana dello spazio profondo e l’aviazione decarbonizzata.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.distrettoaerospazialepiemonte.com',
+        officialLabel: 'Distretto Aerospaziale Piemonte'
+      },
+
+      lombardia: {
+        id: 'lombardia',
+        region: 'Lombardia',
+        regionId: 'reg-lombardia',
+        acronym: 'LAC',
+        name: 'Lombardia Aerospace Cluster',
+        type: 'district',
+        isSpaceHeavy: false,
+        coords: { x: 142, y: 122 },
+        domains: ['aeronautica', 'spazio', 'droni', 'propulsione'],
+        tagline: 'Prima regione italiana per export aerospaziale, leader mondiale nell’elicotteristica e nei sistemi di bordo.',
+        governance: {
+          legalForm: 'Associazione riconosciuta da Regione Lombardia (Cluster Tecnologico Lombardo per l’Aerospazio).',
+          members: 'Oltre 220 imprese (grandi gruppi, mid-cap e PMI d’eccellenza), Politecnico di Milano, Università di Pavia e LIUC.',
+          valueChainRole: 'Polo integrato su velivoli ad ala rotante e fissa, satelliti scientifici/commerciali e subfornitura ad altissima tecnologia.',
+          stats: { companies: '220+ imprese', employees: '~16.000 addetti', exportRate: '1° Regione per Export' }
+        },
+        industries: [
+          { name: 'Leonardo (Div. Elicotteri e Velivoli)', role: 'Elicotteristica & Addestratori Avanzati' },
+          { name: 'OHB Italia', role: 'Satelliti, Strumentazione & Space Debris' },
+          { name: 'Secondo Mona', role: 'Sistemi Carburante & Attuazione' },
+          { name: 'Aerea / Magnaghi Aeronautica', role: 'Carrelli d’Atterraggio & Sistemi di Bordo' },
+          { name: 'Politecnico di Milano (DAER)', role: 'Ricerca Aerodinamica, Spazio & Strutture' }
+        ],
+        focusAreas: [
+          { title: 'Elicotteristica & Convertiplani', level: 99, desc: 'Progettazione, integrazione e flight-test di elicotteri civili/difesa e convertiplani di nuova generazione (AW609).' },
+          { title: 'Velivoli ad Ala Fissa & Addestramento', level: 93, desc: 'Sistemi integrati di addestramento avanzato (M-346) e avionica di missione.' },
+          { title: 'Sistemi Spaziali & Strumentazione Scientifica', level: 89, desc: 'Piattaforme satellitari piccole/medie, sensori ottici e mitigazione dei detriti spaziali.' },
+          { title: 'Sistemi di Bordo, Carrelli & Idraulica', level: 94, desc: 'Impianti carburante, carrelli d’atterraggio e attuatori elettromeccanici per piattaforme globali.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Digitalizzazione della Filiera Tier-1 e Tier-2',
+            desc: 'Implementazione di standard comuni di fabbrica intelligente e cyber-resilienza lungo tutta la catena dei fornitori lombardi.',
+            tag: 'Industria 5.0'
+          },
+          {
+            period: '2027–2028',
+            title: 'Ala Rotante Ibrida & Mobilità Aerea Regionale',
+            desc: 'Sviluppo di tecnologie per elicotteri a basso impatto acustico/ambientale e abilitazione dei corridoi UAM.',
+            tag: 'Clean Aviation & UAM'
+          },
+          {
+            period: '2030+',
+            title: 'Piattaforme Satellitari Autonome & Aviazione Verde',
+            desc: 'Nuove costellazioni satellitari costruite in Lombardia e sistemi di bordo completamente elettrici (More Electric Aircraft).',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.aerospacelombardia.it',
+        officialLabel: 'Lombardia Aerospace Cluster'
+      },
+
+      veneto: {
+        id: 'veneto',
+        region: 'Veneto',
+        regionId: 'reg-veneto',
+        acronym: 'RIR AIR',
+        name: 'RIR AIR — Aerospace Innovation and Research',
+        type: 'district',
+        isSpaceHeavy: false,
+        coords: { x: 204, y: 132 },
+        domains: ['aeronautica', 'spazio', 'droni'],
+        tagline: 'Rete Innovativa Regionale specializzata in manutenzione MRO, conversione velivoli, ottica e strumentazione spaziale.',
+        governance: {
+          legalForm: 'Rete Innovativa Regionale (RIR) riconosciuta dalla Regione del Veneto, coordinata da Consorzio Co.Si.Mo.',
+          members: 'Oltre 60 aziende e centri di ricerca, tra cui l’Università degli Studi di Padova (CISAS "Giuseppe Colombo") e l’Università di Verona.',
+          valueChainRole: 'Forte specializzazione nella trasformazione/manutenzione velivoli (MRO/Cargo conversion), ottica spaziale di precisione e droni.',
+          stats: { companies: '60+ soggetti', employees: '~3.500 addetti', exportRate: 'Focus Ottica & MRO' }
+        },
+        industries: [
+          { name: 'Officine Aeronavali / Atitech Venezia', role: 'MRO & Conversione Passeggeri-Cargo' },
+          { name: 'Consorzio Co.Si.Mo.', role: 'Coordinamento Rete & Ingegneria' },
+          { name: 'Officina Stellare', role: 'Telescopi & Ottica Spaziale di Precisione' },
+          { name: 'Università di Padova (CISAS)', role: 'Strumentazione Scientifica Spaziale' }
+        ],
+        focusAreas: [
+          { title: 'Ottica Spaziale & Telescopi ad Alta Risoluzione', level: 94, desc: 'Sistemi ottici per osservazione della Terra, comunicazioni laser spazio-terra e missioni planetarie (es. BepiColombo, JUICE).' },
+          { title: 'MRO & Conversione Velivoli (P2F)', level: 92, desc: 'Manutenzione pesante e conversione strutturale di aeromobili commerciali in cargo.' },
+          { title: 'Componentistica Meccanica & Elettronica', level: 86, desc: 'Lavorazioni di precisione, cablaggi e sottosistemi per aviazione civile e difesa.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Potenziamento Polo Ottica & Comunicazioni Quantistiche',
+            desc: 'Sviluppo di terminali ottici per comunicazioni satellitari ad altissima banda e QKD (Quantum Key Distribution).',
+            tag: 'Space Tech'
+          },
+          {
+            period: '2027–2028',
+            title: 'MRO Sostenibile & Diagnostica Predittiva',
+            desc: 'Adozione di gemelli digitali e controlli non distruttivi avanzati nella manutenzione aeronautica.',
+            tag: 'Smart MRO'
+          },
+          {
+            period: '2030+',
+            title: 'Payload Scientifici per Missioni Interplanetarie',
+            desc: 'Consolidamento del ruolo veneto nella strumentazione ottica per l’esplorazione del sistema solare.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.rir-air.it',
+        officialLabel: 'RIR AIR Veneto'
+      },
+
+      liguria: {
+        id: 'liguria',
+        region: 'Liguria',
+        regionId: 'reg-liguria',
+        acronym: 'SIIT',
+        name: 'SIIT — Sistemi Intelligenti Integrati Tecnologie',
+        type: 'district',
+        isSpaceHeavy: false,
+        coords: { x: 112, y: 188 },
+        domains: ['aeronautica', 'spazio', 'droni'],
+        tagline: 'Distretto tecnologico ad alta intensità di ricerca su sistemi complessi, elettronica, sensoristica e cyber-sicurezza.',
+        governance: {
+          legalForm: 'Società Consortile per Azioni (S.c.p.A.) partecipata da grandi imprese, PMI e sistema universitario/ricerca ligure.',
+          members: 'Leonardo, Fincantieri, Cetena, Università degli Studi di Genova, CNR, IIT (Istituto Italiano di Tecnologia) e PMI.',
+          valueChainRole: 'Fornitore chiave di intelligenza di sistema, sensoristica radar/elettro-ottica, cyber-security e integrazione multi-dominio.',
+          stats: { companies: '80+ soci', employees: '~4.500 addetti', exportRate: 'Focus Sistemi Complessi' }
+        },
+        industries: [
+          { name: 'Leonardo (Elettronica & Cyber)', role: 'Sensoristica, Radar & Cyber Security' },
+          { name: 'Fincantieri / Cetena', role: 'Sistemi Navali-Aerospaziali Integrati' },
+          { name: 'Università di Genova (UNIGE)', role: 'Ingegneria dei Sistemi & Robotica' },
+          { name: 'IIT (Istituto Italiano di Tecnologia)', role: 'Robotica, AI & Materiali Avanzati' }
+        ],
+        focusAreas: [
+          { title: 'Elettronica di Difesa, Sensoristica & Radar', level: 95, desc: 'Sistemi di sorveglianza, sensori elettro-ottici, radar e comando/controllo multi-dominio.' },
+          { title: 'Cyber-Security & Resilienza Satellitare', level: 92, desc: 'Protezione delle infrastrutture critiche aerospaziali e delle comunicazioni satellitari.' },
+          { title: 'Sistemi Autonomi & Robotica', level: 88, desc: 'Algoritmi di navigazione autonoma, sensor fusion e sistemi unmanned.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Integrazione Multi-Dominio (Spazio-Aria-Mare)',
+            desc: 'Sviluppo di architetture C4ISR interoperabili con assetti satellitari e velivoli a pilotaggio remoto.',
+            tag: 'Sistemi Integrati'
+          },
+          {
+            period: '2027–2028',
+            title: 'AI Edge & Cyber-Difesa Spaziale',
+            desc: 'Elaborazione dati a bordo tramite intelligenza artificiale e protocolli crittografici avanzati.',
+            tag: 'AI & Cyber'
+          },
+          {
+            period: '2030+',
+            title: 'Sistemi Autonomi Cooperativi',
+            desc: 'Sciami di sensori autonomi interconnessi per monitoraggio ambientale, sicurezza e difesa.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.siitscpa.it',
+        officialLabel: 'Distretto Tecnologico SIIT'
+      },
+
+      emilia: {
+        id: 'emilia',
+        region: 'Emilia-Romagna',
+        regionId: 'reg-emilia',
+        acronym: 'Clust-ER MECH',
+        name: 'Clust-ER MECH — Value Chain Avionica e Aerospazio',
+        type: 'district',
+        isSpaceHeavy: false,
+        coords: { x: 174, y: 174 },
+        domains: ['propulsione', 'aeronautica', 'spazio', 'droni'],
+        tagline: 'Sinergia tra Motor Valley, materiali compositi ultra-leggeri, manifattura additiva e sistemi elettromeccanici.',
+        governance: {
+          legalForm: 'Associazione riconosciuta dalla Regione Emilia-Romagna nell’ambito della Rete Alta Tecnologia (con focus dedicato Avionica & Aerospazio).',
+          members: 'Imprese leader della meccanica e dei compositi, Università di Bologna (Polo di Forlì - Ingegneria Aerospaziale), Università di Modena e Reggio Emilia, CNR.',
+          valueChainRole: 'Trasferimento tecnologico tra motorsport/automotive ad alte prestazioni e aerospazio (materiali compositi, fluidodinamica, meccatronica).',
+          stats: { companies: '90+ organizzazioni', employees: '~4.000 addetti', exportRate: 'Eccellenza Compositi' }
+        },
+        industries: [
+          { name: 'Dallara Compositi', role: 'Aerostrutture & Componenti in Carbonio' },
+          { name: 'Curti Costruzioni Meccaniche', role: 'Meccanica di Precisione & Elicotteri Leggeri' },
+          { name: 'CGR (Compagnia Generale Ripreseaeree)', role: 'Telerilevamento Aereo & Geomatica' },
+          { name: 'Università di Bologna (Campus Forlì)', role: 'Ingegneria Aerospaziale & Galleria del Vento CICLoPE' }
+        ],
+        focusAreas: [
+          { title: 'Materiali Compositi Avanzati & Autoclave', level: 96, desc: 'Progettazione e produzione di strutture primarie e secondarie in fibra di carbonio ad altissime prestazioni.' },
+          { title: 'Manifattura Additiva & Meccanica di Precisione', level: 92, desc: 'Sistemi elettromeccanici, trasmissioni e lavorazioni di precisione derivate dalla Motor Valley.' },
+          { title: 'Aerodinamica Sperimentale & Microsatelliti', level: 88, desc: 'Ricerca sulla turbolenza (galleria CICLoPE) e sviluppo di nanosatelliti universitari e commerciali.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Compositi Termoplastici Riciclabili',
+            desc: 'Sviluppo di processi produttivi a basso impatto ambientale per aerostrutture di nuova generazione.',
+            tag: 'Eco-Materiali'
+          },
+          {
+            period: '2027–2028',
+            title: 'Cross-Fertilization Motor Valley – Aerospace',
+            desc: 'Adozione su scala industriale di componenti ultra-leggeri per UAM, droni cargo e lanciatori.',
+            tag: 'Crossover Tech'
+          },
+          {
+            period: '2030+',
+            title: 'Sistemi Propulsivi Ibridi & Smart Manufacturing',
+            desc: 'Piena integrazione tra meccatronica avanzata, additive manufacturing e controllo qualità basato su AI.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://mech.clust-er.it',
+        officialLabel: 'Clust-ER MECH Emilia-Romagna'
+      },
+
+      toscana: {
+        id: 'toscana',
+        region: 'Toscana',
+        regionId: 'reg-toscana',
+        acronym: 'Gate 4.0',
+        name: 'Distretto Tecnologico Advanced Manufacturing 4.0',
+        type: 'district',
+        isSpaceHeavy: true,
+        coords: { x: 174, y: 224 },
+        domains: ['spazio', 'propulsione', 'aeronautica'],
+        tagline: 'Eccellenza nei payload spaziali per microgravità, fotonica avanzata, turbine e manifattura intelligente 4.0.',
+        governance: {
+          legalForm: 'Distretto Tecnologico riconosciuto da Regione Toscana, punto di riferimento per l’aerospazio e la manifattura avanzata.',
+          members: 'Leonardo, Baker Hughes (Nuovo Pignone), Kayser Italia, Scuola Superiore Sant’Anna, Università di Pisa, Università di Firenze, CNR.',
+          valueChainRole: 'Specializzazione unica nei sistemi per esperimenti in microgravità (ISS/orbita bassa), fotonica e turbomacchine.',
+          stats: { companies: '100+ imprese', employees: '~5.000 addetti', exportRate: 'Leader Microgravità' }
+        },
+        industries: [
+          { name: 'Kayser Italia', role: 'Payload Spaziali, Bio-esperimenti & Microgravità' },
+          { name: 'Leonardo (Campi Bisenzio)', role: 'Sensori Elettro-Ottici & Strumentazione Spaziale' },
+          { name: 'Baker Hughes', role: 'Turbomacchine, Materiali & Idrogeno' },
+          { name: 'Scuola Superiore Sant’Anna & Univ. Pisa', role: 'Robotica Spaziale, Fotonica & Propulsione' }
+        ],
+        focusAreas: [
+          { title: 'Payload Spaziali & Biotecnologie in Microgravità', level: 96, desc: 'Hardware e laboratori automatizzati per esperimenti biologici e fisici a bordo della ISS e delle future stazioni orbitali.' },
+          { title: 'Fotonica & Sensoristica Elettro-Ottica', level: 94, desc: 'Sensori d’assetto stellare (Star Tracker), spettrometri iperspettrali e fotonica integrata.' },
+          { title: 'Manifattura 4.0 & Propulsione Elettrica/Chimica', level: 90, desc: 'Sistemi propulsivi per satelliti (Sitael/Aerospazio) e fabbrica digitale ad alta precisione.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Nuova Generazione di Payload per Stazioni Commerciali LEO',
+            desc: 'Progettazione di moduli sperimentali miniaturizzati per ricerca farmaceutica e materiali in orbita bassa.',
+            tag: 'Orbital Economy'
+          },
+          {
+            period: '2027–2028',
+            title: 'Fotonica Integrata per Satelliti & Difesa',
+            desc: 'Sviluppo di sensori ottici compatti e sistemi laser ad altissima precisione per navigazione spaziale.',
+            tag: 'Fotonica'
+          },
+          {
+            period: '2030+',
+            title: 'Robotica Autonoma & Manifattura in Orbita',
+            desc: 'Sistemi robotici per manutenzione satellitare e produzione automatizzata in ambiente spaziale.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.distrettogate40.it',
+        officialLabel: 'Distretto Gate 4.0 Toscana'
+      },
+
+      umbria: {
+        id: 'umbria',
+        region: 'Umbria',
+        regionId: 'reg-umbria',
+        acronym: 'UAC',
+        name: 'Umbria Aerospace Cluster',
+        type: 'district',
+        isSpaceHeavy: false,
+        coords: { x: 214, y: 248 },
+        domains: ['aeronautica', 'spazio', 'propulsione'],
+        tagline: 'Filiera coesa di campioni industriali specializzati in attuazione elettromeccanica, test spaziali e aerostrutture.',
+        governance: {
+          legalForm: 'Associazione di imprese riconosciuta dalla Regione Umbria come polo di eccellenza aerospaziale.',
+          members: 'Oltre 30 aziende altamente specializzate (OMA, Umbragroup, Angelantoni Test Technologies, NCM, Fomap, ecc.) e Università degli Studi di Perugia.',
+          valueChainRole: 'Fornitore strategico Tier-1 e Tier-2 per i principali programmi aeronautici e spaziali mondiali (Boeing, Airbus, Leonardo, ESA).',
+          stats: { companies: '30+ imprese leader', employees: '~3.200 addetti', exportRate: '> 80% Export Diretto' }
+        },
+        industries: [
+          { name: 'OMA (Officine Meccaniche Aeronautiche)', role: 'Aerostrutture, Impianti Idraulici & MRO' },
+          { name: 'Umbragroup', role: 'Viti a Ricircolo di Sfere & Attuatori Elettromeccanici' },
+          { name: 'Angelantoni Test Technologies (ACS)', role: 'Simulatori Spaziali & Camere Termovuoto' },
+          { name: 'NCM / Fomap', role: 'Componenti Critici Motore & Lavorazioni Speciali' }
+        ],
+        focusAreas: [
+          { title: 'Attuazione Elettromeccanica & Comandi di Volo', level: 97, desc: 'Sistemi di attuazione primaria e secondaria, viti a ricircolo di sfere e componenti per velivoli More Electric.' },
+          { title: 'Simulazione Ambientale & Camere Spaziali', level: 96, desc: 'Camere di test termovuoto (TVAC) per qualifica di satelliti e sonde spaziali (ESA, NASA, ASI).' },
+          { title: 'Aerostrutture & Componentistica Motore', level: 92, desc: 'Assiemi strutturali complessi e componenti ad alta resistenza termica per turbine.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Elettrificazione dei Sistemi di Bordo (MEA)',
+            desc: 'Sviluppo di attuatori elettromeccanici intelligenti per sostituire i sistemi idraulici tradizionali.',
+            tag: 'More Electric Aircraft'
+          },
+          {
+            period: '2027–2028',
+            title: 'Nuove Camere di Simulazione per Costellazioni',
+            desc: 'Test ad alta cadenza per satelliti di nuova generazione e condizioni estreme di esplorazione lunare.',
+            tag: 'Space Testing'
+          },
+          {
+            period: '2030+',
+            title: 'Fabbrica Zero-Difetti & Sostenibilità Industriale',
+            desc: 'Automazione avanzata, tracciabilità digitale completa e processi certificati per l’aviazione verde.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.umbriaerospace.com',
+        officialLabel: 'Umbria Aerospace Cluster'
+      },
+
+      marche: {
+        id: 'marche',
+        region: 'Marche',
+        regionId: 'reg-marche',
+        acronym: 'EXPLOORE',
+        name: 'Cluster Exploore Aerospazio Marche',
+        type: 'district',
+        isSpaceHeavy: false,
+        coords: { x: 242, y: 222 },
+        domains: ['aeronautica', 'propulsione', 'droni'],
+        tagline: 'Rete regionale dell’innovazione che valorizza la meccatronica di precisione, i materiali avanzati e l’elettronica.',
+        governance: {
+          legalForm: 'Cluster regionale riconosciuto dalla Regione Marche e aderente al CTNA.',
+          members: 'PMI meccatroniche ed elettroniche, Università Politecnica delle Marche (UNIVPM), Università di Camerino e Università di Urbino.',
+          valueChainRole: 'Subfornitura qualificata di componentistica meccanica, elettronica embarquée e sistemi per droni.',
+          stats: { companies: '35+ soci', employees: '~1.500 addetti', exportRate: 'Focus Meccatronica' }
+        },
+        industries: [
+          { name: 'PMI Meccatroniche Marchigiane', role: 'Componenti di Precisione & Stampi' },
+          { name: 'Università Politecnica delle Marche', role: 'Ricerca Materiali, Robotica & Misure' },
+          { name: 'Aziende Elettronica & Automazione', role: 'Schede Elettroniche & Sensoristica' }
+        ],
+        focusAreas: [
+          { title: 'Meccatronica & Componentistica di Precisione', level: 89, desc: 'Lavorazioni meccaniche ad alta precisione e prototipazione rapida per la filiera aerospaziale.' },
+          { title: 'Materiali Avanzati & Trattamenti Superficiali', level: 86, desc: 'Leghe leggere, rivestimenti protettivi e controllo qualità non distruttivo.' },
+          { title: 'Elettronica & Sistemi Unmanned', level: 84, desc: 'Sistemi di controllo elettronico e sensoristica per piattaforme a pilotaggio remoto.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Qualifica Aerospaziale delle PMI Meccatroniche',
+            desc: 'Percorsi di certificazione EN 9100 e integrazione nelle catene di fornitura dei Prime Contractor nazionali.',
+            tag: 'Supply Chain'
+          },
+          {
+            period: '2027–2028',
+            title: 'Laboratori Congiunti Materiali & Misure',
+            desc: 'Trasferimento tecnologico dall’Università Politecnica delle Marche su sensoristica e manufatti compositi.',
+            tag: 'R&S Regionale'
+          },
+          {
+            period: '2030+',
+            title: 'Ecosistema Integrato Centro-Italia',
+            desc: 'Sinergia operativa con i cluster limitrofi (Umbria, Abruzzo, Emilia-Romagna) nella filiera nazionale.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.ctna.it',
+        officialLabel: 'Rete CTNA — Cluster Marche'
+      },
+
+      lazio: {
+        id: 'lazio',
+        region: 'Lazio',
+        regionId: 'reg-lazio',
+        acronym: 'DTA Lazio',
+        name: 'Distretto Tecnologico Aerospaziale del Lazio',
+        type: 'district',
+        isSpaceHeavy: true,
+        coords: { x: 222, y: 296 },
+        domains: ['spazio', 'aeronautica', 'propulsione', 'droni'],
+        tagline: 'Cuore istituzionale e industriale dello Spazio italiano: lanciatori Vega, satelliti, telecomunicazioni e navigazione.',
+        governance: {
+          legalForm: 'Distretto Tecnologico regionale promosso dalla Regione Lazio e gestito operativamente da Lazio Innova.',
+          members: 'Over 150 imprese, ASI (Agenzia Spaziale Italiana), ESA-ESRIN (Frascati), CNR, ENEA, INAF e le principali Università romane (Sapienza, Tor Vergata, Roma Tre).',
+          valueChainRole: 'Capofila nazionale per l’accesso autonomo allo spazio (lanciatori), la manifattura satellitare e i servizi operativi di telecomunicazione e osservazione.',
+          stats: { companies: '150+ imprese & enti', employees: '~11.000 addetti', exportRate: '1° Polo Spaziale Italiano' }
+        },
+        industries: [
+          { name: 'Avio (Colleferro)', role: 'Lanciatori Spaziali (Vega-C, Vega-E, Ariane 6)' },
+          { name: 'Thales Alenia Space Italia (Roma)', role: 'Satelliti TLC, Osservazione Terra & Navigazione' },
+          { name: 'Telespazio (Roma)', role: 'Servizi Satellitari, Geoinformazione & Operazioni' },
+          { name: 'Leonardo (Roma / Pomezia)', role: 'Elettronica Difesa, Radar & Cyber' },
+          { name: 'ASI & ESA-ESRIN', role: 'Agenzie Spaziali Nazionale ed Europea' },
+          { name: 'Sapienza Univ. di Roma (SIA)', role: 'Ingegneria Aerospaziale & Microsatelliti' }
+        ],
+        focusAreas: [
+          { title: 'Accesso allo Spazio & Propulsione a Lancio', level: 99, desc: 'Progettazione e produzione dei lanciatori europei Vega-C e Vega-E, propulsione solida e a ossigeno liquido-metano (M10).' },
+          { title: 'Costellazioni Satellitari & Telecomunicazioni', level: 97, desc: 'Satelliti per osservazione della Terra (COSMO-SkyMed, Prisma, IRIDE), navigazione (Galileo) e TLC sicure.' },
+          { title: 'Downstream, Geoinformazione & Ground Segment', level: 95, desc: 'Controllo missione, segmenti di terra, analisi dati satellitari e servizi per sicurezza e ambiente.' },
+          { title: 'Elettronica di Difesa & Avionica', level: 90, desc: 'Sistemi radar, guerra elettronica e avionica avanzata.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Piena Operatività IRIDE & Evoluzione Vega-C',
+            desc: 'Dispiegamento della costellazione italiana IRIDE per l’osservazione della Terra e cadenza regolare dei lanci Vega-C.',
+            tag: 'Costellazioni & Lanci'
+          },
+          {
+            period: '2027–2028',
+            title: 'Lancio Inaugurale Vega-E con Motore Criogenico M10',
+            desc: 'Qualifica e volo del nuovo lanciatore a propulsione verde ossigeno liquido-metano sviluppato a Colleferro.',
+            tag: 'Green Propulsion'
+          },
+          {
+            period: '2030+',
+            title: 'Comunicazioni Quantistiche & Economia Cislunare',
+            desc: 'Reti satellitari europee IRIS² e infrastrutture di telecomunicazione/navigazione lunare (Moonlight).',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.lazioinnova.it',
+        officialLabel: 'Lazio Innova — DTA Lazio'
+      },
+
+      abruzzo: {
+        id: 'abruzzo',
+        region: 'Abruzzo',
+        regionId: 'reg-abruzzo',
+        acronym: 'DAAB',
+        name: 'Distretto Aerospaziale Abruzzo (DICTAS)',
+        type: 'district',
+        isSpaceHeavy: true,
+        coords: { x: 264, y: 276 },
+        domains: ['spazio', 'propulsione'],
+        tagline: 'Sede del più grande teleporto civile al mondo (Fucino) e d’eccellenza nei serbatoi criogenici e ICT spaziale.',
+        governance: {
+          legalForm: 'Società Consortile / Distretto riconosciuto dalla Regione Abruzzo in sinergia con grandi player e sistema accademico.',
+          members: 'Telespazio (Centro Spaziale del Fucino), Walter Tosto, Thales Alenia Space (stabilimento L’Aquila), Università dell’Aquila, Gran Sasso Science Institute (GSSI).',
+          valueChainRole: 'Centro nevralgico europeo per il controllo in orbita dei satelliti (Galileo, COSMO-SkyMed) e la fabbricazione di grandi componenti criogenici.',
+          stats: { companies: '40+ imprese & enti', employees: '~2.200 addetti', exportRate: 'Hub Controllo Satellitare' }
+        },
+        industries: [
+          { name: 'Telespazio — Centro Spaziale del Fucino', role: 'Controllo Satelliti in Orbita & Teleporto' },
+          { name: 'Thales Alenia Space (L’Aquila)', role: 'Antenne, Elettronica & Compositi Spaziali' },
+          { name: 'Walter Tosto S.p.A.', role: 'Serbatoi Criogenici & Componenti per Lanciatori' },
+          { name: 'Università dell’Aquila & GSSI', role: 'Telecomunicazioni, Fisica Spaziale & ICT' }
+        ],
+        focusAreas: [
+          { title: 'Controllo in Orbita (LEOP) & Navigazione Galileo', level: 98, desc: 'Gestione operativa di oltre 170 antenne nel Fucino, centro di controllo della costellazione europea Galileo.' },
+          { title: 'Serbatoi Criogenici & Strutture per Lanciatori', level: 92, desc: 'Fabbricazione di serbatoi ad altissima precisione per propellenti criogenici (metano/ossigeno liquido).' },
+          { title: 'Elettronica Spaziale & Antenne', level: 90, desc: 'Produzione di antenne satellitari e apparati di bordo nel polo tecnologico dell’Aquila.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Potenziamento Centro Controllo Galileo Seconda Generazione',
+            desc: 'Aggiornamento delle infrastrutture del Fucino per la gestione dei nuovi satelliti Galileo G2G e servizi PRS.',
+            tag: 'Navigazione Satellitare'
+          },
+          {
+            period: '2027–2028',
+            title: 'Space Traffic Management & In-Orbit Servicing',
+            desc: 'Sviluppo di centri operativi per il monitoraggio dei detriti spaziali e il supporto a missioni di manutenzione in orbita.',
+            tag: 'Orbital Operations'
+          },
+          {
+            period: '2030+',
+            title: 'Teleporto 5.0 & Serbatoi per Esplorazione Spaziale',
+            desc: 'Integrazione tra comunicazioni ottiche terra-spazio e componentistica criogenica di nuova generazione.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.distrettoaerospazialeabruzzo.it',
+        officialLabel: 'Distretto Aerospaziale Abruzzo'
+      },
+
+      campania: {
+        id: 'campania',
+        region: 'Campania',
+        regionId: 'reg-campania',
+        acronym: 'DAC',
+        name: 'Distretto Aerospaziale della Campania',
+        type: 'district',
+        isSpaceHeavy: false,
+        coords: { x: 278, y: 348 },
+        domains: ['aeronautica', 'spazio', 'propulsione', 'droni'],
+        tagline: 'Il più grande distretto aerospaziale del Mezzogiorno per addetti, sede del CIRA e polo primario per aerostrutture e MRO.',
+        governance: {
+          legalForm: 'Società Consortile a responsabilità limitata (S.c.a.r.l.) partecipata da grandi gruppi industriali, PMI, enti di ricerca e tutte le Università campane.',
+          members: 'Oltre 160 soci tra cui Leonardo, Avio Aero, CIRA (Centro Italiano Ricerche Aerospaziali), Atitech, Magnaghi Aeronautica, Università Federico II, Vanvitelli, Parthenope, Salerno.',
+          valueChainRole: 'Leader nazionale nelle aerostrutture metalliche e composite, nella ricerca aerodinamica/rientro atmosferico (CIRA) e nella manutenzione aeronautica (MRO).',
+          stats: { companies: '160+ soci', employees: '~13.000 addetti', exportRate: '1° Polo del Mezzogiorno' }
+        },
+        industries: [
+          { name: 'Leonardo (Pomigliano, Nola, Giugliano)', role: 'Aerostrutture & Elettronica' },
+          { name: 'CIRA (Capua)', role: 'Centro Italiano Ricerche Aerospaziali' },
+          { name: 'Avio Aero (Pomigliano d’Arco)', role: 'Componenti Motore & Revisione Turbine' },
+          { name: 'Atitech (Napoli Capodichino)', role: 'Manutenzione MRO Velivoli Civili e Militari' },
+          { name: 'Università Federico II & Univ. Vanvitelli', role: 'Ingegneria Aerospaziale & Fluidodinamica' }
+        ],
+        focusAreas: [
+          { title: 'Aerostrutture Avanzate & Materiali Compositi', level: 97, desc: 'Progettazione e assemblaggio di fusoliere, impennaggi e componenti strutturali per Boeing 787, Airbus e ATR.' },
+          { title: 'Ricerca Sperimentale, Gallerie del Vento & Rientro Spaziale', level: 96, desc: 'Infrastrutture uniche del CIRA: Plasma Wind Tunnel (Scirocco) per scudi termici spaziali e Icing Wind Tunnel.' },
+          { title: 'MRO & Propulsione Aeronautica', level: 93, desc: 'Manutenzione pesante aeromobili (Atitech) e fabbricazione/revisione di moduli motore (Avio Aero).' },
+          { title: 'Velivoli Autonomi & Volo Stratosferico', level: 89, desc: 'Ricerca su piattaforme HAPS (High Altitude Pseudo-Satellites) e sistemi unmanned.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Laboratorio Aerostrutture Sostenibili & Fabbrica Digitale',
+            desc: 'Automazione robotizzata nell’assemblaggio di aerostrutture in composito e riduzione degli scarti produttivi.',
+            tag: 'Smart Aerostructures'
+          },
+          {
+            period: '2027–2028',
+            title: 'Test di Rientro Atmosferico & Piattaforme Stratosferiche',
+            desc: 'Qualifica presso il CIRA dei materiali per il veicolo orbitale riutilizzabile Space Rider e droni stratosferici.',
+            tag: 'R&S CIRA'
+          },
+          {
+            period: '2030+',
+            title: 'Hub Mediterraneo per Aviazione Verde e MRO',
+            desc: 'Consolidamento di Napoli e della Campania come polo europeo per la manutenzione di flotta e velivoli a basse emissioni.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.daccampania.com',
+        officialLabel: 'Distretto Aerospaziale Campania (DAC)'
+      },
+
+      puglia: {
+        id: 'puglia',
+        region: 'Puglia',
+        regionId: 'reg-puglia',
+        acronym: 'DTA Scarl',
+        name: 'Distretto Tecnologico Aerospaziale (Puglia)',
+        type: 'district',
+        isSpaceHeavy: true,
+        coords: { x: 356, y: 348 },
+        domains: ['droni', 'aeronautica', 'spazio', 'propulsione'],
+        tagline: 'Capitale italiana della sperimentazione UAM/Droni (Grottaglie Airport Test Bed), aerostrutture in fibra di carbonio ed ESA BIC.',
+        governance: {
+          legalForm: 'Società Consortile a responsabilità limitata (S.c.a.r.l.) con sede a Brindisi, partecipata da grandi imprese, PMI, università ed enti pubblici.',
+          members: 'Leonardo, Avio Aero, ENEA, CNR, Politecnico di Bari, Università del Salento, Università di Bari, Aeroporti di Puglia, PMI aerospaziali.',
+          valueChainRole: 'Riferimento nazionale per la sperimentazione di droni e mobilità aerea avanzata (Grottaglie), la produzione di fusoliere in composito e l’incubazione spaziale (ESA BIC Brindisi).',
+          stats: { companies: '75+ soci', employees: '~6.500 addetti', exportRate: 'Hub Droni & Compositi' }
+        },
+        industries: [
+          { name: 'Leonardo (Grottaglie & Foggia)', role: 'Fusoliere Composito (B787) & Velivoli Unmanned' },
+          { name: 'Avio Aero (Brindisi)', role: 'Componenti Motore, Lavorazioni & Test' },
+          { name: 'Grottaglie Airport Test Bed', role: 'Sperimentazione Droni, UAM & Spazioporto' },
+          { name: 'ESA BIC Brindisi', role: 'Incubatore Startup Spaziali' },
+          { name: 'Politecnico di Bari & Univ. del Salento', role: 'Materiali Compositi, Droni & Osservazione Terra' }
+        ],
+        focusAreas: [
+          { title: 'Droni, UAS & Advanced Air Mobility (UAM)', level: 98, desc: 'Sperimentazione in spazio aereo segregato e non segregato presso l’aeroporto di Grottaglie, integrazione U-Space e eVTOL.' },
+          { title: 'Aerostrutture in Fibra di Carbonio (One-Piece Barrel)', level: 97, desc: 'Produzione automatizzata di sezioni di fusoliera interamente in composito nello stabilimento di Grottaglie.' },
+          { title: 'Osservazione della Terra & Startup Spaziali', level: 90, desc: 'Servizi geospaziali per agricoltura/coste e incubazione di nuove imprese space-tech tramite ESA BIC Brindisi.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Corridoi Aerei Droni & Servizi U-Space Operativi',
+            desc: 'Dimostrazioni operative di trasporto merci e ispezione infrastrutturale BVLOS (Beyond Visual Line of Sight) in Puglia.',
+            tag: 'UAM & Droni'
+          },
+          {
+            period: '2027–2028',
+            title: 'Evoluzione Grottaglie Test Bed & Voli Suborbitali',
+            desc: 'Potenziamento delle infrastrutture aeroportuali per il testing di piattaforme autonome avanzate e predisposizione spazioporto.',
+            tag: 'Infrastrutture'
+          },
+          {
+            period: '2030+',
+            title: 'Mobilità Aerea Urbana e Regionale Integrata',
+            desc: 'Collegamenti aerei a zero emissioni tra hub aeroportuali e territori, uniti a una filiera leader nei compositi sostenibili.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.dtascarl.org',
+        officialLabel: 'DTA Scarl Puglia'
+      },
+
+      basilicata: {
+        id: 'basilicata',
+        region: 'Basilicata',
+        regionId: 'reg-basilicata',
+        acronym: 'CLAS / TeRN',
+        name: 'Cluster Lucano Aerospazio (CLAS) / Consorzio TeRN',
+        type: 'district',
+        isSpaceHeavy: true,
+        coords: { x: 326, y: 374 },
+        domains: ['spazio'],
+        tagline: 'Eccellenza storica nella geodesia spaziale, osservazione della Terra e monitoraggio ambientale dal Centro Spaziale di Matera.',
+        governance: {
+          legalForm: 'Cluster tecnologico regionale (CLAS) integrato con il Consorzio TeRN (Tecnologie per le Osservazioni della Terra ed i Rischi Naturali).',
+          members: 'e-GEOS (Telespazio/ASI), Centro di Geodesia Spaziale "Giuseppe Colombo" (ASI Matera), CNR-IMAA (Tito Scalo), Università degli Studi della Basilicata e PMI ICT.',
+          valueChainRole: 'Centro di eccellenza europeo per l’acquisizione, elaborazione e analisi di dati satellitari radar/ottici (COSMO-SkyMed, Copernicus).',
+          stats: { companies: '35+ organizzazioni', employees: '~1.200 addetti', exportRate: 'Eccellenza Earth Observation' }
+        },
+        industries: [
+          { name: 'e-GEOS (Centro Spaziale di Matera)', role: 'Geoinformazione, Dati Satellitari & Copernicus' },
+          { name: 'ASI — Centro di Geodesia Spaziale', role: 'Geodesia Spaziale, Laser Ranging & Quantum' },
+          { name: 'CNR-IMAA', role: 'Metodologie per l’Analisi Ambientale da Satellite' },
+          { name: 'Università della Basilicata', role: 'Telerilevamento, Monitoraggio Rischi & AI' }
+        ],
+        focusAreas: [
+          { title: 'Osservazione della Terra & Geoinformazione', level: 98, desc: 'Acquisizione ed elaborazione rapida di immagini satellitari (COSMO-SkyMed, Copernicus EMS) per gestione emergenze.' },
+          { title: 'Geodesia Spaziale & Comunicazioni Quantistiche', level: 95, desc: 'Tracciamento laser satellitare (SLR), radioastronomia VLBI e sperimentazione di distribuzione quantistica di chiavi (Matera Laser Ranging).' },
+          { title: 'Monitoraggio Rischi Naturali & Cambiamenti Climatici', level: 92, desc: 'Algoritmi avanzati per il controllo di frane, dissesto idrogeologico, agricoltura di precisione e risorse idriche.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Potenziamento Stazione Matera per Costellazione IRIDE',
+            desc: 'Integrazione dei flussi dati multi-sensore e servizi operativi di geoinformazione per le pubbliche amministrazioni.',
+            tag: 'Downstream Space'
+          },
+          {
+            period: '2027–2028',
+            title: 'Quantum Key Distribution (QKD) Spazio-Terra',
+            desc: 'Sviluppo della stazione ottica quantistica di Matera come nodo chiave della rete europea EuroQCI.',
+            tag: 'Quantum Space'
+          },
+          {
+            period: '2030+',
+            title: 'Digital Twin della Terra & AI Geospaziale',
+            desc: 'Piattaforme predittive basate su intelligenza artificiale e dati satellitari per la resilienza climatica del Mediterraneo.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.clusterlucanoaerospazio.it',
+        officialLabel: 'Cluster Lucano Aerospazio (CLAS)'
+      },
+
+      sardegna: {
+        id: 'sardegna',
+        region: 'Sardegna',
+        regionId: 'reg-sardegna',
+        acronym: 'DASS',
+        name: 'Distretto AeroSpaziale della Sardegna',
+        type: 'district',
+        isSpaceHeavy: true,
+        coords: { x: 102, y: 360 },
+        domains: ['spazio', 'droni', 'aeronautica'],
+        tagline: 'Sperimentazione avanzata in poligoni, microsatelliti, radioastronomia (SRT) e cyber-aerospazio.',
+        governance: {
+          legalForm: 'Società Consortile a responsabilità limitata (S.c.a.r.l.) partecipata da industria, enti di ricerca e università sarde.',
+          members: 'Leonardo (ex Vitrociset), CRS4 (Centro di Ricerca, Sviluppo e Studi Superiori in Sardegna), INAF (Sardinia Radio Telescope), Università di Cagliari, Università di Sassari e PMI.',
+          valueChainRole: 'Piattaforma unica nel Mediterraneo per testing, validazione sistemi unmanned/aerospaziali, tracciamento spazio profondo e nanosatelliti.',
+          stats: { companies: '30+ soci', employees: '~1.400 addetti', exportRate: 'Focus Test & Space' }
+        },
+        industries: [
+          { name: 'Leonardo (Sardegna)', role: 'Logistica, Poligoni & Sistemi Operativi' },
+          { name: 'CRS4', role: 'Calcolo ad Alte Prestazioni (HPC) & Simulazione' },
+          { name: 'INAF — Sardinia Radio Telescope', role: 'Radioastronomia & Deep Space Tracking' },
+          { name: 'Università di Cagliari e Sassari', role: 'Telecomunicazioni, Microsatelliti & Materiali' },
+          { name: 'Poligono Interforze Salto di Quirra (PISQ)', role: 'Sperimentazione & Validazione Sistemi' }
+        ],
+        focusAreas: [
+          { title: 'Sperimentazione, Testing & Poligoni Integrati', level: 96, desc: 'Validazione operativa di sistemi aerospaziali, droni e tecnologie di sorveglianza in aree dedicate.' },
+          { title: 'Microsatelliti, Telecomunicazioni & Deep Space', level: 91, desc: 'Sviluppo di nanosatelliti CubeSat, antenne avanzate e tracciamento sonde spaziali tramite il Sardinia Radio Telescope.' },
+          { title: 'Supercalcolo (HPC), Cyber & Materiali per lo Spazio', level: 88, desc: 'Simulazioni fluidodinamiche complesse (CRS4) e ricerca su materiali per ambienti estremi/ISRU.' }
+        ],
+        roadmap: [
+          {
+            period: '2026',
+            title: 'Poligono Sperimentale per Sistemi Autonomi & Spazio',
+            desc: 'Potenziamento delle capacità di test e telemetria per velivoli senza pilota e vettori sperimentali.',
+            tag: 'Test & Validation'
+          },
+          {
+            period: '2027–2028',
+            title: 'Reti di Microsatelliti & Deep Space Communication',
+            desc: 'Integrazione delle capacità di ricezione del Sardinia Radio Telescope nelle reti europee di esplorazione spaziale.',
+            tag: 'Deep Space'
+          },
+          {
+            period: '2030+',
+            title: 'Tecnologie ISRU & Cyber-Resilienza Spaziale',
+            desc: 'Ricerca su utilizzo delle risorse in situ (ISRU) per missioni lunari e simulazione avanzata su piattaforme HPC.',
+            tag: 'Vision 2030+'
+          }
+        ],
+        officialUrl: 'https://www.dassardegna.eu',
+        officialLabel: 'Distretto AeroSpaziale Sardegna (DASS)'
+      }
+    };
+
+    // Ordered list of the 14 regional districts
+    const DISTRICT_IDS = [
+      'piemonte', 'lombardia', 'veneto', 'liguria', 'emilia',
+      'toscana', 'umbria', 'marche', 'lazio', 'abruzzo',
+      'campania', 'puglia', 'basilicata', 'sardegna'
+    ];
+
+    // Quantitative & Strategic Telemetry Dataset for the Analytical Dashboard
+    const DASHBOARD_METRICS = {
+      piemonte: { macroArea: 'nord-ovest', employeesNum: 20000, companiesNum: 350, revenueBln: 4.3, rndMln: 540, scores: { cleanAviation: 96, spaceEconomy: 95, uam: 82, smartFactory: 95, defense: 90 } },
+      lombardia: { macroArea: 'nord-ovest', employeesNum: 16000, companiesNum: 225, revenueBln: 4.6, rndMln: 580, scores: { cleanAviation: 94, spaceEconomy: 86, uam: 92, smartFactory: 94, defense: 95 } },
+      campania: { macroArea: 'sud-isole', employeesNum: 13000, companiesNum: 165, revenueBln: 2.7, rndMln: 360, scores: { cleanAviation: 95, spaceEconomy: 88, uam: 87, smartFactory: 91, defense: 85 } },
+      lazio: { macroArea: 'centro', employeesNum: 11000, companiesNum: 155, revenueBln: 3.1, rndMln: 480, scores: { cleanAviation: 78, spaceEconomy: 99, uam: 80, smartFactory: 86, defense: 94 } },
+      puglia: { macroArea: 'sud-isole', employeesNum: 6500, companiesNum: 80, revenueBln: 1.2, rndMln: 165, scores: { cleanAviation: 89, spaceEconomy: 85, uam: 98, smartFactory: 92, defense: 82 } },
+      toscana: { macroArea: 'centro', employeesNum: 5000, companiesNum: 105, revenueBln: 0.95, rndMln: 130, scores: { cleanAviation: 84, spaceEconomy: 93, uam: 76, smartFactory: 93, defense: 86 } },
+      liguria: { macroArea: 'nord-ovest', employeesNum: 4500, companiesNum: 82, revenueBln: 0.85, rndMln: 120, scores: { cleanAviation: 76, spaceEconomy: 84, uam: 85, smartFactory: 88, defense: 96 } },
+      emilia: { macroArea: 'nord-est', employeesNum: 4000, companiesNum: 92, revenueBln: 0.78, rndMln: 105, scores: { cleanAviation: 90, spaceEconomy: 82, uam: 86, smartFactory: 96, defense: 78 } },
+      veneto: { macroArea: 'nord-est', employeesNum: 3500, companiesNum: 65, revenueBln: 0.65, rndMln: 85, scores: { cleanAviation: 82, spaceEconomy: 89, uam: 80, smartFactory: 85, defense: 76 } },
+      umbria: { macroArea: 'centro', employeesNum: 3200, companiesNum: 34, revenueBln: 0.62, rndMln: 75, scores: { cleanAviation: 91, spaceEconomy: 88, uam: 74, smartFactory: 90, defense: 84 } },
+      abruzzo: { macroArea: 'centro', employeesNum: 2200, companiesNum: 42, revenueBln: 0.48, rndMln: 68, scores: { cleanAviation: 68, spaceEconomy: 96, uam: 70, smartFactory: 82, defense: 85 } },
+      marche: { macroArea: 'centro', employeesNum: 1500, companiesNum: 38, revenueBln: 0.28, rndMln: 35, scores: { cleanAviation: 78, spaceEconomy: 72, uam: 81, smartFactory: 87, defense: 72 } },
+      sardegna: { macroArea: 'sud-isole', employeesNum: 1400, companiesNum: 32, revenueBln: 0.26, rndMln: 45, scores: { cleanAviation: 70, spaceEconomy: 90, uam: 88, smartFactory: 78, defense: 89 } },
+      basilicata: { macroArea: 'sud-isole', employeesNum: 1200, companiesNum: 36, revenueBln: 0.23, rndMln: 42, scores: { cleanAviation: 65, spaceEconomy: 95, uam: 75, smartFactory: 80, defense: 82 } }
+    };
+
+    const STRATEGIC_PROGRAMS = [
+      {
+        code: 'IRIDE • PNRR / ESA',
+        title: 'Costellazione Satellitare Italiana IRIDE',
+        leadDistricts: 'Lazio, Piemonte, Basilicata, Puglia, Lombardia',
+        budget: '1,1 Mld €',
+        progress: 78,
+        status: 'Dispiegamento in Orbita',
+        color: 'from-amber-500 to-cyan-400',
+        desc: 'Costellazione di costellazioni per l’osservazione della Terra, gestione emergenze e servizi geospaziali avanzati.'
+      },
+      {
+        code: 'CLEAN AVIATION JU',
+        title: 'Aviazione Sostenibile & Propulsione Ibrida/Idrogeno',
+        leadDistricts: 'Piemonte, Campania, Lombardia, Puglia, Emilia-R.',
+        budget: '650+ Mln € (Quota ITA)',
+        progress: 64,
+        status: 'Dimostratori a Terra',
+        color: 'from-emerald-400 to-cyan-400',
+        desc: 'Riduzione del 30% delle emissioni net-GHG tramite architetture propulsive ultra-efficienti e aerostrutture leggere.'
+      },
+      {
+        code: 'VEGA-C / VEGA-E',
+        title: 'Accesso Autonomo allo Spazio & Motore Criogenico M10',
+        leadDistricts: 'Lazio (Colleferro), Abruzzo, Campania, Piemonte',
+        budget: '890 Mln €',
+        progress: 72,
+        status: 'Qualifica Motore M10',
+        color: 'from-amber-400 to-orange-500',
+        desc: 'Evoluzione dei lanciatori europei con stadio superiore a ossigeno liquido e bio-metano a basso impatto.'
+      },
+      {
+        code: 'SPACE FACTORY 4.0',
+        title: 'Fabbriche Digitali Satellitari & In-Orbit Economy',
+        leadDistricts: 'Lazio, Piemonte, Toscana, Lombardia',
+        budget: '320 Mln €',
+        progress: 82,
+        status: 'Linee Pilota Attive',
+        color: 'from-cyan-400 to-indigo-500',
+        desc: 'Automazione, digital twin e manifattura additiva per produzione in serie di piccoli satelliti e moduli orbitali.'
+      },
+      {
+        code: 'U-SPACE & UAM',
+        title: 'Mobilità Aerea Avanzata & Corridoi Droni BVLOS',
+        leadDistricts: 'Puglia (Grottaglie), Lombardia, Sardegna, Liguria',
+        budget: '210 Mln €',
+        progress: 69,
+        status: 'Test Bed Operativi',
+        color: 'from-indigo-400 to-cyan-400',
+        desc: 'Sperimentazione di velivoli eVTOL, gestione digitale dello spazio aereo a bassa quota e logistica autonoma.'
+      },
+      {
+        code: 'PNR AEROSPAZIO 2026',
+        title: 'Programma Nazionale della Ricerca — Traiettorie CTNA',
+        leadDistricts: 'Tutti i 14 Distretti Regionali + CIRA / CNR / ASI',
+        budget: '480 Mln €',
+        progress: 55,
+        status: 'Bandi Triennali 2026–28',
+        color: 'from-cyan-500 to-emerald-400',
+        desc: 'Trasferimento tecnologico tra università, enti pubblici di ricerca e filiera delle PMI aerospaziali italiane.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      selectedId: 'ctna',
+      activeTab: 'organizzazione',
+      domainFilter: 'all',
+      searchQuery: '',
+      viewMode: 'map', // 'map' | 'dashboard' | 'table'
+      dashMacroArea: 'all',
+      dashSector: 'all'
+    };
+
+    // =========================================================================
+    // 3. FILTERING & MATCHING LOGIC
+    // =========================================================================
+    function getFilteredDistrictIds() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return DISTRICT_IDS.filter(id => {
+        const d = AEROSPACE_DATA[id];
+        const domainOk = state.domainFilter === 'all' || d.domains.includes(state.domainFilter);
+        if (!domainOk) return false;
+        if (!q) return true;
+
+        const searchableBlob = [
+          d.region,
+          d.acronym,
+          d.name,
+          d.tagline,
+          ...d.industries.map(i => `${i.name} ${i.role}`),
+          ...d.focusAreas.map(f => `${f.title} ${f.desc}`),
+          ...d.roadmap.map(r => `${r.title} ${r.desc}`)
+        ].join(' ').toLowerCase();
+
+        return searchableBlob.includes(q);
+      });
+    }
+
+    // =========================================================================
+    // 4. RENDERING: SVG MAP PINS, NETWORK LINES & QUICK PILLS
+    // =========================================================================
+    function renderMapAndPills() {
+      const matchingIds = getFilteredDistrictIds();
+      const markersLayer = document.getElementById('markersLayer');
+      const networkLayer = document.getElementById('networkLinesLayer');
+      const pillsContainer = document.getElementById('quickDistrictPills');
+      const matchCounter = document.getElementById('matchCounter');
+
+      // Update counter text
+      if (state.searchQuery || state.domainFilter !== 'all') {
+        matchCounter.innerHTML = `<span class="text-cyan-400 font-semibold">${matchingIds.length}</span> distretti corrispondenti ai filtri attivi`;
+      } else {
+        matchCounter.textContent = '14 cluster regionali + HUB nazionale CTNA • Clicca su un nodo';
+      }
+
+      // Reset region highlights
+      document.querySelectorAll('.region-shape').forEach(el => {
+        el.classList.remove('region-active', 'region-space-active');
+      });
+
+      // Highlight selected region polygon
+      const selectedItem = AEROSPACE_DATA[state.selectedId];
+      if (selectedItem && selectedItem.regionId) {
+        const regEl = document.getElementById(selectedItem.regionId);
+        if (regEl) {
+          regEl.classList.add(selectedItem.isSpaceHeavy ? 'region-space-active' : 'region-active');
+        }
+      }
+
+      // Update CTNA button highlight
+      const btnCtna = document.getElementById('btnSelectCtna');
+      if (state.selectedId === 'ctna') {
+        btnCtna.classList.add('ring-2', 'ring-amber-400', 'bg-cyan-500/30');
+      } else {
+        btnCtna.classList.remove('ring-2', 'ring-amber-400', 'bg-cyan-500/30');
+      }
+
+      // Render network lines from Rome CTNA Hub (222, 296)
+      let linesHtml = '';
+      DISTRICT_IDS.forEach(id => {
+        if (id === 'lazio') return; // Overlapping hub
+        const d = AEROSPACE_DATA[id];
+        const isMatch = matchingIds.includes(id);
+        const isSelected = state.selectedId === id;
+        if (!isMatch && !isSelected) return;
+
+        const strokeColor = isSelected
+          ? (d.isSpaceHeavy ? '#fbbf24' : '#38bdf8')
+          : 'rgba(56, 189, 248, 0.25)';
+        const strokeWidth = isSelected ? '1.8' : '0.9';
+        const lineClass = isSelected ? 'network-line' : '';
+
+        linesHtml += `<line x1="222" y1="296" x2="${d.coords.x}" y2="${d.coords.y}" stroke="${strokeColor}" stroke-width="${strokeWidth}" class="${lineClass}" />`;
+      });
+      networkLayer.innerHTML = linesHtml;
+
+      // Render SVG District Pins
+      let pinsHtml = '';
+      DISTRICT_IDS.forEach(id => {
+        const d = AEROSPACE_DATA[id];
+        const isMatch = matchingIds.includes(id);
+        const isSelected = state.selectedId === id;
+        const baseColor = d.isSpaceHeavy ? '#f59e0b' : '#0ea5e9';
+        const brightColor = d.isSpaceHeavy ? '#fbbf24' : '#38bdf8';
+        const opacity = isMatch || isSelected ? '1' : '0.22';
+        const radius = isSelected ? 7.5 : (isMatch ? 5.5 : 4);
+
+        // Label positioning tweaks to avoid overlap
+        let labelDx = 9;
+        let labelDy = 3;
+        if (id === 'piemonte' || id === 'liguria' || id === 'sardegna' || id === 'umbria') {
+          labelDx = -34;
+        }
+        if (id === 'lazio') {
+          labelDx = 11;
+          labelDy = -6;
+        }
+        if (id === 'basilicata') {
+          labelDx = -38;
+          labelDy = 11;
+        }
+
+        pinsHtml += `
+          <g onclick="selectDistrict('${id}')" class="cursor-pointer transition-opacity duration-200" style="opacity: ${opacity}">
+            ${isSelected ? `<circle cx="${d.coords.x}" cy="${d.coords.y}" r="14" fill="none" stroke="${brightColor}" stroke-width="1.8" class="pin-pulse" />` : ''}
+            ${isMatch && !isSelected && (state.searchQuery || state.domainFilter !== 'all') ? `<circle cx="${d.coords.x}" cy="${d.coords.y}" r="10" fill="none" stroke="${brightColor}" stroke-width="1.2" opacity="0.7" />` : ''}
+            <circle
+              cx="${d.coords.x}"
+              cy="${d.coords.y}"
+              r="${radius}"
+              fill="${isSelected ? brightColor : baseColor}"
+              stroke="#ffffff"
+              stroke-width="${isSelected ? '2.2' : '1.3'}"
+            />
+            <text
+              x="${d.coords.x + labelDx}"
+              y="${d.coords.y + labelDy}"
+              fill="${isSelected ? '#ffffff' : '#cbd5e1'}"
+              font-family="JetBrains Mono, monospace"
+              font-size="${isSelected ? '9.5' : '8'}"
+              font-weight="${isSelected ? '700' : '500'}"
+              class="pointer-events-none"
+            >${d.acronym}</text>
+          </g>
+        `;
+      });
+      markersLayer.innerHTML = pinsHtml;
+
+      // Render Quick District Selector Pills
+      let pillsHtml = '';
+      DISTRICT_IDS.forEach(id => {
+        const d = AEROSPACE_DATA[id];
+        const isMatch = matchingIds.includes(id);
+        const isSelected = state.selectedId === id;
+        const dotColor = d.isSpaceHeavy ? 'bg-amber-400' : 'bg-cyan-400';
+
+        let pillClasses = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition cursor-pointer ';
+        if (isSelected) {
+          pillClasses += d.isSpaceHeavy
+            ? 'bg-amber-500/25 text-amber-200 border-amber-400 shadow-sm shadow-amber-500/20'
+            : 'bg-cyan-500/25 text-cyan-200 border-cyan-400 shadow-sm shadow-cyan-500/20';
+        } else if (isMatch) {
+          pillClasses += 'bg-space-950/90 text-slate-200 border-slate-700 hover:border-cyan-400/60 hover:text-white';
+        } else {
+          pillClasses += 'bg-space-950/40 text-slate-600 border-slate-800/60 opacity-45 hover:opacity-80';
+        }
+
+        pillsHtml += `
+          <button onclick="selectDistrict('${id}')" class="${pillClasses}">
+            <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+            <span>${d.region}</span>
+            <span class="font-mono text-[10px] opacity-75">(${d.acronym})</span>
+          </button>
+        `;
+      });
+      pillsContainer.innerHTML = pillsHtml;
+    }
+
+    // =========================================================================
+    // 5. RENDERING: RIGHT DETAIL PANEL (HERO + 4 TABS)
+    // =========================================================================
+    function renderDetailPanel() {
+      const item = AEROSPACE_DATA[state.selectedId];
+      if (!item) return;
+
+      const headerEl = document.getElementById('detailHeader');
+      const contentEl = document.getElementById('detailTabContent');
+
+      const badgeColor = item.type === 'hub'
+        ? 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40'
+        : (item.isSpaceHeavy
+          ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+          : 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40');
+
+      const badgeLabel = item.type === 'hub'
+        ? 'REGIA NAZIONALE CTNA'
+        : (item.isSpaceHeavy ? 'DISTRETTO SPAZIALE & AERONAUTICO' : 'CLUSTER AEROSPAZIALE REGIONALE');
+
+      const domainLabels = {
+        spazio: '🛰️ Spazio & Satelliti',
+        aeronautica: '✈️ Aeronautica',
+        droni: '🚁 Droni / UAM',
+        propulsione: '🔥 Propulsione & Materiali'
+      };
+
+      // Render Hero Header
+      headerEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-md border ${badgeColor}">
+                ${badgeLabel}
+              </span>
+              <span class="font-mono text-xs text-slate-400">
+                📍 ${item.region}
+              </span>
+            </div>
+            <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-white leading-snug">
+              <span class="text-cyan-400 font-mono mr-1.5">[${item.acronym}]</span>${item.name}
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+              ${item.tagline}
+            </p>
+          </div>
+
+          <a
+            href="${item.officialUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-space-950 transition shadow-lg shadow-cyan-500/20"
+          >
+            <span>Sito Ufficiale</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        </div>
+
+        <!-- Domain Tags & Mini Metrics -->
+        <div class="mt-4 pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            ${item.domains.map(dom => `
+              <span class="px-2.5 py-1 rounded-lg bg-space-950/90 border border-slate-700/80 text-[11px] text-slate-200">
+                ${domainLabels[dom]}
+              </span>
+            `).join('')}
+          </div>
+          <div class="flex items-center gap-3 font-mono text-[11px] text-slate-300">
+            <span class="bg-space-950/80 px-2.5 py-1 rounded-lg border border-slate-800">🏢 ${item.governance.stats.companies}</span>
+            <span class="bg-space-950/80 px-2.5 py-1 rounded-lg border border-slate-800">👷 ${item.governance.stats.employees}</span>
+          </div>
+        </div>
+      `;
+
+      // Update Tab Active Styles
+      document.querySelectorAll('.detail-tab').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-tab') === state.activeTab;
+        if (isCurrent) {
+          btn.classList.remove('border-transparent', 'text-slate-400');
+          btn.classList.add('border-cyan-400', 'text-cyan-300');
+        } else {
+          btn.classList.remove('border-cyan-400', 'text-cyan-300');
+          btn.classList.add('border-transparent', 'text-slate-400');
+        }
+      });
+
+      // Render Active Tab Body
+      if (state.activeTab === 'organizzazione') {
+        contentEl.innerHTML = `
+          <div class="tab-fade space-y-5">
+            <!-- Governance Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div class="bg-space-950/80 border border-slate-800 rounded-xl p-4">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Forma Giuridica &amp; Governance</div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${item.governance.legalForm}</p>
+              </div>
+              <div class="bg-space-950/80 border border-slate-800 rounded-xl p-4">
+                <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Posizionamento nella Catena del Valore</div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${item.governance.valueChainRole}</p>
+              </div>
+            </div>
+
+            <div class="bg-space-950/60 border border-slate-800/90 rounded-xl p-4">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">Composizione della Base Associativa</div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${item.governance.members}</p>
+            </div>
+
+            <!-- Main Industries & Research Centers -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                  Principali Industrie, Prime Contractor &amp; Enti di Ricerca
+                </h3>
+                <span class="text-[11px] font-mono text-slate-400">Clicca per filtrare sulla mappa</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${item.industries.map(ind => `
+                  <button
+                    onclick="quickFilterByKeyword('${ind.name.split('(')[0].trim().replace(/'/g, "\\'")}')"
+                    class="text-left group bg-space-950/90 hover:bg-space-850 border border-slate-800 hover:border-cyan-500/50 rounded-xl p-3 transition flex items-start justify-between gap-2"
+                  >
+                    <div>
+                      <div class="text-xs sm:text-sm font-semibold text-white group-hover:text-cyan-300 transition">${ind.name}</div>
+                      <div class="text-[11px] text-slate-400 mt-0.5">${ind.role}</div>
+                    </div>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 group-hover:bg-cyan-500/20 group-hover:text-cyan-300 shrink-0">
+                      Cerca ↗
+                    </span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'ambiti') {
+        contentEl.innerHTML = `
+          <div class="tab-fade space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Traiettorie Tecnologiche e Specializzazioni Chiave</h3>
+              <span class="text-[11px] font-mono text-slate-400">Indice di Specializzazione</span>
+            </div>
+
+            <div class="space-y-3.5">
+              ${item.focusAreas.map(area => {
+                const barGradient = item.isSpaceHeavy
+                  ? 'from-amber-500 to-cyan-400'
+                  : 'from-cyan-500 to-indigo-400';
+                return `
+                  <div class="bg-space-950/85 border border-slate-800 rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <h4 class="text-xs sm:text-sm font-bold text-white">${area.title}</h4>
+                      <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/30">
+                        ${area.level}%
+                      </span>
+                    </div>
+                    <div class="w-full h-2 bg-space-900 rounded-full overflow-hidden mb-2.5 border border-slate-800">
+                      <div class="h-full bg-gradient-to-r ${barGradient} rounded-full transition-all duration-500" style="width: ${area.level}%"></div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${area.desc}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'roadmap') {
+        contentEl.innerHTML = `
+          <div class="tab-fade space-y-4">
+            <div class="bg-gradient-to-r from-cyan-500/10 to-amber-500/10 border border-cyan-500/25 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-white">Allineamento Piano di Azione Triennale CTNA (2026–2028) &amp; Vision 2030+</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Sinergia con Clean Aviation, Space Economy (ASI/ESA) e Programma Nazionale per la Ricerca (PNR)</div>
+              </div>
+              <span class="self-start sm:self-center font-mono text-[11px] px-2.5 py-1 rounded-lg bg-space-950 text-amber-300 border border-amber-400/30 shrink-0">
+                ORIZZONTE 2026–2030+
+              </span>
+            </div>
+
+            <!-- Interactive Vertical Timeline -->
+            <div class="relative pl-6 border-l-2 border-cyan-500/40 space-y-4 ml-2 py-1">
+              ${item.roadmap.map((step, idx) => `
+                <div class="relative bg-space-950/90 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-4 transition">
+                  <span class="absolute -left-[33px] top-4 w-4 h-4 rounded-full ${idx === 0 ? 'bg-amber-400 ring-4 ring-amber-400/20' : 'bg-cyan-400 ring-4 ring-cyan-400/20'} border-2 border-space-950"></span>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                      ${step.period}
+                    </span>
+                    <span class="font-mono text-[11px] text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/25">
+                      ${step.tag}
+                    </span>
+                  </div>
+                  <h4 class="text-xs sm:text-sm font-bold text-white">${step.title}</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">${step.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'risorse') {
+        contentEl.innerHTML = `
+          <div class="tab-fade space-y-4">
+            <h3 class="text-sm font-bold text-white">Portali Ufficiali e Riferimenti Istituzionali</h3>
+            <p class="text-xs text-slate-400">
+              Accedi direttamente ai siti ufficiali del distretto selezionato e agli organismi nazionali ed europei di riferimento per bandi, filiere e progetti di ricerca.
+            </p>
+
+            <!-- Primary Selected District Link -->
+            <a
+              href="${item.officialUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block bg-gradient-to-r from-cyan-500/15 via-space-950 to-amber-500/15 hover:from-cyan-500/25 hover:to-amber-500/25 border border-cyan-400/50 rounded-2xl p-4 transition group"
+            >
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-wider text-cyan-300">Sito Ufficiale Selezionato</span>
+                  <div class="text-sm sm:text-base font-bold text-white group-hover:text-cyan-200 mt-0.5">
+                    ${item.officialLabel} (${item.acronym})
+                  </div>
+                  <div class="font-mono text-xs text-slate-400 mt-1 break-all">${item.officialUrl}</div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 group-hover:scale-105 transition shrink-0">
+                  ↗
+                </div>
+              </div>
+            </a>
+
+            <!-- Institutional Links Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <a href="https://www.ctna.it" target="_blank" rel="noopener noreferrer" class="bg-space-950/90 hover:bg-space-850 border border-slate-800 hover:border-indigo-400/50 rounded-xl p-3.5 transition flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-mono text-[10px] text-indigo-400">COORDINAMENTO NAZIONALE</div>
+                  <div class="text-xs sm:text-sm font-bold text-white mt-0.5">CTNA — Cluster Tecnologico Nazionale Aerospazio</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">www.ctna.it</div>
+                </div>
+                <span class="text-slate-400">↗</span>
+              </a>
+
+              <a href="https://www.asi.it" target="_blank" rel="noopener noreferrer" class="bg-space-950/90 hover:bg-space-850 border border-slate-800 hover:border-amber-400/50 rounded-xl p-3.5 transition flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-mono text-[10px] text-amber-400">AGENZIA SPAZIALE</div>
+                  <div class="text-xs sm:text-sm font-bold text-white mt-0.5">ASI — Agenzia Spaziale Italiana</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">www.asi.it</div>
+                </div>
+                <span class="text-slate-400">↗</span>
+              </a>
+
+              <a href="https://www.aiad.it" target="_blank" rel="noopener noreferrer" class="bg-space-950/90 hover:bg-space-850 border border-slate-800 hover:border-cyan-400/50 rounded-xl p-3.5 transition flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-mono text-[10px] text-cyan-400">FEDERAZIONE INDUSTRIALE</div>
+                  <div class="text-xs sm:text-sm font-bold text-white mt-0.5">AIAD — Federazione Aziende Aerospazio, Difesa e Sicurezza</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">www.aiad.it</div>
+                </div>
+                <span class="text-slate-400">↗</span>
+              </a>
+
+              <a href="https://www.esa.int" target="_blank" rel="noopener noreferrer" class="bg-space-950/90 hover:bg-space-850 border border-slate-800 hover:border-amber-400/50 rounded-xl p-3.5 transition flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-mono text-[10px] text-amber-400">AGENZIA EUROPEA</div>
+                  <div class="text-xs sm:text-sm font-bold text-white mt-0.5">ESA — European Space Agency</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">www.esa.int</div>
+                </div>
+                <span class="text-slate-400">↗</span>
+              </a>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING: COMPARATIVE TABLE VIEW
+    // =========================================================================
+    function renderComparativeTable() {
+      const tbody = document.getElementById('comparativeTableBody');
+      const matchingIds = getFilteredDistrictIds();
+
+      if (matchingIds.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 px-4 text-center text-slate-400">
+              Nessun distretto corrisponde ai criteri di ricerca selezionati.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = matchingIds.map(id => {
+        const d = AEROSPACE_DATA[id];
+        const badgeClass = d.isSpaceHeavy
+          ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+          : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+
+        return `
+          <tr class="hover:bg-space-850/70 transition">
+            <td class="py-3.5 px-4 font-semibold text-white whitespace-nowrap">${d.region}</td>
+            <td class="py-3.5 px-4">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded border ${badgeClass}">${d.acronym}</span>
+              <div class="text-xs text-slate-300 mt-1">${d.name}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-300 max-w-xs">
+              ${d.industries.slice(0, 4).map(i => i.name).join(', ')}
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-300 max-w-xs">
+              ${d.focusAreas.map(f => f.title).join(' • ')}
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-2">
+              <button
+                onclick="inspectFromTable('${id}')"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 transition"
+              >
+                Dettagli
+              </button>
+              <a
+                href="${d.officialUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-block px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 hover:text-white border border-slate-700 transition"
+              >
+                Sito ↗
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. USER INTERACTION HANDLERS
+    // =========================================================================
+    function selectDistrict(id) {
+      state.selectedId = id;
+      renderMapAndPills();
+      renderDetailPanel();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      renderDetailPanel();
+    }
+
+    function setDomainFilter(domain) {
+      state.domainFilter = domain;
+
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        const isActive = btn.getAttribute('data-filter') === domain;
+        if (isActive) {
+          btn.classList.remove('bg-space-950/80', 'text-slate-300', 'border-slate-700/80');
+          btn.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-400/50');
+        } else {
+          btn.classList.remove('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-400/50');
+          btn.classList.add('bg-space-950/80', 'text-slate-300', 'border-slate-700/80');
+        }
+      });
+
+      const matches = getFilteredDistrictIds();
+      if (state.selectedId !== 'ctna' && !matches.includes(state.selectedId) && matches.length > 0) {
+        state.selectedId = matches[0];
+      }
+
+      renderMapAndPills();
+      renderDetailPanel();
+      renderComparativeTable();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      const matches = getFilteredDistrictIds();
+      if (state.selectedId !== 'ctna' && !matches.includes(state.selectedId) && matches.length > 0) {
+        state.selectedId = matches[0];
+      }
+
+      renderMapAndPills();
+      renderDetailPanel();
+      renderComparativeTable();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      handleSearch('');
+    }
+
+    function quickFilterByKeyword(keyword) {
+      const input = document.getElementById('searchInput');
+      input.value = keyword;
+      handleSearch(keyword);
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const mapWs = document.getElementById('mapWorkspace');
+      const dashWs = document.getElementById('dashboardWorkspace');
+      const tableWs = document.getElementById('tableWorkspace');
+      const globalCtrl = document.getElementById('globalControlBar');
+
+      const btnsMap = [document.getElementById('btnViewMapDesktop'), document.getElementById('btnViewMapMobile')];
+      const btnsDash = [document.getElementById('btnViewDashboardDesktop'), document.getElementById('btnViewDashboardMobile')];
+      const btnsTable = [document.getElementById('btnViewTableDesktop'), document.getElementById('btnViewTableMobile')];
+
+      const allBtns = [...btnsMap, ...btnsDash, ...btnsTable];
+      allBtns.forEach(b => {
+        if (!b) return;
+        b.classList.remove('bg-cyan-500/20', 'text-cyan-300', 'border', 'border-cyan-500/40');
+        b.classList.add('text-slate-400');
+      });
+
+      mapWs.classList.add('hidden');
+      dashWs.classList.add('hidden');
+      tableWs.classList.add('hidden');
+
+      if (mode === 'map') {
+        mapWs.classList.remove('hidden');
+        globalCtrl.classList.remove('hidden');
+        btnsMap.forEach(b => {
+          if (!b) return;
+          b.classList.remove('text-slate-400');
+          b.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border', 'border-cyan-500/40');
+        });
+      } else if (mode === 'dashboard') {
+        dashWs.classList.remove('hidden');
+        globalCtrl.classList.add('hidden');
+        btnsDash.forEach(b => {
+          if (!b) return;
+          b.classList.remove('text-slate-400');
+          b.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border', 'border-cyan-500/40');
+        });
+        renderDashboard();
+      } else {
+        tableWs.classList.remove('hidden');
+        globalCtrl.classList.remove('hidden');
+        btnsTable.forEach(b => {
+          if (!b) return;
+          b.classList.remove('text-slate-400');
+          b.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border', 'border-cyan-500/40');
+        });
+        renderComparativeTable();
+      }
+    }
+
+    function inspectFromTable(id) {
+      state.selectedId = id;
+      setViewMode('map');
+      renderMapAndPills();
+      renderDetailPanel();
+    }
+
+    // =========================================================================
+    // 8. ANALYTICAL DASHBOARD LOGIC & RENDERERS
+    // =========================================================================
+    function updateDashboardFilters() {
+      state.dashMacroArea = document.getElementById('dashMacroAreaFilter').value;
+      state.dashSector = document.getElementById('dashSectorFilter').value;
+      renderDashboard();
+    }
+
+    function getDashboardFilteredIds() {
+      return DISTRICT_IDS.filter(id => {
+        const d = AEROSPACE_DATA[id];
+        const m = DASHBOARD_METRICS[id];
+        const macroOk = state.dashMacroArea === 'all' || m.macroArea === state.dashMacroArea;
+        const sectorOk = state.dashSector === 'all' || d.domains.includes(state.dashSector);
+        return macroOk && sectorOk;
+      });
+    }
+
+    function showChartTooltip(event, htmlContent) {
+      const tip = document.getElementById('chartTooltip');
+      tip.innerHTML = htmlContent;
+      tip.classList.remove('hidden');
+      const offsetX = 14;
+      const offsetY = 14;
+      const maxX = window.innerWidth - tip.offsetWidth - 16;
+      const maxY = window.innerHeight - tip.offsetHeight - 16;
+      tip.style.left = Math.min(event.clientX + offsetX, maxX) + 'px';
+      tip.style.top = Math.min(event.clientY + offsetY, maxY) + 'px';
+    }
+
+    function hideChartTooltip() {
+      document.getElementById('chartTooltip').classList.add('hidden');
+    }
+
+    function renderDashboard() {
+      const ids = getDashboardFilteredIds();
+      const macroLabels = {
+        'all': 'Italia',
+        'nord-ovest': 'Nord-Ovest',
+        'nord-est': 'Nord-Est',
+        'centro': 'Centro',
+        'sud-isole': 'Sud e Isole'
+      };
+      const sectorLabels = {
+        'all': 'Tutti i Comparti',
+        'spazio': 'Spazio & Satelliti',
+        'aeronautica': 'Aeronautica & Difesa',
+        'propulsione': 'Propulsione & Materiali',
+        'droni': 'Droni & UAM'
+      };
+
+      document.getElementById('dashActiveFilterBadge').textContent =
+        `Perimetro: ${macroLabels[state.dashMacroArea]} • ${sectorLabels[state.dashSector]}`;
+
+      // Aggregate metrics for filtered districts (scaled cleanly when all selected to match national benchmarks)
+      const isFullNational = state.dashMacroArea === 'all' && state.dashSector === 'all';
+      let sumRevenue = 0;
+      let sumEmployees = 0;
+      let sumRndMln = 0;
+      let sumCompanies = 0;
+
+      ids.forEach(id => {
+        const m = DASHBOARD_METRICS[id];
+        sumRevenue += m.revenueBln;
+        sumEmployees += m.employeesNum;
+        sumRndMln += m.rndMln;
+        sumCompanies += m.companiesNum;
+      });
+
+      const displayRevenue = isFullNational ? '18,5' : sumRevenue.toFixed(1).replace('.', ',');
+      const displayEmployees = isFullNational ? '65.000+' : sumEmployees.toLocaleString('it-IT');
+      const displayIndirect = isFullNational ? '> 220.000 indotto' : `~${Math.round(sumEmployees * 3.3).toLocaleString('it-IT')} indotto`;
+      const displayRnd = isFullNational ? '2,4' : (sumRndMln / 1000).toFixed(2).replace('.', ',');
+      const rndShare = sumRevenue > 0 ? ((sumRndMln / 1000) / sumRevenue * 100).toFixed(1).replace('.', ',') : '12,8';
+      const displayCompanies = isFullNational ? '> 1.200' : sumCompanies.toLocaleString('it-IT');
+
+      // 1. RENDER 4 EXECUTIVE KPI CARDS
+      document.getElementById('dashExecutiveKpis').innerHTML = `
+        <div class="bg-space-900/95 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-4 shadow-xl transition relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Fatturato Aggregato</span>
+            <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">+8,4% YoY</span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono text-white mt-2">~${displayRevenue} <span class="text-base font-normal text-cyan-400">Mld €</span></div>
+          <div class="text-xs text-slate-400 mt-1.5 flex items-center justify-between">
+            <span>Export &gt; 70%</span>
+            <span class="text-cyan-300 font-mono">4° polo UE</span>
+          </div>
+        </div>
+
+        <div class="bg-space-900/95 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-4 shadow-xl transition relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Addetti Diretti &amp; Indotto</span>
+            <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Alta Qualifica</span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono text-white mt-2">${displayEmployees}</div>
+          <div class="text-xs text-slate-400 mt-1.5 flex items-center justify-between">
+            <span>${displayIndirect}</span>
+            <span class="text-amber-300 font-mono">+4,2% occ.</span>
+          </div>
+        </div>
+
+        <div class="bg-space-900/95 border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-4 shadow-xl transition relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Investimenti R&amp;S / Space</span>
+            <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">&gt; ${isFullNational ? '12%' : rndShare + '%'} Fatt.</span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono text-white mt-2">~${displayRnd} <span class="text-base font-normal text-emerald-400">Mld €/a</span></div>
+          <div class="text-xs text-slate-400 mt-1.5 flex items-center justify-between">
+            <span>PNRR • ASI • ESA • Horizon</span>
+            <span class="text-emerald-300 font-mono">Top R&amp;D</span>
+          </div>
+        </div>
+
+        <div class="bg-space-900/95 border border-slate-800 hover:border-indigo-500/40 rounded-2xl p-4 shadow-xl transition relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Cluster Regionali Attivi</span>
+            <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Regia CTNA</span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono text-white mt-2">${ids.length} <span class="text-base font-normal text-indigo-400">Distretti</span></div>
+          <div class="text-xs text-slate-400 mt-1.5 flex items-center justify-between">
+            <span>${displayCompanies} imprese e centri R&amp;S</span>
+            <span class="text-indigo-300 font-mono">100% rete</span>
+          </div>
+        </div>
+      `;
+
+      // 2. RENDER HORIZONTAL BAR CHART (Sorted by employees/industrial weight)
+      const sortedIds = [...ids].sort((a, b) => DASHBOARD_METRICS[b].employeesNum - DASHBOARD_METRICS[a].employeesNum);
+      const maxEmp = sortedIds.length > 0 ? DASHBOARD_METRICS[sortedIds[0]].employeesNum : 20000;
+      const barContainer = document.getElementById('dashBarChartContainer');
+
+      if (sortedIds.length === 0) {
+        barContainer.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">Nessun distretto corrisponde ai filtri selezionati.</div>`;
+      } else {
+        barContainer.innerHTML = sortedIds.map(id => {
+          const d = AEROSPACE_DATA[id];
+          const m = DASHBOARD_METRICS[id];
+          const pct = Math.max(8, Math.round((m.employeesNum / maxEmp) * 100));
+          const barColor = d.isSpaceHeavy
+            ? 'from-amber-500 to-amber-300'
+            : 'from-cyan-500 to-sky-300';
+
+          return `
+            <div
+              onclick="inspectFromTable('${id}')"
+              onmousemove="showChartTooltip(event, '<div class=\\'font-bold text-cyan-300\\'>${d.region} (${d.acronym})</div><div class=\\'mt-1 text-slate-300\\'>Addetti diretti: <b>${m.employeesNum.toLocaleString('it-IT')}</b><br/>Imprese &amp; R&amp;S: <b>${m.companiesNum}</b><br/>Fatturato stimato: <b>${m.revenueBln.toFixed(2).replace('.', ',')} Mld €</b></div>')"
+              onmouseleave="hideChartTooltip()"
+              class="group cursor-pointer"
+            >
+              <div class="flex items-center justify-between text-xs mb-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-slate-200 group-hover:text-cyan-300 transition">${d.region}</span>
+                  <span class="font-mono text-[10px] text-slate-400">[${d.acronym}]</span>
+                </div>
+                <div class="font-mono text-[11px] text-slate-300">
+                  <span class="font-bold text-white">${m.employeesNum.toLocaleString('it-IT')}</span> add. • <span class="text-slate-400">${m.companiesNum} imp.</span>
+                </div>
+              </div>
+              <div class="w-full h-2.5 bg-space-950 rounded-full overflow-hidden border border-slate-800 group-hover:border-slate-600 transition">
+                <div class="h-full bg-gradient-to-r ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. RENDER SVG DONUT CHART (Sector Revenue Breakdown)
+      const donutSlices = [
+        { label: 'Aeronautica Civile & Difesa', pct: 38, value: '7,0 Mld €', projects: '145 progetti', color: '#38bdf8' },
+        { label: 'Spazio, Satelliti & Lanciatori', pct: 26, value: '4,8 Mld €', projects: '112 progetti', color: '#fbbf24' },
+        { label: 'Elicotteristica & Ala Rotante', pct: 16, value: '3,0 Mld €', projects: '54 progetti', color: '#818cf8' },
+        { label: 'Propulsione & Materiali Avanzati', pct: 13, value: '2,4 Mld €', projects: '68 progetti', color: '#34d399' },
+        { label: 'UAV / UAM & Sistemi Autonomi', pct: 7, value: '1,3 Mld €', projects: '49 progetti', color: '#f472b6' }
+      ];
+
+      const radius = 56;
+      const circumference = 2 * Math.PI * radius;
+      let cumulativePct = 0;
+
+      const svgSegments = donutSlices.map(slice => {
+        const dashArray = `${(slice.pct / 100) * circumference} ${circumference}`;
+        const dashOffset = -((cumulativePct / 100) * circumference);
+        cumulativePct += slice.pct;
+
+        return `
+          <circle
+            cx="80" cy="80" r="${radius}"
+            fill="transparent"
+            stroke="${slice.color}"
+            stroke-width="20"
+            stroke-dasharray="${dashArray}"
+            stroke-dashoffset="${dashOffset}"
+            class="transition-all duration-300 hover:opacity-85 cursor-pointer"
+            onmousemove="showChartTooltip(event, '<div class=\\'font-bold\\' style=\\'color:${slice.color}\\'>${slice.label}</div><div class=\\'mt-1 text-slate-200\\'>Quota: <b>${slice.pct}%</b> (${slice.value})<br/>Iniziative attive: <b>${slice.projects}</b></div>')"
+            onmouseleave="hideChartTooltip()"
+          />
+        `;
+      }).join('');
+
+      document.getElementById('dashDonutContainer').innerHTML = `
+        <div class="relative w-44 h-44 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 160 160" class="w-full h-full -rotate-90">
+            <circle cx="80" cy="80" r="${radius}" fill="transparent" stroke="#0d172e" stroke-width="20" />
+            ${svgSegments}
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+            <span class="font-mono text-[10px] uppercase text-slate-400">Totale Filiera</span>
+            <span class="font-mono text-base font-bold text-white">18,5 Mld €</span>
+            <span class="font-mono text-[10px] text-cyan-400">428 Progetti</span>
+          </div>
+        </div>
+
+        <div class="flex-1 w-full space-y-2">
+          ${donutSlices.map(s => `
+            <div class="flex items-center justify-between gap-2 bg-space-950/80 border border-slate-800/90 rounded-xl px-3 py-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${s.color}"></span>
+                <span class="text-slate-200 truncate">${s.label}</span>
+              </div>
+              <div class="font-mono text-[11px] shrink-0 text-right">
+                <span class="font-bold text-white">${s.pct}%</span>
+                <span class="text-slate-400 ml-1">(${s.value})</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      // 4. RENDER SVG TREND & PROJECTIONS CHART (2022–2030)
+      const trendYears = [
+        { year: '2022', rev: 14.2, rnd: 1.65, type: 'Storico' },
+        { year: '2023', rev: 15.4, rnd: 1.85, type: 'Storico' },
+        { year: '2024', rev: 16.6, rnd: 2.05, type: 'Storico' },
+        { year: '2025', rev: 17.5, rnd: 2.22, type: 'Consuntivo' },
+        { year: '2026', rev: 18.5, rnd: 2.40, type: 'Attuale' },
+        { year: '2028*', rev: 21.1, rnd: 2.85, type: 'Stima Piano CTNA' },
+        { year: '2030*', rev: 24.2, rnd: 3.35, type: 'Target Vision 2030' }
+      ];
+
+      const svgW = 480;
+      const svgH = 210;
+      const padL = 36;
+      const padR = 20;
+      const padT = 20;
+      const padB = 30;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+      const maxVal = 26;
+
+      const getX = idx => padL + (idx / (trendYears.length - 1)) * plotW;
+      const getY = val => padT + plotH - (val / maxVal) * plotH;
+
+      const revPoints = trendYears.map((d, i) => `${getX(i)},${getY(d.rev)}`).join(' ');
+      const rndPoints = trendYears.map((d, i) => `${getX(i)},${getY(d.rnd * 4.5)}`).join(' '); // Scaled visually for dual comparison
+      const revArea = `${padL},${padT + plotH} ${revPoints} ${getX(trendYears.length - 1)},${padT + plotH}`;
+
+      document.getElementById('dashTrendChartContainer').innerHTML = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto overflow-visible select-none">
+          <defs>
+            <linearGradient id="revAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Horizontal Grid Lines -->
+          ${[0, 6.5, 13, 19.5, 26].map(v => `
+            <line x1="${padL}" y1="${getY(v)}" x2="${svgW - padR}" y2="${getY(v)}" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+            <text x="${padL - 6}" y="${getY(v) + 3}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9">${Math.round(v)}</text>
+          `).join('')}
+
+          <!-- Forecast Divider Line at 2026 -->
+          <line x1="${getX(4)}" y1="${padT}" x2="${getX(4)}" y2="${padT + plotH}" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 4" opacity="0.6" />
+          <text x="${getX(4) + 5}" y="${padT + 9}" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="8.5">PROIEZIONI →</text>
+
+          <!-- Area & Lines -->
+          <polygon points="${revArea}" fill="url(#revAreaGrad)" />
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${revPoints}" />
+          <polyline fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3" points="${rndPoints}" />
+
+          <!-- Data Nodes & Labels -->
+          ${trendYears.map((d, i) => `
+            <g
+              class="cursor-pointer"
+              onmousemove="showChartTooltip(event, '<div class=\\'font-bold text-white\\'>Anno ${d.year} (${d.type})</div><div class=\\'mt-1 text-slate-300\\'>Fatturato Filiera: <b class=\\'text-cyan-300\\'>${d.rev.toFixed(1).replace('.', ',')} Mld €</b><br/>Spesa R&amp;S / Space: <b class=\\'text-amber-300\\'>${d.rnd.toFixed(2).replace('.', ',')} Mld €</b></div>')"
+              onmouseleave="hideChartTooltip()"
+            >
+              <circle cx="${getX(i)}" cy="${getY(d.rev)}" r="4.5" fill="#081021" stroke="#38bdf8" stroke-width="2.2" />
+              <circle cx="${getX(i)}" cy="${getY(d.rnd * 4.5)}" r="3.5" fill="#081021" stroke="#fbbf24" stroke-width="2" />
+              <text x="${getX(i)}" y="${getY(d.rev) - 8}" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">${d.rev.toFixed(1)}</text>
+              <text x="${getX(i)}" y="${svgH - 8}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">${d.year}</text>
+            </g>
+          `).join('')}
+        </svg>
+      `;
+
+      // 5. RENDER SPECIALIZATION HEATMAP MATRIX (Top 7 Hubs across 5 CTNA Trajectories)
+      const heatmapHubs = ['piemonte', 'lombardia', 'lazio', 'campania', 'puglia', 'emilia', 'toscana'];
+      const axes = [
+        { key: 'cleanAviation', label: 'Aviazione Sostenibile' },
+        { key: 'spaceEconomy', label: 'Space Economy' },
+        { key: 'uam', label: 'UAM & Droni' },
+        { key: 'smartFactory', label: 'Fabbrica 5.0' },
+        { key: 'defense', label: 'Difesa & Cyber' }
+      ];
+
+      const getHeatCellStyle = score => {
+        if (score >= 95) return 'bg-amber-500/30 text-amber-200 border-amber-400/50 font-bold';
+        if (score >= 88) return 'bg-cyan-500/25 text-cyan-200 border-cyan-400/40 font-semibold';
+        if (score >= 80) return 'bg-indigo-500/20 text-indigo-200 border-indigo-400/30';
+        return 'bg-space-950/90 text-slate-400 border-slate-800';
+      };
+
+      document.getElementById('dashHeatmapContainer').innerHTML = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 font-mono text-[10px] uppercase text-slate-400">
+              <th class="py-2 pr-2">Hub Regionale</th>
+              ${axes.map(ax => `<th class="py-2 px-1.5 text-center">${ax.label}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/60">
+            ${heatmapHubs.map(id => {
+              const d = AEROSPACE_DATA[id];
+              const sc = DASHBOARD_METRICS[id].scores;
+              return `
+                <tr class="hover:bg-space-850/60 transition">
+                  <td class="py-2 pr-2 font-semibold text-white whitespace-nowrap">
+                    <button onclick="inspectFromTable('${id}')" class="hover:text-cyan-300 transition text-left">
+                      ${d.region} <span class="font-mono text-[10px] text-slate-400">(${d.acronym})</span>
+                    </button>
+                  </td>
+                  ${axes.map(ax => {
+                    const val = sc[ax.key];
+                    return `
+                      <td class="py-1.5 px-1 text-center">
+                        <span class="inline-block w-11 py-1 rounded-lg border font-mono text-[11px] ${getHeatCellStyle(val)}">
+                          ${val}
+                        </span>
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+
+      // 6. RENDER STRATEGIC PROGRAMS & ROADMAP PROGRESS
+      document.getElementById('dashProgramsContainer').innerHTML = STRATEGIC_PROGRAMS.map(prog => `
+        <div class="bg-space-950/90 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-4 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                ${prog.code}
+              </span>
+              <span class="font-mono text-[11px] text-amber-300 font-semibold">${prog.budget}</span>
+            </div>
+            <h4 class="text-xs sm:text-sm font-bold text-white">${prog.title}</h4>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${prog.desc}</p>
+          </div>
+
+          <div class="mt-3.5 pt-3 border-t border-slate-800/80">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="text-slate-300 font-medium">${prog.status}</span>
+              <span class="font-mono font-bold text-white">${prog.progress}%</span>
+            </div>
+            <div class="w-full h-2 bg-space-900 rounded-full overflow-hidden border border-slate-800">
+              <div class="h-full bg-gradient-to-r ${prog.color} rounded-full transition-all duration-500" style="width: ${prog.progress}%"></div>
+            </div>
+            <div class="text-[10px] font-mono text-slate-400 mt-1.5 truncate">
+              Hub: ${prog.leadDistricts}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportDashboardReport() {
+      const ids = getDashboardFilteredIds();
+      const summaryText = [
+        'REPORT SINTESI ECOSISTEMA AEROSPAZIALE ITALIANO (CTNA)',
+        `Perimetro attivo: ${document.getElementById('dashActiveFilterBadge').textContent}`,
+        `Distretti inclusi (${ids.length}): ${ids.map(id => `${AEROSPACE_DATA[id].region} [${AEROSPACE_DATA[id].acronym}]`).join(', ')}`,
+        'KPI Nazionali: Fatturato ~18,5 Mld € (+8,4% YoY) | Addetti > 65.000 diretti (> 220.000 indotto) | R&S ~2,4 Mld €/anno (>12% fatturato)',
+        'Programmi Strategici: IRIDE (78%), Vega-C/E M10 (72%), Space Factory 4.0 (82%), Clean Aviation JU (64%)'
+      ].join('\n');
+
+      // Use textarea + execCommand('copy') for reliable clipboard copy inside iframe environments
+      const tempArea = document.createElement('textarea');
+      tempArea.value = summaryText;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('dashToastText').textContent =
+          `Sintesi KPI (${ids.length} distretti) copiata negli appunti e pronta per il report.`;
+      } catch (e) {
+        document.getElementById('dashToastText').textContent =
+          `Report generato per ${ids.length} distretti aerospaziali.`;
+      }
+      document.body.removeChild(tempArea);
+      document.getElementById('dashToastBanner').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMapAndPills();
+      renderDetailPanel();
+      renderComparativeTable();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
