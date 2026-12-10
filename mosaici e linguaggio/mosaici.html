@@ -1,0 +1,3256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RomanMosaic Warp Studio — Mosaici Geometrici Romani (Robert Field)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f5f0;
+            color: #1c1917;
+        }
+        .font-roman {
+            font-family: 'Cinzel', serif;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .checkerboard-stone {
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(45deg, #e7e5e4 25%, transparent 25%),
+                linear-gradient(-45deg, #e7e5e4 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #e7e5e4 75%),
+                linear-gradient(-45deg, transparent 75%, #e7e5e4 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #d6d3d1;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #9a3412;
+            margin-top: -5px;
+            box-shadow: 0 1px 3px rgba(28, 25, 23, 0.3), 0 0 0 3px rgba(154, 52, 18, 0.15);
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #7c2d12;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-700/20 selection:text-amber-950">
+
+    <!-- Header Archeologico & Navigazione tra le 2 Pagine -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-stone-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30 shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-800 via-red-900 to-stone-900 text-amber-50 flex items-center justify-center shadow-md shadow-amber-900/20 border border-amber-600/30">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9"></polygon>
+                    <rect x="6" y="6" width="12" height="12" stroke-opacity="0.65"></rect>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-roman text-base sm:text-lg font-bold text-stone-900 tracking-wide">RomanMosaic Warp Studio</h1>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300">Opus Sectile & Tessellatum</span>
+                </div>
+                <p class="text-xs text-stone-500 hidden sm:block">Ispirato a <em>"Geometric Patterns from Roman Mosaics"</em> di Robert Field · Deformazione integrale su poligoni</p>
+            </div>
+        </div>
+
+        <!-- Navigazione tra le 2 Pagine del Repertorio Robert Field -->
+        <nav class="flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 shadow-inner" role="tablist">
+            <button id="tabBtnPolygons" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-amber-900 shadow-sm border border-stone-200/80 flex items-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 19 6 22 12 19 18 12 22 5 18 2 12 5 6"></polygon>
+                </svg>
+                <span>1. Poligoni & Stelle</span>
+            </button>
+            <button id="tabBtnSquarePlates" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-stone-600 hover:text-stone-900 flex items-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>2. Tavole a Tasselli Quadrati (Fig. Libro)</span>
+            </button>
+        </nav>
+
+        <!-- Azioni Rapide Header -->
+        <div class="flex items-center gap-2">
+            <label for="romanMultiUpload" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200/80 border border-stone-300 text-stone-800 font-medium text-xs sm:text-sm transition-colors" title="Carica più foto da distribuire sulle famiglie di tasselli">
+                <svg class="w-4 h-4 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>Multi-Foto</span>
+            </label>
+            <input type="file" id="romanMultiUpload" accept="image/*" multiple class="hidden">
+
+            <button id="romanDownloadBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span>Esporta Mosaico PNG</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Notifiche Toast -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- PAGINA 1: SCHEMI POLIGONALI E STELLATI (OTTAGONI, ESAGONI, STELLE)    -->
+    <!-- ===================================================================== -->
+    <main id="viewPolygonsPage" class="flex-1 max-w-[1560px] w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Colonna Sinistra: Catalogo Schemi Robert Field & Viewport Canvas (8 colonne) -->
+        <section class="lg:col-span-8 flex flex-col gap-3">
+
+            <!-- Selettore Schemi Geometrici Romani -->
+            <div class="bg-white border border-stone-200 p-3 rounded-2xl shadow-sm flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">Repertorio R. Field</span>
+                        <span class="text-xs text-stone-500 hidden sm:inline">Seleziona un pavimento geometrico classico:</span>
+                    </div>
+
+                    <!-- Ripetizione Modulo (1x1, 2x2, 3x3) -->
+                    <div class="flex items-center gap-1.5 bg-stone-100 px-2.5 py-1 rounded-xl border border-stone-200">
+                        <span class="text-xs font-semibold text-stone-700">Ripetizione:</span>
+                        <button data-grid="1" class="rgrid-btn px-2 py-0.5 rounded-lg text-xs font-bold bg-white text-amber-900 shadow-sm">1×1</button>
+                        <button data-grid="2" class="rgrid-btn px-2 py-0.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-white">2×2</button>
+                        <button data-grid="3" class="rgrid-btn px-2 py-0.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-white">3×3</button>
+                    </div>
+                </div>
+
+                <!-- Griglia degli 8 Schemi Romani -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="romanPatternSelector">
+                    <button data-pattern="octagons_squares" class="rpat-btn text-left p-2 rounded-xl border-2 border-amber-800 bg-amber-50/80 text-amber-950 transition-all">
+                        <div class="text-xs font-bold truncate">1. Ottagoni & Quadrati</div>
+                        <div class="text-[10px] text-amber-800/80 truncate">Tassellatura {4.8.8} · Ostia</div>
+                    </button>
+                    <button data-pattern="eight_point_stars" class="rpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="text-xs font-bold truncate">2. Stelle a 8 Punte & Croci</div>
+                        <div class="text-[10px] text-stone-500 truncate">Due quadrati intrecciati</div>
+                    </button>
+                    <button data-pattern="hexagons_stars" class="rpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="text-xs font-bold truncate">3. Esagoni & Stelle 6 Punte</div>
+                        <div class="text-[10px] text-stone-500 truncate">Reticolo {6, 3} · Aquileia</div>
+                    </button>
+                    <button data-pattern="perspective_cubes" class="rpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="text-xs font-bold truncate">4. Cubi Prospettici (Scutulatum)</div>
+                        <div class="text-[10px] text-stone-500 truncate">Losanghe isometriche · Pompei</div>
+                    </button>
+                    <button data-pattern="roman_meander" class="rpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="text-xs font-bold truncate">5. Meandro & Pannello Centrale</div>
+                        <div class="text-[10px] text-stone-500 truncate">Greca a chiave + emblema</div>
+                    </button>
+                    <button data-pattern="hourglass_pinwheel" class="rpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="text-xs font-bold truncate">6. Clessidre & Girandola</div>
+                        <div class="text-[10px] text-stone-500 truncate">Triangoli bicromi severiani</div>
+                    </button>
+                    <button data-pattern="radial_rosette" class="rpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="text-xs font-bold truncate">7. Rosone Radiale 16 Spicchi</div>
+                        <div class="text-[10px] text-stone-500 truncate">Medaglione + punte · Piazza Armerina</div>
+                    </button>
+                    <button data-pattern="dodecagons_grid" class="rpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="text-xs font-bold truncate">8. Dodecagoni & Esagoni</div>
+                        <div class="text-[10px] text-stone-500 truncate">Tassellatura {4.6.12} · Opus Sectile</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Viewport Canvas Mosaico Romano -->
+            <div id="romanDropZone" class="relative w-full aspect-square max-h-[640px] rounded-2xl border border-stone-300 shadow-lg overflow-hidden checkerboard-stone flex items-center justify-center bg-stone-100">
+                <canvas id="romanCanvas" class="w-full h-full cursor-pointer touch-none block"></canvas>
+
+                <!-- Controlli Zoom & Pan -->
+                <div class="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-md border border-stone-200 p-1 rounded-xl shadow-sm z-10">
+                    <button id="romanZoomOut" class="p-1.5 hover:bg-stone-100 rounded-lg text-stone-600 hover:text-stone-900 transition-colors" title="Riduci zoom">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 12H4"/></svg>
+                    </button>
+                    <span id="romanZoomLabel" class="text-[11px] font-mono text-stone-700 px-1.5">100%</span>
+                    <button id="romanZoomIn" class="p-1.5 hover:bg-stone-100 rounded-lg text-stone-600 hover:text-stone-900 transition-colors" title="Ingrandisci zoom">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                    </button>
+                    <div class="w-px h-4 bg-stone-200 mx-0.5"></div>
+                    <button id="romanViewReset" class="px-2 py-1 hover:bg-stone-100 rounded-lg text-[11px] font-semibold text-amber-800 transition-colors" title="Centra vista">
+                        Centra
+                    </button>
+                </div>
+
+                <!-- Overlay Drag & Drop -->
+                <div id="romanDropOverlay" class="absolute inset-0 bg-amber-900/90 backdrop-blur-sm text-amber-50 flex flex-col items-center justify-center p-6 text-center opacity-0 pointer-events-none transition-opacity duration-200 border-2 border-dashed border-amber-200 rounded-2xl z-20">
+                    <svg class="w-14 h-14 text-amber-200 mb-3 animate-bounce" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                    <p class="text-lg font-roman font-bold">Rilascia qui la tua immagine</p>
+                    <p class="text-xs text-amber-100 mt-1">Verrà adattata e deformata nel tassello poligonale selezionato</p>
+                </div>
+
+                <!-- Barra Info Inferiore -->
+                <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                    <span class="bg-white/95 backdrop-blur-md border border-stone-200 text-stone-700 text-xs px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-2 font-medium">
+                        <span class="w-2 h-2 rounded-full bg-amber-700"></span>
+                        Clicca su un tassello poligonale per selezionarlo o trascina una foto sopra
+                    </span>
+                    <span id="romanSelectedTileBadge" class="bg-amber-900 text-amber-50 text-xs font-semibold px-3 py-1.5 rounded-xl shadow-sm">
+                        Tassello: #1 (Ottagono Regolare)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Scheda Archeologica e Geometrica (Riferimento Robert Field) -->
+            <div class="bg-white border border-stone-200 p-4 rounded-2xl shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2.5 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">Scheda Robert Field</span>
+                        <h3 id="romanPatternTitle" class="font-roman text-sm font-bold text-stone-900">Tassellatura Semi-Regolare {4.8.8} — Ottagoni e Quadrati</h3>
+                    </div>
+                    <span id="romanSiteBadge" class="text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-1 rounded-lg">Attestazioni: Ostia Antica, Pompei, Aquileia</span>
+                </div>
+
+                <p id="romanPatternDesc" class="text-xs text-stone-600 leading-relaxed mb-3">
+                    Uno degli schemi pavimentali più diffusi nell'architettura romana (Cap. 2, R. Field): una griglia ortogonale di ottagoni regolari lascianti negli interstizi quadrati ruotati di 45°, spesso riempiti con motivi floreali o busti stagionali.
+                </p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-2">
+                        <div class="text-[11px] text-stone-500 font-medium">Tasselli nel Modulo</div>
+                        <div id="romanStatCount" class="text-sm font-bold text-stone-900 font-mono mt-0.5">13 poligoni</div>
+                    </div>
+                    <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-2">
+                        <div class="text-[11px] text-stone-500 font-medium">Famiglie Poligonali</div>
+                        <div id="romanStatFamilies" class="text-sm font-bold text-amber-900 font-mono mt-0.5">2 tipi ({8}, {4})</div>
+                    </div>
+                    <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-2">
+                        <div class="text-[11px] text-stone-500 font-medium">Simmetria</div>
+                        <div id="romanStatSymmetry" class="text-sm font-bold text-stone-900 font-mono mt-0.5">p4m (4·4·2)</div>
+                    </div>
+                    <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-2">
+                        <div class="text-[11px] text-stone-500 font-medium">Tecnica Romana</div>
+                        <div id="romanStatTechnique" class="text-sm font-bold text-stone-900 mt-0.5">Opus Sectile</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonna Destra: Controlli Immagini, Deformazione, Fughe di Malta & Export (4 colonne) -->
+        <aside class="lg:col-span-4 flex flex-col gap-5">
+
+            <!-- Card 1: Assegnazione Immagini ai Poligoni del Mosaico -->
+            <div class="bg-white border border-stone-200 p-5 rounded-2xl flex flex-col gap-4 shadow-sm">
+                <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-800"></span>
+                        <h2 class="font-bold text-xs uppercase tracking-wider text-stone-800">1. Immagini sui Tasselli Poligonali</h2>
+                    </div>
+                </div>
+
+                <!-- Strategia di Assegnazione -->
+                <div class="flex flex-col gap-1.5">
+                    <label for="romanAssignModeSelect" class="text-xs font-medium text-stone-700">Strategia di inserimento immagini</label>
+                    <select id="romanAssignModeSelect" class="w-full text-xs font-bold bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-700">
+                        <option value="byFamily" selected>Per Famiglia Poligonale (Consigliato)</option>
+                        <option value="byTile">Singolo Tassello Cliccato (#1..#N)</option>
+                        <option value="global">Unica Immagine su Tutti i Tasselli</option>
+                    </select>
+                </div>
+
+                <!-- Pannello A: Per Famiglia Poligonale -->
+                <div id="romanByFamilyPanel" class="flex flex-col gap-2.5 bg-amber-50/50 p-3 rounded-xl border border-amber-200/80">
+                    <span class="text-[11px] font-semibold text-amber-950">Carica un'immagine per ciascuna famiglia geometrica:</span>
+                    <div id="romanFamilySlotsContainer" class="flex flex-col gap-2"></div>
+                </div>
+
+                <!-- Pannello B: Singolo Tassello -->
+                <div id="romanByTilePanel" class="hidden flex-col gap-3 bg-stone-50 p-3 rounded-xl border border-stone-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-stone-700">Tassello selezionato:</span>
+                        <span id="romanTileLabel" class="text-xs font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md">#1</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <canvas id="romanTileThumbCanvas" width="68" height="68" class="w-[68px] h-[68px] rounded-lg border border-stone-300 bg-white shrink-0 shadow-sm"></canvas>
+                        <div class="flex flex-col gap-2 flex-1">
+                            <label for="romanSingleTileUpload" class="cursor-pointer w-full py-2 px-3 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold text-center transition-colors shadow-sm">
+                                Carica su questo Tassello
+                            </label>
+                            <input type="file" id="romanSingleTileUpload" accept="image/*" class="hidden">
+                            <button id="romanCopyTileToFamilyBtn" class="w-full py-1.5 px-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-stone-700 text-[11px] font-medium transition-colors">
+                                Copia su tutta la sua famiglia
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pannello C: Unica Immagine Globale -->
+                <div id="romanGlobalPanel" class="hidden flex-col gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200">
+                    <label for="romanGlobalUpload" class="cursor-pointer w-full py-2.5 px-3 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold text-center transition-colors shadow-sm">
+                        Carica Immagine Unica per Tutti i Tasselli
+                    </label>
+                    <input type="file" id="romanGlobalUpload" accept="image/*" class="hidden">
+                </div>
+
+                <!-- Parametri Deformazione Immagine -->
+                <div class="flex flex-col gap-3 pt-2 border-t border-stone-100">
+                    <div class="flex flex-col gap-1">
+                        <label for="romanWarpAlgoSelect" class="text-xs font-medium text-stone-700">Algoritmo adattamento mesh</label>
+                        <select id="romanWarpAlgoSelect" class="w-full text-xs font-semibold bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-700">
+                            <option value="perimeter">Mappatura Perimetrale (Bordi su Lati)</option>
+                            <option value="concentric">Mappatura Concentrica / Radiale</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <label for="romanTexRotSlider" class="text-xs font-medium text-stone-700">Rotazione immagini nei poligoni</label>
+                            <span id="romanTexRotVal" class="text-xs font-mono font-semibold text-amber-800">0°</span>
+                        </div>
+                        <input type="range" id="romanTexRotSlider" min="0" max="360" value="0" class="w-full">
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <label for="romanTensionSlider" class="text-xs font-medium text-stone-700">Tensione radiale (Cuscino / Barile)</label>
+                            <span id="romanTensionVal" class="text-xs font-mono font-semibold text-amber-800">0%</span>
+                        </div>
+                        <input type="range" id="romanTensionSlider" min="-40" max="40" value="0" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="romanFlipHBtn" class="py-1.5 px-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-300 text-xs font-medium text-stone-700 transition-colors">
+                            ⇄ Specchia Immagini
+                        </button>
+                        <button id="romanResetDemoBtn" class="py-1.5 px-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-300 text-xs font-medium text-stone-700 transition-colors">
+                            ↻ Marmi Demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Fughe di Malta, Cornice Romana & Export -->
+            <div class="bg-white border border-stone-200 p-5 rounded-2xl flex flex-col gap-4 shadow-sm">
+                <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-800"></span>
+                        <h2 class="font-bold text-xs uppercase tracking-wider text-stone-800">2. Fughe di Malta, Cornice & Export</h2>
+                    </div>
+                </div>
+
+                <!-- Controllo Fughe / Bordi -->
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="romanShowGroutCheck" checked class="w-4 h-4 rounded bg-white border-stone-300 text-amber-800">
+                            <span class="text-xs font-semibold text-stone-800">Mostra fughe di malta (<span id="romanGroutWidthVal">2.5</span>px)</span>
+                        </label>
+                        <input type="color" id="romanGroutColorInput" value="#e7e0d2" class="w-6 h-6 rounded cursor-pointer border border-stone-300 bg-transparent p-0">
+                    </div>
+                    <input type="range" id="romanGroutWidthSlider" min="0" max="10" step="0.5" value="2.5" class="w-full">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] text-stone-500">Malta rapida:</span>
+                        <button data-grout="#e7e0d2" class="grout-preset px-2 py-0.5 rounded-md border border-stone-300 bg-[#e7e0d2] text-[10px] font-semibold text-stone-800">Calce</button>
+                        <button data-grout="#292524" class="grout-preset px-2 py-0.5 rounded-md border border-stone-700 bg-[#292524] text-[10px] font-semibold text-stone-100">Basalto</button>
+                        <button data-grout="#9a3412" class="grout-preset px-2 py-0.5 rounded-md border border-amber-900 bg-[#9a3412] text-[10px] font-semibold text-amber-50">Coccio</button>
+                        <button data-grout="#ffffff" class="grout-preset px-2 py-0.5 rounded-md border border-stone-300 bg-white text-[10px] font-semibold text-stone-800">Bianco</button>
+                    </div>
+                </div>
+
+                <!-- Opzioni Estetiche -->
+                <div class="grid grid-cols-1 gap-2 pt-2 border-t border-stone-100">
+                    <label class="inline-flex items-center justify-between cursor-pointer select-none">
+                        <span class="text-xs font-medium text-stone-700">Cornice perimetrale a dentelli romani</span>
+                        <input type="checkbox" id="romanShowFrameCheck" checked class="w-4 h-4 rounded bg-white border-stone-300 text-amber-800">
+                    </label>
+                    <label class="inline-flex items-center justify-between cursor-pointer select-none">
+                        <span class="text-xs font-medium text-stone-700">Effetto rilievo lapideo (Smusso tessere)</span>
+                        <input type="checkbox" id="romanShowBevelCheck" checked class="w-4 h-4 rounded bg-white border-stone-300 text-amber-800">
+                    </label>
+                    <label class="inline-flex items-center justify-between cursor-pointer select-none">
+                        <span class="text-xs font-medium text-stone-700">Mostra numerazione tasselli (#1, #2...)</span>
+                        <input type="checkbox" id="romanShowLabelsCheck" class="w-4 h-4 rounded bg-white border-stone-300 text-amber-800">
+                    </label>
+                </div>
+
+                <!-- Risoluzione Export -->
+                <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+                    <label for="romanExportSizeSelect" class="text-xs font-medium text-stone-700">Risoluzione PNG esportato:</label>
+                    <select id="romanExportSizeSelect" class="text-xs font-semibold bg-stone-50 border border-stone-300 rounded-xl px-3 py-1.5 text-stone-800">
+                        <option value="1200">1200 × 1200 px</option>
+                        <option value="2000" selected>2000 × 2000 px (HD)</option>
+                        <option value="3000">3000 × 3000 px (Ultra)</option>
+                    </select>
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PAGINA 2: TAVOLE ORIGINALI A TASSELLI QUADRATI (ROBERT FIELD)         -->
+    <!-- ===================================================================== -->
+    <main id="viewSquarePlatesPage" class="hidden flex-1 max-w-[1560px] w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Colonna Sinistra: Indice Tavole Originali & Viewport (8 colonne) -->
+        <section class="lg:col-span-8 flex flex-col gap-3">
+
+            <!-- Selettore delle 8 Tavole Originali a Tasselli Quadrati -->
+            <div class="bg-white border border-stone-200 p-3 rounded-2xl shadow-sm flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-red-900 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg">Tavole a Quadrati · R. Field</span>
+                        <span class="text-xs text-stone-500 hidden sm:inline">Schemi originali basati su tasselli quadrati e fasce di raccordo:</span>
+                    </div>
+
+                    <!-- Ripetizione Modulo -->
+                    <div class="flex items-center gap-1.5 bg-stone-100 px-2.5 py-1 rounded-xl border border-stone-200">
+                        <span class="text-xs font-semibold text-stone-700">Ripetizione:</span>
+                        <button data-sqgrid="1" class="sqgrid-btn px-2 py-0.5 rounded-lg text-xs font-bold bg-white text-amber-900 shadow-sm">1×1</button>
+                        <button data-sqgrid="2" class="sqgrid-btn px-2 py-0.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-white">2×2</button>
+                        <button data-sqgrid="3" class="sqgrid-btn px-2 py-0.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-white">3×3</button>
+                    </div>
+                </div>
+
+                <!-- Griglia delle 8 Tavole a Quadrati del Libro -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="squarePlateSelector">
+                    <button data-sqpat="diag_squares_bands" class="sqpat-btn text-left p-2 rounded-xl border-2 border-amber-800 bg-amber-50/80 text-amber-950 transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold truncate">Quadrati Obliqui & Fasce</span>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950 shrink-0">Fig. 14</span>
+                        </div>
+                        <div class="text-[10px] text-amber-800/80 truncate">Quadrati 45° + rettangoli intrecciati</div>
+                    </button>
+
+                    <button data-sqpat="interlaced_solomon" class="sqpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold truncate">Quadrati Intrecciati</span>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 shrink-0">Fig. 19</span>
+                        </div>
+                        <div class="text-[10px] text-stone-500 truncate">Due quadrati sovrapposti & satelliti</div>
+                    </button>
+
+                    <button data-sqpat="coffered_squares" class="sqpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold truncate">Cassettoni Concentrici</span>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 shrink-0">Fig. 23</span>
+                        </div>
+                        <div class="text-[10px] text-stone-500 truncate">Quadrati inscritti a 0° e 45° (Ostia)</div>
+                    </button>
+
+                    <button data-sqpat="pinwheel_squares" class="sqpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold truncate">Girandola a 4 Quadrati</span>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 shrink-0">Fig. 28</span>
+                        </div>
+                        <div class="text-[10px] text-stone-500 truncate">Quattro quadrati ruotati attorno al nucleo</div>
+                    </button>
+
+                    <button data-sqpat="checker_cross_squares" class="sqpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold truncate">Scacchiera & Croci</span>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 shrink-0">Fig. 34</span>
+                        </div>
+                        <div class="text-[10px] text-stone-500 truncate">Griglia 5×5 di quadrati alternati</div>
+                    </button>
+
+                    <button data-sqpat="pythagorean_tiling" class="sqpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold truncate">Griglia Pitagorica {4}</span>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 shrink-0">Fig. 41</span>
+                        </div>
+                        <div class="text-[10px] text-stone-500 truncate">Quadrati grandi e piccoli adiacenti</div>
+                    </button>
+
+                    <button data-sqpat="nine_panel_emblema" class="sqpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold truncate">Soffitto a 9 Riquadri</span>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 shrink-0">Fig. 49</span>
+                        </div>
+                        <div class="text-[10px] text-stone-500 truncate">Emblema 3×3 con listelli di cornice</div>
+                    </button>
+
+                    <button data-sqpat="stepped_diamond_squares" class="sqpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold truncate">Losanga a Gradini</span>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 shrink-0">Fig. 57</span>
+                        </div>
+                        <div class="text-[10px] text-stone-500 truncate">Tasselli quadrati a scala concentrica</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Viewport Canvas Tavole Originali a Quadrati -->
+            <div id="sqDropZone" class="relative w-full aspect-square max-h-[640px] rounded-2xl border border-stone-300 shadow-lg overflow-hidden checkerboard-stone flex items-center justify-center bg-stone-100">
+                <canvas id="sqCanvas" class="w-full h-full cursor-pointer touch-none block"></canvas>
+
+                <!-- Controlli Zoom & Pan -->
+                <div class="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-md border border-stone-200 p-1 rounded-xl shadow-sm z-10">
+                    <button id="sqZoomOut" class="p-1.5 hover:bg-stone-100 rounded-lg text-stone-600 hover:text-stone-900 transition-colors" title="Riduci zoom">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 12H4"/></svg>
+                    </button>
+                    <span id="sqZoomLabel" class="text-[11px] font-mono text-stone-700 px-1.5">100%</span>
+                    <button id="sqZoomIn" class="p-1.5 hover:bg-stone-100 rounded-lg text-stone-600 hover:text-stone-900 transition-colors" title="Ingrandisci zoom">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                    </button>
+                    <div class="w-px h-4 bg-stone-200 mx-0.5"></div>
+                    <button id="sqViewReset" class="px-2 py-1 hover:bg-stone-100 rounded-lg text-[11px] font-semibold text-amber-800 transition-colors">
+                        Centra
+                    </button>
+                </div>
+
+                <!-- Overlay Drag & Drop -->
+                <div id="sqDropOverlay" class="absolute inset-0 bg-amber-900/90 backdrop-blur-sm text-amber-50 flex flex-col items-center justify-center p-6 text-center opacity-0 pointer-events-none transition-opacity duration-200 border-2 border-dashed border-amber-200 rounded-2xl z-20">
+                    <svg class="w-14 h-14 text-amber-200 mb-3 animate-bounce" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                    <p class="text-lg font-roman font-bold">Rilascia qui la tua immagine</p>
+                    <p class="text-xs text-amber-100 mt-1">Verrà adattata ai tasselli quadrati e alle fasce della tavola selezionata</p>
+                </div>
+
+                <!-- Barra Info Inferiore -->
+                <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                    <span class="bg-white/95 backdrop-blur-md border border-stone-200 text-stone-700 text-xs px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-2 font-medium">
+                        <span class="w-2 h-2 rounded-full bg-red-800"></span>
+                        Clicca su un quadrato/tassello per selezionarlo o trascina un'immagine sopra
+                    </span>
+                    <span id="sqSelectedTileBadge" class="bg-amber-900 text-amber-50 text-xs font-semibold px-3 py-1.5 rounded-xl shadow-sm">
+                        Tassello: #1 (Quadrato Obliquo)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Scheda di Riferimento Iconografico all'Opera Originale di Robert Field -->
+            <div class="bg-white border border-stone-200 p-4 rounded-2xl shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2.5 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span id="sqBookPlateTag" class="text-xs font-mono font-bold uppercase tracking-wider text-red-900 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">Tavola Originale · Fig. 14</span>
+                        <h3 id="sqPatternTitle" class="font-roman text-sm font-bold text-stone-900">Griglia di Quadrati Obliqui e Fasce Rettangolari Intrecciate</h3>
+                    </div>
+                    <span id="sqArchaeologicalSiteBadge" class="text-xs font-semibold text-stone-700 bg-stone-100 px-2.5 py-1 rounded-lg">Sito: Terme di Nettuno, Ostia Antica</span>
+                </div>
+
+                <p id="sqPatternDesc" class="text-xs text-stone-600 leading-relaxed mb-3">
+                    Schema fondamentale illustrato da Robert Field nella sezione dedicata alle griglie ortogonali e diagonali: grandi quadrati ruotati di 45° sono separati da fasce rettangolari intrecciate a canestro e da piccoli quadrati angolari d'incrocio.
+                </p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-2">
+                        <div class="text-[11px] text-stone-500 font-medium">Tasselli nella Tavola</div>
+                        <div id="sqStatCount" class="text-sm font-bold text-stone-900 font-mono mt-0.5">13 tasselli</div>
+                    </div>
+                    <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-2">
+                        <div class="text-[11px] text-stone-500 font-medium">Gruppi Geometrici</div>
+                        <div id="sqStatFamilies" class="text-sm font-bold text-amber-900 font-mono mt-0.5">3 famiglie</div>
+                    </div>
+                    <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-2">
+                        <div class="text-[11px] text-stone-500 font-medium">Costruzione R. Field</div>
+                        <div id="sqStatConstruction" class="text-sm font-bold text-stone-900 mt-0.5">Reticolo 45°/90°</div>
+                    </div>
+                    <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-2">
+                        <div class="text-[11px] text-stone-500 font-medium">Riferimento Libro</div>
+                        <div id="sqStatBookRef" class="text-sm font-bold text-red-900 font-mono mt-0.5">Cap. 1 · Fig. 14</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonna Destra: Controlli Immagini, Rotazione Quadrati, Fughe & Export (4 colonne) -->
+        <aside class="lg:col-span-4 flex flex-col gap-5">
+
+            <!-- Card 1: Immagini nei Tasselli Quadrati -->
+            <div class="bg-white border border-stone-200 p-5 rounded-2xl flex flex-col gap-4 shadow-sm">
+                <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-800"></span>
+                        <h2 class="font-bold text-xs uppercase tracking-wider text-stone-800">1. Immagini nei Tasselli Quadrati</h2>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="sqAssignModeSelect" class="text-xs font-medium text-stone-700">Modalità di distribuzione immagini</label>
+                    <select id="sqAssignModeSelect" class="w-full text-xs font-bold bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-700">
+                        <option value="byFamily" selected>Per Famiglia di Quadrati / Fasce (Consigliato)</option>
+                        <option value="byTile">Singolo Tassello Individuale (Clicca sul canvas)</option>
+                        <option value="global">Unica Immagine su Tutti i Tasselli</option>
+                    </select>
+                </div>
+
+                <!-- Pannello A: Per Famiglia -->
+                <div id="sqByFamilyPanel" class="flex flex-col gap-2.5 bg-amber-50/50 p-3 rounded-xl border border-amber-200/80">
+                    <span class="text-[11px] font-semibold text-amber-950">Assegna una foto a ciascun ordine di tasselli della tavola:</span>
+                    <div id="sqFamilySlotsContainer" class="flex flex-col gap-2"></div>
+                </div>
+
+                <!-- Pannello B: Singolo Tassello -->
+                <div id="sqByTilePanel" class="hidden flex-col gap-3 bg-stone-50 p-3 rounded-xl border border-stone-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-stone-700">Tassello selezionato:</span>
+                        <span id="sqTileLabel" class="text-xs font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md">#1</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <canvas id="sqTileThumbCanvas" width="68" height="68" class="w-[68px] h-[68px] rounded-lg border border-stone-300 bg-white shrink-0 shadow-sm"></canvas>
+                        <div class="flex flex-col gap-2 flex-1">
+                            <label for="sqSingleTileUpload" class="cursor-pointer w-full py-2 px-3 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold text-center transition-colors shadow-sm">
+                                Carica su questo Tassello
+                            </label>
+                            <input type="file" id="sqSingleTileUpload" accept="image/*" class="hidden">
+                            <button id="sqCopyTileToFamilyBtn" class="w-full py-1.5 px-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-stone-700 text-[11px] font-medium transition-colors">
+                                Copia su tutta la sua famiglia
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pannello C: Globale -->
+                <div id="sqGlobalPanel" class="hidden flex-col gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200">
+                    <label for="sqGlobalUpload" class="cursor-pointer w-full py-2.5 px-3 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold text-center transition-colors shadow-sm">
+                        Carica Immagine Unica per Tutti i Tasselli
+                    </label>
+                    <input type="file" id="sqGlobalUpload" accept="image/*" class="hidden">
+                </div>
+
+                <!-- Opzioni di Adattamento nei Quadrati -->
+                <div class="flex flex-col gap-3 pt-2 border-t border-stone-100">
+                    <label class="inline-flex items-center justify-between cursor-pointer select-none bg-stone-50 px-3 py-2 rounded-xl border border-stone-200">
+                        <span class="text-xs font-semibold text-stone-800">Allinea foto all'inclinazione del quadrato</span>
+                        <input type="checkbox" id="sqAlignToTileAngleCheck" checked class="w-4 h-4 rounded bg-white border-stone-300 text-amber-800">
+                    </label>
+
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <label for="sqTexRotSlider" class="text-xs font-medium text-stone-700">Rotazione extra immagini</label>
+                            <span id="sqTexRotVal" class="text-xs font-mono font-semibold text-amber-800">0°</span>
+                        </div>
+                        <input type="range" id="sqTexRotSlider" min="0" max="360" value="0" class="w-full">
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <label for="sqTensionSlider" class="text-xs font-medium text-stone-700">Tensione radiale (Cuscino / Barile)</label>
+                            <span id="sqTensionVal" class="text-xs font-mono font-semibold text-amber-800">0%</span>
+                        </div>
+                        <input type="range" id="sqTensionSlider" min="-40" max="40" value="0" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="sqFlipHBtn" class="py-1.5 px-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-300 text-xs font-medium text-stone-700 transition-colors">
+                            ⇄ Specchia Immagini
+                        </button>
+                        <button id="sqResetDemoBtn" class="py-1.5 px-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-300 text-xs font-medium text-stone-700 transition-colors">
+                            ↻ Marmi Demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Fughe di Malta, Cornice & Export -->
+            <div class="bg-white border border-stone-200 p-5 rounded-2xl flex flex-col gap-4 shadow-sm">
+                <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-800"></span>
+                        <h2 class="font-bold text-xs uppercase tracking-wider text-stone-800">2. Fughe di Malta, Cornice & Export</h2>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="sqShowGroutCheck" checked class="w-4 h-4 rounded bg-white border-stone-300 text-amber-800">
+                            <span class="text-xs font-semibold text-stone-800">Mostra fughe / bordi (<span id="sqGroutWidthVal">2.5</span>px)</span>
+                        </label>
+                        <input type="color" id="sqGroutColorInput" value="#e7e0d2" class="w-6 h-6 rounded cursor-pointer border border-stone-300 bg-transparent p-0">
+                    </div>
+                    <input type="range" id="sqGroutWidthSlider" min="0" max="10" step="0.5" value="2.5" class="w-full">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] text-stone-500">Malta rapida:</span>
+                        <button data-sqgrout="#e7e0d2" class="sqgrout-preset px-2 py-0.5 rounded-md border border-stone-300 bg-[#e7e0d2] text-[10px] font-semibold text-stone-800">Calce</button>
+                        <button data-sqgrout="#292524" class="sqgrout-preset px-2 py-0.5 rounded-md border border-stone-700 bg-[#292524] text-[10px] font-semibold text-stone-100">Basalto</button>
+                        <button data-sqgrout="#9a3412" class="sqgrout-preset px-2 py-0.5 rounded-md border border-amber-900 bg-[#9a3412] text-[10px] font-semibold text-amber-50">Coccio</button>
+                        <button data-sqgrout="#ffffff" class="sqgrout-preset px-2 py-0.5 rounded-md border border-stone-300 bg-white text-[10px] font-semibold text-stone-800">Bianco</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2 pt-2 border-t border-stone-100">
+                    <label class="inline-flex items-center justify-between cursor-pointer select-none">
+                        <span class="text-xs font-medium text-stone-700">Cornice perimetrale a dentelli romani</span>
+                        <input type="checkbox" id="sqShowFrameCheck" checked class="w-4 h-4 rounded bg-white border-stone-300 text-amber-800">
+                    </label>
+                    <label class="inline-flex items-center justify-between cursor-pointer select-none">
+                        <span class="text-xs font-medium text-stone-700">Effetto rilievo lapideo (Smusso tessere)</span>
+                        <input type="checkbox" id="sqShowBevelCheck" checked class="w-4 h-4 rounded bg-white border-stone-300 text-amber-800">
+                    </label>
+                    <label class="inline-flex items-center justify-between cursor-pointer select-none">
+                        <span class="text-xs font-medium text-stone-700">Mostra numerazione tasselli (#1, #2...)</span>
+                        <input type="checkbox" id="sqShowLabelsCheck" class="w-4 h-4 rounded bg-white border-stone-300 text-amber-800">
+                    </label>
+                </div>
+
+                <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+                    <label for="sqExportSizeSelect" class="text-xs font-medium text-stone-700">Risoluzione PNG esportato:</label>
+                    <select id="sqExportSizeSelect" class="text-xs font-semibold bg-stone-50 border border-stone-300 rounded-xl px-3 py-1.5 text-stone-800">
+                        <option value="1200">1200 × 1200 px</option>
+                        <option value="2000" selected>2000 × 2000 px (HD)</option>
+                        <option value="3000">3000 × 3000 px (Ultra)</option>
+                    </select>
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // NAVIGAZIONE TRA PAGINA 1 (POLIGONI) E PAGINA 2 (TAVOLE A QUADRATI)
+            // =========================================================================
+            let activeRomanPage = 'polygons';
+            const tabBtnPolygons = document.getElementById('tabBtnPolygons');
+            const tabBtnSquarePlates = document.getElementById('tabBtnSquarePlates');
+            const viewPolygonsPage = document.getElementById('viewPolygonsPage');
+            const viewSquarePlatesPage = document.getElementById('viewSquarePlatesPage');
+
+            function switchRomanPage(page) {
+                activeRomanPage = page;
+                const activeCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-amber-900 shadow-sm border border-stone-200/80 flex items-center gap-1.5';
+                const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-stone-600 hover:text-stone-900 flex items-center gap-1.5';
+
+                tabBtnPolygons.className = page === 'polygons' ? activeCls : inactiveCls;
+                tabBtnSquarePlates.className = page === 'squarePlates' ? activeCls : inactiveCls;
+                viewPolygonsPage.classList.toggle('hidden', page !== 'polygons');
+                viewSquarePlatesPage.classList.toggle('hidden', page !== 'squarePlates');
+
+                if (page === 'polygons') renderRomanMosaic();
+                else syncSquarePlatesUI();
+            }
+
+            tabBtnPolygons.addEventListener('click', () => switchRomanPage('polygons'));
+            tabBtnSquarePlates.addEventListener('click', () => switchRomanPage('squarePlates'));
+
+            // =========================================================================
+            // UTILITÀ TOAST & MOTORE DI DEFORMAZIONE MESH SUB-PIXEL SU POLIGONI
+            // =========================================================================
+            const toastContainer = document.getElementById('toastContainer');
+            function showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-amber-900 text-amber-50 border-amber-700',
+                    error: 'bg-red-700 text-white border-red-500',
+                    info: 'bg-stone-900 text-stone-100 border-stone-700'
+                };
+                toast.className = `${colors[type] || colors.info} border px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+                requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+                setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            function computeSafeInteriorPoint(verts) {
+                if (verts.length === 3) {
+                    const a = Math.hypot(verts[1].x - verts[2].x, verts[1].y - verts[2].y);
+                    const b = Math.hypot(verts[2].x - verts[0].x, verts[2].y - verts[0].y);
+                    const c = Math.hypot(verts[0].x - verts[1].x, verts[0].y - verts[1].y);
+                    const p = a + b + c;
+                    if (p > 1e-8) {
+                        return {
+                            x: (a * verts[0].x + b * verts[1].x + c * verts[2].x) / p,
+                            y: (a * verts[0].y + b * verts[1].y + c * verts[2].y) / p
+                        };
+                    }
+                }
+                let sx = 0, sy = 0;
+                for (const v of verts) {
+                    sx += v.x;
+                    sy += v.y;
+                }
+                return { x: sx / verts.length, y: sy / verts.length };
+            }
+
+            function rayIntersectPolygon(center, theta, vertices) {
+                const dx = Math.cos(theta);
+                const dy = Math.sin(theta);
+                let bestT = Infinity;
+                const n = vertices.length;
+
+                for (let i = 0; i < n; i++) {
+                    const p1 = vertices[i];
+                    const p2 = vertices[(i + 1) % n];
+                    const sx = p2.x - p1.x;
+                    const sy = p2.y - p1.y;
+                    const denom = dx * sy - dy * sx;
+                    if (Math.abs(denom) < 1e-10) continue;
+
+                    const qpx = p1.x - center.x;
+                    const qpy = p1.y - center.y;
+                    const t = (qpx * sy - qpy * sx) / denom;
+                    const u = (qpx * dy - qpy * dx) / denom;
+
+                    if (t >= -1e-6 && u >= -1e-5 && u <= 1 + 1e-5) {
+                        if (t < bestT) bestT = Math.max(0, t);
+                    }
+                }
+                if (!Number.isFinite(bestT)) {
+                    return { x: center.x, y: center.y };
+                }
+                return {
+                    x: center.x + bestT * dx,
+                    y: center.y + bestT * dy
+                };
+            }
+
+            function mapSquareToPolygon(nx, ny, vertices, center, mode = 'perimeter', tension = 0, alignAngleRad = -Math.PI / 2) {
+                const maxNorm = Math.max(Math.abs(nx), Math.abs(ny));
+                if (maxNorm < 1e-7) return { x: center.x, y: center.y };
+
+                const theta = Math.atan2(ny, nx);
+                const rho = mode === 'concentric' ? Math.min(1, Math.pow(maxNorm, 0.92)) : maxNorm;
+                const worldAngle = theta + alignAngleRad + Math.PI / 2;
+                const edgePt = rayIntersectPolygon(center, worldAngle, vertices);
+
+                let t = Math.max(0, Math.min(1, rho));
+                if (tension !== 0) {
+                    const exponent = Math.pow(2.2, -tension * 1.6);
+                    t = Math.pow(t, exponent);
+                }
+
+                return {
+                    x: center.x + (edgePt.x - center.x) * t,
+                    y: center.y + (edgePt.y - center.y) * t
+                };
+            }
+
+            function drawTexturedTriangle(ctx, img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
+                const denom = (u0 - u2) * (v1 - v2) - (u1 - u2) * (v0 - v2);
+                if (Math.abs(denom) < 1e-6) return;
+
+                const cx = (x0 + x1 + x2) / 3;
+                const cy = (y0 + y1 + y2) / 3;
+                const expand = (px, py) => {
+                    const vx = px - cx;
+                    const vy = py - cy;
+                    const l = Math.hypot(vx, vy);
+                    if (l < 1e-4) return [px, py];
+                    return [px + (vx / l) * 0.65, py + (vy / l) * 0.65];
+                };
+                const [ex0, ey0] = expand(x0, y0);
+                const [ex1, ey1] = expand(x1, y1);
+                const [ex2, ey2] = expand(x2, y2);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(ex0, ey0);
+                ctx.lineTo(ex1, ey1);
+                ctx.lineTo(ex2, ey2);
+                ctx.closePath();
+                ctx.clip();
+
+                const a = ((x0 - x2) * (v1 - v2) - (x1 - x2) * (v0 - v2)) / denom;
+                const b = ((y0 - y2) * (v1 - v2) - (y1 - y2) * (v0 - v2)) / denom;
+                const c = ((u0 - u2) * (x1 - x2) - (u1 - u2) * (x0 - x2)) / denom;
+                const d = ((u0 - u2) * (y1 - y2) - (u1 - u2) * (y0 - y2)) / denom;
+                const e = x2 - a * u2 - c * v2;
+                const f = y2 - b * u2 - d * v2;
+
+                ctx.transform(a, b, c, d, e, f);
+                ctx.drawImage(img, 0, 0);
+                ctx.restore();
+            }
+
+            function renderWarpedImageIntoPolygon(ctx, img, vertices, center, opts = {}) {
+                if (!img || !img.complete || img.width === 0 || !vertices || vertices.length < 3) return;
+
+                const N = opts.gridSize || 16;
+                const mode = opts.mode || 'perimeter';
+                const tension = opts.tension || 0;
+                const rotRad = ((opts.rotDeg || 0) * Math.PI) / 180;
+                const flipH = !!opts.flipH;
+                const alignAngleRad = opts.alignAngleRad !== undefined ? opts.alignAngleRad : -Math.PI / 2;
+                const seamBleedPx = opts.seamBleedPx || 0;
+
+                const safeCenter = computeSafeInteriorPoint(vertices);
+                const clipVerts = seamBleedPx > 0
+                    ? vertices.map(v => {
+                        const dx = v.x - safeCenter.x;
+                        const dy = v.y - safeCenter.y;
+                        const d = Math.hypot(dx, dy) || 1;
+                        return { x: v.x + (dx / d) * seamBleedPx, y: v.y + (dy / d) * seamBleedPx };
+                    })
+                    : vertices;
+
+                ctx.save();
+                ctx.beginPath();
+                clipVerts.forEach((v, idx) => idx === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y));
+                ctx.closePath();
+                ctx.clip();
+
+                const imgW = img.width;
+                const imgH = img.height;
+                const cosR = Math.cos(rotRad);
+                const sinR = Math.sin(rotRad);
+
+                const grid = new Array(N + 1);
+                for (let j = 0; j <= N; j++) {
+                    grid[j] = new Array(N + 1);
+                    const ny = (j / N) * 2 - 1;
+                    for (let i = 0; i <= N; i++) {
+                        const nx = (i / N) * 2 - 1;
+                        let sx = flipH ? -nx : nx;
+                        let sy = ny;
+                        if (rotRad !== 0) {
+                            const rx = sx * cosR - sy * sinR;
+                            const ry = sx * sinR + sy * cosR;
+                            sx = rx;
+                            sy = ry;
+                        }
+                        const pt = mapSquareToPolygon(sx, sy, clipVerts, safeCenter, mode, tension, alignAngleRad);
+                        grid[j][i] = { x: pt.x, y: pt.y, u: (i / N) * imgW, v: (j / N) * imgH };
+                    }
+                }
+
+                for (let j = 0; j < N; j++) {
+                    for (let i = 0; i < N; i++) {
+                        const p00 = grid[j][i], p10 = grid[j][i + 1], p11 = grid[j + 1][i + 1], p01 = grid[j + 1][i];
+                        drawTexturedTriangle(ctx, img, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y, p00.u, p00.v, p10.u, p10.v, p11.u, p11.v);
+                        drawTexturedTriangle(ctx, img, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y, p00.u, p00.v, p11.u, p11.v, p01.u, p01.v);
+                    }
+                }
+                ctx.restore();
+            }
+
+            function isPointInPolygon(px, py, verts) {
+                let inside = false;
+                for (let i = 0, j = verts.length - 1; i < verts.length; j = i++) {
+                    const xi = verts[i].x, yi = verts[i].y;
+                    const xj = verts[j].x, yj = verts[j].y;
+                    const intersect = ((yi > py) !== (yj > py)) &&
+                        (px < (xj - xi) * (py - yi) / (yj - yi + 1e-12) + xi);
+                    if (intersect) inside = !inside;
+                }
+                return inside;
+            }
+
+            // =========================================================================
+            // TEXTURE MARMI ROMANI DIMOSTRATIVI (PORFIDO, GIALLO ANTICO, VERDE, CARRARA)
+            // =========================================================================
+            function createRomanStoneTexture(familyIndex) {
+                const size = 480;
+                const off = document.createElement('canvas');
+                off.width = size;
+                off.height = size;
+                const c = off.getContext('2d');
+
+                const palettes = [
+                    { c1: '#881337', c2: '#9f1239', vein: 'rgba(254, 205, 211, 0.32)', name: 'Porfido' },
+                    { c1: '#d97706', c2: '#f59e0b', vein: 'rgba(254, 243, 199, 0.42)', name: 'Giallo Antico' },
+                    { c1: '#065f46', c2: '#047857', vein: 'rgba(209, 250, 229, 0.30)', name: 'Serpentino' },
+                    { c1: '#1e3a8a', c2: '#1d4ed8', vein: 'rgba(219, 234, 254, 0.35)', name: 'Lapislazzuli' },
+                    { c1: '#f5f5f4', c2: '#e7e5e4', vein: 'rgba(120, 113, 108, 0.25)', name: 'Carrara' },
+                    { c1: '#292524', c2: '#1c1917', vein: 'rgba(214, 211, 209, 0.22)', name: 'Nero Antico' }
+                ];
+                const pal = palettes[familyIndex % palettes.length];
+
+                const grad = c.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, pal.c1);
+                grad.addColorStop(1, pal.c2);
+                c.fillStyle = grad;
+                c.fillRect(0, 0, size, size);
+
+                // Venature marmoree
+                c.strokeStyle = pal.vein;
+                c.lineWidth = 4;
+                for (let k = 0; k < 7; k++) {
+                    c.beginPath();
+                    let y = (k + 0.5) * (size / 7);
+                    c.moveTo(0, y);
+                    for (let x = 0; x <= size; x += 40) {
+                        y += Math.sin(x * 0.02 + k * 1.7 + familyIndex) * 16;
+                        c.lineTo(x, y);
+                    }
+                    c.stroke();
+                }
+
+                // Rosone geometrico centrale
+                c.save();
+                c.translate(size / 2, size / 2);
+                c.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                c.lineWidth = 3;
+                c.beginPath();
+                c.arc(0, 0, size * 0.28, 0, Math.PI * 2);
+                c.stroke();
+
+                c.beginPath();
+                const petals = 8;
+                for (let i = 0; i < petals * 2; i++) {
+                    const r = i % 2 === 0 ? size * 0.24 : size * 0.10;
+                    const a = (i * Math.PI) / petals;
+                    const px = r * Math.cos(a);
+                    const py = r * Math.sin(a);
+                    i === 0 ? c.moveTo(px, py) : c.lineTo(px, py);
+                }
+                c.closePath();
+                c.fillStyle = 'rgba(255, 255, 255, 0.16)';
+                c.fill();
+                c.stroke();
+                c.restore();
+
+                c.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+                c.lineWidth = 10;
+                c.strokeRect(6, 6, size - 12, size - 12);
+
+                const img = new Image();
+                img.onload = () => {
+                    if (activeRomanPage === 'polygons') renderRomanMosaic();
+                    else renderSquarePlateMosaic();
+                };
+                img.src = off.toDataURL('image/png');
+                return img;
+            }
+
+            // =========================================================================
+            // PAGINA 1: CATALOGO DEGLI 8 MOSAICI ROMANI POLIGONALI (R. FIELD)
+            // =========================================================================
+            function makeRegularPoly(cx, cy, radius, sides, rotRad = 0) {
+                const pts = [];
+                for (let i = 0; i < sides; i++) {
+                    const a = rotRad + (i * 2 * Math.PI) / sides;
+                    pts.push({ x: cx + radius * Math.cos(a), y: cy + radius * Math.sin(a) });
+                }
+                return pts;
+            }
+
+            const ROMAN_PATTERNS = {
+                octagons_squares: {
+                    title: 'Tassellatura Semi-Regolare {4.8.8} — Ottagoni e Quadrati',
+                    site: 'Attestazioni: Ostia Antica, Pompei, Aquileia',
+                    symmetry: 'p4m (4·4·2)',
+                    technique: 'Opus Sectile',
+                    desc: "Uno degli schemi pavimentali più diffusi nell'architettura romana (Cap. 2, R. Field): una griglia ortogonale di ottagoni regolari lascianti negli interstizi quadrati ruotati di 45°, spesso riempiti con motivi floreali o busti stagionali.",
+                    families: [
+                        { id: 0, name: 'Ottagoni Principali {8}', desc: 'Grandi ottagoni regolari' },
+                        { id: 1, name: 'Quadrati Obliqui {4}', desc: 'Quadrati di raccordo a 45°' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const step = 0.86;
+                        const rOct = step / (2 * Math.cos(Math.PI / 8));
+                        const rSq = (step - rOct * Math.cos(Math.PI / 8) * 2) * Math.SQRT2 / 2 || (step * (1 - 1 / Math.SQRT2));
+                        const octRot = Math.PI / 8;
+
+                        for (let row = -1; row <= 1; row++) {
+                            for (let col = -1; col <= 1; col++) {
+                                const cx = col * step;
+                                const cy = row * step;
+                                tiles.push({
+                                    vertices: makeRegularPoly(cx, cy, rOct, 8, octRot),
+                                    center: { x: cx, y: cy },
+                                    family: 0,
+                                    label: 'Ottagono {8}'
+                                });
+                            }
+                        }
+
+                        const sqOffsets = [-0.5, 0.5];
+                        for (const ry of sqOffsets) {
+                            for (const cx of sqOffsets) {
+                                const px = cx * step;
+                                const py = ry * step;
+                                tiles.push({
+                                    vertices: makeRegularPoly(px, py, rSq * 1.414, 4, 0),
+                                    center: { x: px, y: py },
+                                    family: 1,
+                                    label: 'Quadrato {4}'
+                                });
+                            }
+                        }
+                        return tiles;
+                    }
+                },
+
+                eight_point_stars: {
+                    title: 'Stelle a 8 Punte & Croci Greche (Due Quadrati Intrecciati)',
+                    site: 'Attestazioni: Terme di Caracalla, Villa Adriana',
+                    symmetry: 'd8 / p4m',
+                    technique: 'Opus Tessellatum',
+                    desc: "Costruzione geometrica ottenuta ruotando due quadrati di 45° l'uno rispetto all'altro (Cap. 3, R. Field): il nucleo ottagonale centrale è circondato da 8 punte triangolari isosceli e da 4 croci greche negli angoli.",
+                    families: [
+                        { id: 0, name: 'Nucleo Ottagonale Centrale', desc: 'Medaglione centrale {8}' },
+                        { id: 1, name: '8 Punte Stellari {3}', desc: 'Triangoli isosceli della stella' },
+                        { id: 2, name: '4 Riquadri Angolari {4}', desc: 'Quadrati di cornice' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const rIn = 0.44;
+                        const rTip = 0.88;
+                        const oct = makeRegularPoly(0, 0, rIn, 8, Math.PI / 8);
+                        tiles.push({ vertices: oct, center: { x: 0, y: 0 }, family: 0, label: 'Nucleo Stella' });
+
+                        for (let i = 0; i < 8; i++) {
+                            const p1 = oct[i];
+                            const p2 = oct[(i + 1) % 8];
+                            const midAng = (i * Math.PI) / 4;
+                            const tip = { x: rTip * Math.cos(midAng), y: rTip * Math.sin(midAng) };
+                            const tri = [p1, tip, p2];
+                            tiles.push({
+                                vertices: tri,
+                                center: computeSafeInteriorPoint(tri),
+                                family: 1,
+                                label: 'Punta Stella'
+                            });
+                        }
+
+                        const cPos = 0.72;
+                        const cSide = 0.38;
+                        [
+                            { x: -cPos, y: -cPos }, { x: cPos, y: -cPos },
+                            { x: cPos, y: cPos }, { x: -cPos, y: cPos }
+                        ].forEach(c => {
+                            tiles.push({
+                                vertices: makeRegularPoly(c.x, c.y, cSide / Math.SQRT2, 4, Math.PI / 4),
+                                center: c,
+                                family: 2,
+                                label: 'Riquadro Angolo'
+                            });
+                        });
+                        return tiles;
+                    }
+                },
+
+                hexagons_stars: {
+                    title: 'Esagoni & Stelle a 6 Punte — Reticolo Esagonale {6, 3}',
+                    site: 'Attestazioni: Basilica di Aquileia, Brescia',
+                    symmetry: 'p6m (6·3·2)',
+                    technique: 'Opus Sectile',
+                    desc: "Tassellatura esagonale regolare (Cap. 4, R. Field): un grande esagono centrale è coronato da sei triangoli equilateri che formano un esagramma e da sei esagoni perimetrali.",
+                    families: [
+                        { id: 0, name: 'Esagono Centrale {6}', desc: 'Medaglione esagonale' },
+                        { id: 1, name: '6 Punte dell’Esagramma {3}', desc: 'Triangoli equilateri' },
+                        { id: 2, name: '6 Esagoni Perimetrali {6}', desc: 'Corona esagonale esterna' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const R = 0.36;
+                        const h = R * Math.sqrt(3) / 2;
+                        const hex0 = makeRegularPoly(0, 0, R, 6, 0);
+                        tiles.push({ vertices: hex0, center: { x: 0, y: 0 }, family: 0, label: 'Esagono Centrale' });
+
+                        for (let i = 0; i < 6; i++) {
+                            const p1 = hex0[i];
+                            const p2 = hex0[(i + 1) % 6];
+                            const midAng = Math.PI / 6 + (i * Math.PI) / 3;
+                            const tip = { x: 2 * h * Math.cos(midAng), y: 2 * h * Math.sin(midAng) };
+                            const tri = [p1, tip, p2];
+                            tiles.push({
+                                vertices: tri,
+                                center: computeSafeInteriorPoint(tri),
+                                family: 1,
+                                label: 'Punta Esagramma'
+                            });
+
+                            const extAng = (i * Math.PI) / 3;
+                            const cx = 2 * h * Math.cos(extAng);
+                            const cy = 2 * h * Math.sin(extAng);
+                            tiles.push({
+                                vertices: makeRegularPoly(cx, cy, R * 0.85, 6, Math.PI / 6),
+                                center: { x: cx, y: cy },
+                                family: 2,
+                                label: 'Esagono Corona'
+                            });
+                        }
+                        return tiles;
+                    }
+                },
+
+                perspective_cubes: {
+                    title: 'Cubi Prospettici (Opus Scutulatum / Illusione Isometrica)',
+                    site: 'Attestazioni: Casa di Apollo a Pompei, Antiochia',
+                    symmetry: 'p6m / p3m1',
+                    technique: 'Opus Scutulatum',
+                    desc: "Celebre effetto ottico tridimensionale romano (Cap. 5, R. Field): ciascun esagono regolare è suddiviso in tre losanghe (rombi a 60°/120°) con tre diverse tonalità marmoree che simulano le facce illuminata, in ombra e superiore di un cubo.",
+                    families: [
+                        { id: 0, name: 'Faccia Superiore (Luce)', desc: 'Losanga orizzontale superiore' },
+                        { id: 1, name: 'Faccia Sinistra (Mezzatinta)', desc: 'Losanga inclinata a sinistra' },
+                        { id: 2, name: 'Faccia Destra (Ombra)', desc: 'Losanga inclinata a destra' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const R = 0.44;
+                        const dx = R * 1.5;
+                        const dy = R * Math.sqrt(3);
+                        const centers = [
+                            { x: 0, y: 0 },
+                            { x: 0, y: -dy },
+                            { x: 0, y: dy },
+                            { x: -dx, y: -dy / 2 },
+                            { x: -dx, y: dy / 2 },
+                            { x: dx, y: -dy / 2 },
+                            { x: dx, y: dy / 2 }
+                        ];
+
+                        centers.forEach(c => {
+                            const hex = makeRegularPoly(c.x, c.y, R, 6, -Math.PI / 2);
+                            // 3 rombi per ogni esagono
+                            const rTop = [c, hex[5], hex[0], hex[1]];
+                            const rLeft = [c, hex[3], hex[4], hex[5]];
+                            const rRight = [c, hex[1], hex[2], hex[3]];
+                            tiles.push({ vertices: rTop, center: computeSafeInteriorPoint(rTop), family: 0, label: 'Faccia Luce' });
+                            tiles.push({ vertices: rLeft, center: computeSafeInteriorPoint(rLeft), family: 1, label: 'Faccia Sinistra' });
+                            tiles.push({ vertices: rRight, center: computeSafeInteriorPoint(rRight), family: 2, label: 'Faccia Destra' });
+                        });
+                        return tiles;
+                    }
+                },
+
+                roman_meander: {
+                    title: 'Meandro a Chiave Romana e Pannello Centrale (Emblema)',
+                    site: 'Attestazioni: Villa del Casale, Domus Romane',
+                    symmetry: 'd4',
+                    technique: 'Opus Tessellatum',
+                    desc: "Impianto classico da triclinio o tablinum (Cap. 1, R. Field): un grande riquadro centrale (emblema) è incorniciato da una fascia perimetrale di tessere rettangolari e quadrate a greca romana.",
+                    families: [
+                        { id: 0, name: 'Emblema Quadrato Centrale', desc: 'Pannello figurato centrale' },
+                        { id: 1, name: 'Listelli della Greca (8 Fasce)', desc: 'Rettangoli perimetrali' },
+                        { id: 2, name: 'Quadrati d’Angolo (4 Tasselli)', desc: 'Nodi d’angolo della cornice' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const inner = 0.54;
+                        const outer = 0.92;
+                        tiles.push({
+                            vertices: [{ x: -inner, y: -inner }, { x: inner, y: -inner }, { x: inner, y: inner }, { x: -inner, y: inner }],
+                            center: { x: 0, y: 0 },
+                            family: 0,
+                            label: 'Emblema Centrale'
+                        });
+
+                        // 4 quadrati d'angolo
+                        const corners = [
+                            [{ x: -outer, y: -outer }, { x: -inner, y: -outer }, { x: -inner, y: -inner }, { x: -outer, y: -inner }],
+                            [{ x: inner, y: -outer }, { x: outer, y: -outer }, { x: outer, y: -inner }, { x: inner, y: -inner }],
+                            [{ x: inner, y: inner }, { x: outer, y: inner }, { x: outer, y: outer }, { x: inner, y: outer }],
+                            [{ x: -outer, y: inner }, { x: -inner, y: inner }, { x: -inner, y: outer }, { x: -outer, y: outer }]
+                        ];
+                        corners.forEach(q => tiles.push({ vertices: q, center: computeSafeInteriorPoint(q), family: 2, label: 'Nodo Angolo' }));
+
+                        // 8 listelli (2 per lato)
+                        const bands = [
+                            [{ x: -inner, y: -outer }, { x: 0, y: -outer }, { x: 0, y: -inner }, { x: -inner, y: -inner }],
+                            [{ x: 0, y: -outer }, { x: inner, y: -outer }, { x: inner, y: -inner }, { x: 0, y: -inner }],
+                            [{ x: inner, y: -inner }, { x: outer, y: -inner }, { x: outer, y: 0 }, { x: inner, y: 0 }],
+                            [{ x: inner, y: 0 }, { x: outer, y: 0 }, { x: outer, y: inner }, { x: inner, y: inner }],
+                            [{ x: 0, y: inner }, { x: inner, y: inner }, { x: inner, y: outer }, { x: 0, y: outer }],
+                            [{ x: -inner, y: inner }, { x: 0, y: inner }, { x: 0, y: outer }, { x: -inner, y: outer }],
+                            [{ x: -outer, y: 0 }, { x: -inner, y: 0 }, { x: -inner, y: inner }, { x: -outer, y: inner }],
+                            [{ x: -outer, y: -inner }, { x: -inner, y: -inner }, { x: -inner, y: 0 }, { x: -outer, y: 0 }]
+                        ];
+                        bands.forEach(b => tiles.push({ vertices: b, center: computeSafeInteriorPoint(b), family: 1, label: 'Fascia Greca' }));
+                        return tiles;
+                    }
+                },
+
+                hourglass_pinwheel: {
+                    title: 'Clessidre & Girandola di Triangoli (Stile Bicromo Severiano)',
+                    site: 'Attestazioni: Terme di Nettuno, Ostia Antica',
+                    symmetry: 'p4g',
+                    technique: 'Tessellatum Bicromo',
+                    desc: "Griglia quadrata suddivisa lungo le diagonali in coppie di triangoli contrapposti a clessidra (Cap. 2, R. Field), tipica dei grandi pavimenti termali ostiensi del II secolo d.C.",
+                    families: [
+                        { id: 0, name: 'Triangoli Verticali (Clessidra)', desc: 'Spicchi superiori e inferiori' },
+                        { id: 1, name: 'Triangoli Orizzontali (Ali)', desc: 'Spicchi laterali' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const N = 3;
+                        const span = 1.86;
+                        const step = span / N;
+                        const start = -span / 2;
+
+                        for (let r = 0; r < N; r++) {
+                            for (let c = 0; c < N; c++) {
+                                const x0 = start + c * step;
+                                const y0 = start + r * step;
+                                const x1 = x0 + step;
+                                const y1 = y0 + step;
+                                const mx = (x0 + x1) / 2;
+                                const my = (y0 + y1) / 2;
+                                const rot = (r + c) % 2 === 1;
+
+                                const tTop = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: mx, y: my }];
+                                const tBot = [{ x: x1, y: y1 }, { x: x0, y: y1 }, { x: mx, y: my }];
+                                const tRight = [{ x: x1, y: y0 }, { x: x1, y: y1 }, { x: mx, y: my }];
+                                const tLeft = [{ x: x0, y: y1 }, { x: x0, y: y0 }, { x: mx, y: my }];
+
+                                tiles.push({ vertices: tTop, center: computeSafeInteriorPoint(tTop), family: rot ? 1 : 0, label: 'Triangolo' });
+                                tiles.push({ vertices: tBot, center: computeSafeInteriorPoint(tBot), family: rot ? 1 : 0, label: 'Triangolo' });
+                                tiles.push({ vertices: tRight, center: computeSafeInteriorPoint(tRight), family: rot ? 0 : 1, label: 'Triangolo' });
+                                tiles.push({ vertices: tLeft, center: computeSafeInteriorPoint(tLeft), family: rot ? 0 : 1, label: 'Triangolo' });
+                            }
+                        }
+                        return tiles;
+                    }
+                },
+
+                radial_rosette: {
+                    title: 'Rosone Radiale a 16 Spicchi e Corona di Punte',
+                    site: 'Attestazioni: Villa Romana del Casale (Piazza Armerina)',
+                    symmetry: 'd8 / d16',
+                    technique: 'Opus Sectile',
+                    desc: "Composizione circolare/poligonale a raggiera (Cap. 6, R. Field): un medaglione ottagonale centrale è circondato da 16 settori trapezoidali radiali e da una corona esterna di 16 punte triangolari.",
+                    families: [
+                        { id: 0, name: 'Medaglione Centrale {8}', desc: 'Nucleo centrale del rosone' },
+                        { id: 1, name: 'Raggiera di 16 Trapezi {4}', desc: 'Anello radiale intermedio' },
+                        { id: 2, name: 'Corona di 16 Punte {3}', desc: 'Triangoli perimetrali esterni' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const r0 = 0.28;
+                        const r1 = 0.64;
+                        const r2 = 0.94;
+                        tiles.push({ vertices: makeRegularPoly(0, 0, r0, 8, Math.PI / 8), center: { x: 0, y: 0 }, family: 0, label: 'Medaglione' });
+
+                        const sectors = 16;
+                        for (let i = 0; i < sectors; i++) {
+                            const a0 = (i * 2 * Math.PI) / sectors;
+                            const a1 = ((i + 1) * 2 * Math.PI) / sectors;
+                            const aMid = (a0 + a1) / 2;
+
+                            const p0 = { x: r0 * Math.cos(a0), y: r0 * Math.sin(a0) };
+                            const p1 = { x: r1 * Math.cos(a0), y: r1 * Math.sin(a0) };
+                            const p2 = { x: r1 * Math.cos(a1), y: r1 * Math.sin(a1) };
+                            const p3 = { x: r0 * Math.cos(a1), y: r0 * Math.sin(a1) };
+                            const trap = [p0, p1, p2, p3];
+                            tiles.push({ vertices: trap, center: computeSafeInteriorPoint(trap), family: 1, label: 'Settore Radiale' });
+
+                            const tip = { x: r2 * Math.cos(aMid), y: r2 * Math.sin(aMid) };
+                            const tri = [p1, tip, p2];
+                            tiles.push({ vertices: tri, center: computeSafeInteriorPoint(tri), family: 2, label: 'Punta Corona' });
+                        }
+                        return tiles;
+                    }
+                },
+
+                dodecagons_grid: {
+                    title: 'Dodecagoni, Esagoni & Quadrati — Tassellatura {4.6.12}',
+                    site: 'Attestazioni: Pavimenti Imperiali di Roma e Efeso',
+                    symmetry: 'p6m',
+                    technique: 'Opus Sectile',
+                    desc: "La più ricca tra le tassellature archimedee impiegate dai marmorari romani (Cap. 4, R. Field): un grande dodecagono regolare centrale è circondato alternativamente da 6 esagoni regolari e 6 quadrati.",
+                    families: [
+                        { id: 0, name: 'Dodecagono Centrale {12}', desc: 'Grande poligono a 12 lati' },
+                        { id: 1, name: '6 Esagoni Regolari {6}', desc: 'Corona esagonale' },
+                        { id: 2, name: '6 Quadrati Regolari {4}', desc: 'Corona quadrata alternata' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const s = 0.25; // lunghezza lato uniforme
+                        const rDod = s / (2 * Math.sin(Math.PI / 12));
+                        const inrDod = s / (2 * Math.tan(Math.PI / 12));
+                        const inrHex = s * Math.sqrt(3) / 2;
+                        const rHex = s;
+
+                        tiles.push({
+                            vertices: makeRegularPoly(0, 0, rDod, 12, Math.PI / 12),
+                            center: { x: 0, y: 0 },
+                            family: 0,
+                            label: 'Dodecagono {12}'
+                        });
+
+                        for (let i = 0; i < 6; i++) {
+                            const angHex = (i * Math.PI) / 3;
+                            const dHex = inrDod + inrHex;
+                            const hx = dHex * Math.cos(angHex);
+                            const hy = dHex * Math.sin(angHex);
+                            tiles.push({
+                                vertices: makeRegularPoly(hx, hy, rHex, 6, angHex + Math.PI / 6),
+                                center: { x: hx, y: hy },
+                                family: 1,
+                                label: 'Esagono {6}'
+                            });
+
+                            const angSq = Math.PI / 6 + (i * Math.PI) / 3;
+                            const dSq = inrDod + s / 2;
+                            const sx = dSq * Math.cos(angSq);
+                            const sy = dSq * Math.sin(angSq);
+                            tiles.push({
+                                vertices: makeRegularPoly(sx, sy, s / Math.SQRT2, 4, angSq + Math.PI / 4),
+                                center: { x: sx, y: sy },
+                                family: 2,
+                                label: 'Quadrato {4}'
+                            });
+                        }
+                        return tiles;
+                    }
+                }
+            };
+
+            // =========================================================================
+            // STATO E RENDERING PAGINA 1 (SCHEMI POLIGONALI)
+            // =========================================================================
+            const romanCanvas = document.getElementById('romanCanvas');
+            const rCtx = romanCanvas.getContext('2d');
+            const romanDropZone = document.getElementById('romanDropZone');
+            const romanDropOverlay = document.getElementById('romanDropOverlay');
+            const romanTileThumbCanvas = document.getElementById('romanTileThumbCanvas');
+            const rThumbCtx = romanTileThumbCanvas.getContext('2d');
+
+            const romanState = {
+                patternKey: 'octagons_squares',
+                gridRepeat: 1,
+                assignMode: 'byFamily',
+                selectedTileIndex: 0,
+                hoveredTileIndex: -1,
+                familyTextures: {},
+                tileOverrides: {},
+                globalTexture: null,
+                warpAlgo: 'perimeter',
+                texRotDeg: 0,
+                tension: 0,
+                flipH: false,
+                showGrout: true,
+                groutWidth: 2.5,
+                groutColor: '#e7e0d2',
+                showFrame: true,
+                showBevel: true,
+                showLabels: false,
+                exportSize: 2000,
+                viewScale: 1,
+                viewPanX: 0,
+                viewPanY: 0,
+                isDragging: false,
+                dragStartX: 0,
+                dragStartY: 0,
+                cachedScreenTiles: []
+            };
+
+            function ensureRomanTextures(patternKey) {
+                if (!romanState.familyTextures[patternKey]) {
+                    romanState.familyTextures[patternKey] = {};
+                }
+                const pat = ROMAN_PATTERNS[patternKey];
+                pat.families.forEach((fam, idx) => {
+                    if (!romanState.familyTextures[patternKey][fam.id]) {
+                        romanState.familyTextures[patternKey][fam.id] = createRomanStoneTexture(idx);
+                    }
+                });
+                if (!romanState.globalTexture) {
+                    romanState.globalTexture = createRomanStoneTexture(0);
+                }
+            }
+
+            function buildAllRomanTiles(patternKey, gridRepeat) {
+                const pat = ROMAN_PATTERNS[patternKey];
+                const unitTiles = pat.generateUnitTiles();
+                const allTiles = [];
+                const cellSpan = 2 / gridRepeat;
+
+                let globalIdx = 0;
+                for (let row = 0; row < gridRepeat; row++) {
+                    for (let col = 0; col < gridRepeat; col++) {
+                        const offsetX = -1 + (col + 0.5) * cellSpan;
+                        const offsetY = -1 + (row + 0.5) * cellSpan;
+                        const scale = 1 / gridRepeat;
+
+                        unitTiles.forEach(ut => {
+                            allTiles.push({
+                                index: globalIdx++,
+                                family: ut.family,
+                                label: ut.label,
+                                vertices: ut.vertices.map(v => ({
+                                    x: offsetX + v.x * scale,
+                                    y: offsetY + v.y * scale
+                                })),
+                                center: {
+                                    x: offsetX + ut.center.x * scale,
+                                    y: offsetY + ut.center.y * scale
+                                }
+                            });
+                        });
+                    }
+                }
+                return allTiles;
+            }
+
+            function getTextureForRomanTile(patternKey, tile) {
+                ensureRomanTextures(patternKey);
+                if (romanState.assignMode === 'global') return romanState.globalTexture;
+                if (romanState.assignMode === 'byTile') {
+                    const map = romanState.tileOverrides[patternKey] || {};
+                    if (map[tile.index]) return map[tile.index];
+                }
+                return romanState.familyTextures[patternKey][tile.family] || romanState.globalTexture;
+            }
+
+            function drawRomanFrame(targetCtx, startX, startY, innerSize, frameThickness, scaleFactor, showGrout, groutColor) {
+                targetCtx.save();
+                targetCtx.fillStyle = '#292524';
+                targetCtx.fillRect(startX - frameThickness * 0.75, startY - frameThickness * 0.75, innerSize + frameThickness * 1.5, innerSize + frameThickness * 1.5);
+                targetCtx.strokeStyle = '#d97706';
+                targetCtx.lineWidth = 2.5 * scaleFactor;
+                targetCtx.strokeRect(startX - frameThickness * 0.42, startY - frameThickness * 0.42, innerSize + frameThickness * 0.84, innerSize + frameThickness * 0.84);
+
+                const numTeeth = 32;
+                const step = (innerSize + frameThickness * 0.84) / numTeeth;
+                targetCtx.fillStyle = '#f5f0e6';
+                for (let i = 0; i < numTeeth; i += 2) {
+                    const xPos = startX - frameThickness * 0.42 + i * step;
+                    const yPos = startY - frameThickness * 0.42 + i * step;
+                    targetCtx.fillRect(xPos, startY - frameThickness * 0.65, step * 0.8, frameThickness * 0.18);
+                    targetCtx.fillRect(xPos, startY + innerSize + frameThickness * 0.47, step * 0.8, frameThickness * 0.18);
+                    targetCtx.fillRect(startX - frameThickness * 0.65, yPos, frameThickness * 0.18, step * 0.8);
+                    targetCtx.fillRect(startX + innerSize + frameThickness * 0.47, yPos, frameThickness * 0.18, step * 0.8);
+                }
+
+                if (showGrout) {
+                    targetCtx.fillStyle = groutColor;
+                    targetCtx.fillRect(startX, startY, innerSize, innerSize);
+                } else {
+                    targetCtx.clearRect(startX, startY, innerSize, innerSize);
+                }
+                targetCtx.restore();
+            }
+
+            function drawRomanMosaicScene(targetCtx, width, height, isExport = false) {
+                ensureRomanTextures(romanState.patternKey);
+                targetCtx.clearRect(0, 0, width, height);
+
+                if (romanState.showGrout) {
+                    targetCtx.fillStyle = romanState.groutColor;
+                    targetCtx.fillRect(0, 0, width, height);
+                }
+
+                targetCtx.save();
+                if (!isExport) {
+                    targetCtx.translate(width / 2 + romanState.viewPanX, height / 2 + romanState.viewPanY);
+                    targetCtx.scale(romanState.viewScale, romanState.viewScale);
+                    targetCtx.translate(-width / 2, -height / 2);
+                }
+
+                const scaleFactor = width / 640;
+                const frameThickness = romanState.showFrame ? 26 * scaleFactor : 10 * scaleFactor;
+                const innerSize = Math.min(width, height) - frameThickness * 2;
+                const startX = (width - innerSize) / 2;
+                const startY = (height - innerSize) / 2;
+                const cx = width / 2;
+                const cy = height / 2;
+                const halfSpan = innerSize / 2;
+
+                if (romanState.showFrame) {
+                    drawRomanFrame(targetCtx, startX, startY, innerSize, frameThickness, scaleFactor, romanState.showGrout, romanState.groutColor);
+                }
+
+                targetCtx.save();
+                targetCtx.beginPath();
+                targetCtx.rect(startX, startY, innerSize, innerSize);
+                targetCtx.clip();
+
+                const allTiles = buildAllRomanTiles(romanState.patternKey, romanState.gridRepeat);
+                const effectiveGrout = romanState.showGrout ? romanState.groutWidth : 0;
+                const bleed = effectiveGrout === 0 ? 0.65 : 0.12;
+                const meshDensity = isExport
+                    ? (allTiles.length > 60 ? 16 : 26)
+                    : (allTiles.length > 60 ? 8 : 16);
+
+                const screenTiles = [];
+
+                allTiles.forEach(tile => {
+                    const sVerts = tile.vertices.map(v => ({
+                        x: cx + v.x * halfSpan,
+                        y: cy + v.y * halfSpan
+                    }));
+                    const sCenter = {
+                        x: cx + tile.center.x * halfSpan,
+                        y: cy + tile.center.y * halfSpan
+                    };
+                    screenTiles.push({ ...tile, screenVerts: sVerts, screenCenter: sCenter });
+
+                    const img = getTextureForRomanTile(romanState.patternKey, tile);
+                    if (img && img.complete) {
+                        renderWarpedImageIntoPolygon(targetCtx, img, sVerts, sCenter, {
+                            gridSize: meshDensity,
+                            mode: romanState.warpAlgo,
+                            tension: romanState.tension,
+                            rotDeg: romanState.texRotDeg,
+                            flipH: romanState.flipH,
+                            seamBleedPx: bleed
+                        });
+                    }
+
+                    if (romanState.showBevel) {
+                        targetCtx.save();
+                        targetCtx.beginPath();
+                        sVerts.forEach((v, i) => i === 0 ? targetCtx.moveTo(v.x, v.y) : targetCtx.lineTo(v.x, v.y));
+                        targetCtx.closePath();
+                        targetCtx.clip();
+                        targetCtx.lineWidth = 3 * scaleFactor;
+                        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+                        targetCtx.stroke();
+                        targetCtx.restore();
+                    }
+
+                    const isSelected = !isExport && tile.index === romanState.selectedTileIndex;
+                    const isHovered = !isExport && tile.index === romanState.hoveredTileIndex;
+
+                    targetCtx.save();
+                    targetCtx.beginPath();
+                    sVerts.forEach((v, i) => i === 0 ? targetCtx.moveTo(v.x, v.y) : targetCtx.lineTo(v.x, v.y));
+                    targetCtx.closePath();
+
+                    if (effectiveGrout > 0) {
+                        targetCtx.lineWidth = effectiveGrout * scaleFactor;
+                        targetCtx.strokeStyle = romanState.groutColor;
+                        targetCtx.lineJoin = 'round';
+                        targetCtx.stroke();
+                    }
+
+                    if (isSelected) {
+                        targetCtx.fillStyle = 'rgba(180, 83, 9, 0.18)';
+                        targetCtx.fill();
+                        targetCtx.lineWidth = Math.max(2, 2.5 * scaleFactor);
+                        targetCtx.strokeStyle = '#d97706';
+                        targetCtx.stroke();
+                    } else if (isHovered) {
+                        targetCtx.fillStyle = 'rgba(180, 83, 9, 0.09)';
+                        targetCtx.fill();
+                    }
+                    targetCtx.restore();
+
+                    if (romanState.showLabels) {
+                        targetCtx.save();
+                        const fSize = Math.max(9, Math.round(10 * scaleFactor));
+                        targetCtx.font = `bold ${fSize}px JetBrains Mono, monospace`;
+                        targetCtx.fillStyle = 'rgba(28, 25, 23, 0.82)';
+                        targetCtx.beginPath();
+                        targetCtx.arc(sCenter.x, sCenter.y, fSize * 0.95, 0, Math.PI * 2);
+                        targetCtx.fill();
+                        targetCtx.fillStyle = '#fef3c7';
+                        targetCtx.textAlign = 'center';
+                        targetCtx.textBaseline = 'middle';
+                        targetCtx.fillText(`${tile.index + 1}`, sCenter.x, sCenter.y + 0.5);
+                        targetCtx.restore();
+                    }
+                });
+
+                targetCtx.restore();
+                targetCtx.restore();
+
+                if (!isExport) {
+                    romanState.cachedScreenTiles = screenTiles;
+                }
+            }
+
+            function renderRomanMosaic() {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = romanCanvas.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+                const targetW = Math.round(rect.width * dpr);
+                const targetH = Math.round(rect.height * dpr);
+                if (romanCanvas.width !== targetW || romanCanvas.height !== targetH) {
+                    romanCanvas.width = targetW;
+                    romanCanvas.height = targetH;
+                }
+                drawRomanMosaicScene(rCtx, romanCanvas.width, romanCanvas.height, false);
+            }
+
+            function findRomanTileAtCoords(clientX, clientY) {
+                const rect = romanCanvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const rawX = (clientX - rect.left) * dpr;
+                const rawY = (clientY - rect.top) * dpr;
+
+                const cx = romanCanvas.width / 2;
+                const cy = romanCanvas.height / 2;
+                const x = (rawX - cx - romanState.viewPanX) / romanState.viewScale + cx;
+                const y = (rawY - cy - romanState.viewPanY) / romanState.viewScale + cy;
+
+                for (let i = romanState.cachedScreenTiles.length - 1; i >= 0; i--) {
+                    const t = romanState.cachedScreenTiles[i];
+                    if (isPointInPolygon(x, y, t.screenVerts)) return t;
+                }
+                return null;
+            }
+
+            function updateRomanTileThumbPreview() {
+                const tile = romanState.cachedScreenTiles[romanState.selectedTileIndex];
+                rThumbCtx.clearRect(0, 0, 68, 68);
+                if (!tile) return;
+
+                const img = getTextureForRomanTile(romanState.patternKey, tile);
+                let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                tile.vertices.forEach(v => {
+                    if (v.x < minX) minX = v.x;
+                    if (v.x > maxX) maxX = v.x;
+                    if (v.y < minY) minY = v.y;
+                    if (v.y > maxY) maxY = v.y;
+                });
+                const midX = (minX + maxX) / 2;
+                const midY = (minY + maxY) / 2;
+                const span = Math.max(maxX - minX, maxY - minY) || 1;
+                const scale = 54 / span;
+
+                const thumbVerts = tile.vertices.map(v => ({
+                    x: 34 + (v.x - midX) * scale,
+                    y: 34 + (v.y - midY) * scale
+                }));
+                const thumbCenter = {
+                    x: 34 + (tile.center.x - midX) * scale,
+                    y: 34 + (tile.center.y - midY) * scale
+                };
+
+                if (img && img.complete) {
+                    renderWarpedImageIntoPolygon(rThumbCtx, img, thumbVerts, thumbCenter, {
+                        gridSize: 14,
+                        mode: romanState.warpAlgo,
+                        tension: romanState.tension,
+                        rotDeg: romanState.texRotDeg,
+                        flipH: romanState.flipH
+                    });
+                }
+                rThumbCtx.beginPath();
+                thumbVerts.forEach((v, i) => i === 0 ? rThumbCtx.moveTo(v.x, v.y) : rThumbCtx.lineTo(v.x, v.y));
+                rThumbCtx.closePath();
+                rThumbCtx.lineWidth = 1.5;
+                rThumbCtx.strokeStyle = '#9a3412';
+                rThumbCtx.stroke();
+            }
+
+            function syncRomanUI() {
+                ensureRomanTextures(romanState.patternKey);
+                const pat = ROMAN_PATTERNS[romanState.patternKey];
+                const allTiles = buildAllRomanTiles(romanState.patternKey, romanState.gridRepeat);
+                if (romanState.selectedTileIndex >= allTiles.length) {
+                    romanState.selectedTileIndex = 0;
+                }
+
+                document.getElementById('romanPatternTitle').textContent = pat.title;
+                document.getElementById('romanSiteBadge').textContent = pat.site;
+                document.getElementById('romanPatternDesc').textContent = pat.desc;
+                document.getElementById('romanStatCount').textContent = `${allTiles.length} poligoni`;
+                document.getElementById('romanStatFamilies').textContent = `${pat.families.length} famiglie`;
+                document.getElementById('romanStatSymmetry').textContent = pat.symmetry;
+                document.getElementById('romanStatTechnique').textContent = pat.technique;
+
+                const selTile = allTiles[romanState.selectedTileIndex];
+                document.getElementById('romanSelectedTileBadge').textContent = `Tassello: #${selTile.index + 1} (${selTile.label})`;
+                document.getElementById('romanTileLabel').textContent = `#${selTile.index + 1} · ${selTile.label}`;
+
+                const famContainer = document.getElementById('romanFamilySlotsContainer');
+                famContainer.innerHTML = '';
+                pat.families.forEach(fam => {
+                    const count = allTiles.filter(t => t.family === fam.id).length;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-stone-200 shadow-xs';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 font-roman text-xs font-bold flex items-center justify-center shrink-0">F${fam.id + 1}</span>
+                            <div class="truncate">
+                                <div class="text-xs font-bold text-stone-900 truncate">${fam.name}</div>
+                                <div class="text-[10px] text-stone-500">${fam.desc} (${count} tasselli)</div>
+                            </div>
+                        </div>
+                        <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-[11px] font-semibold transition-colors shrink-0">
+                            Carica Foto
+                            <input type="file" accept="image/*" data-rfam-id="${fam.id}" class="roman-fam-upload hidden">
+                        </label>
+                    `;
+                    famContainer.appendChild(row);
+                });
+
+                document.querySelectorAll('.roman-fam-upload').forEach(inp => {
+                    inp.addEventListener('change', e => {
+                        const file = e.target.files[0];
+                        const famId = parseInt(e.target.dataset.rfamId, 10);
+                        if (!file || !file.type.startsWith('image/')) return;
+                        const reader = new FileReader();
+                        reader.onload = ev => {
+                            const img = new Image();
+                            img.onload = () => {
+                                romanState.familyTextures[romanState.patternKey][famId] = img;
+                                renderRomanMosaic();
+                                updateRomanTileThumbPreview();
+                                const famName = pat.families.find(f => f.id === famId)?.name || 'Famiglia';
+                                showToast(`Immagine adattata a: ${famName}!`, 'success');
+                            };
+                            img.src = ev.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                });
+
+                renderRomanMosaic();
+                updateRomanTileThumbPreview();
+            }
+
+            // Event Listeners Pagina 1
+            document.querySelectorAll('.rpat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    romanState.patternKey = btn.dataset.pattern;
+                    romanState.selectedTileIndex = 0;
+                    document.querySelectorAll('.rpat-btn').forEach(b => {
+                        const isAct = b.dataset.pattern === romanState.patternKey;
+                        b.className = isAct
+                            ? 'rpat-btn text-left p-2 rounded-xl border-2 border-amber-800 bg-amber-50/80 text-amber-950 transition-all'
+                            : 'rpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all';
+                    });
+                    syncRomanUI();
+                });
+            });
+
+            document.querySelectorAll('.rgrid-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    romanState.gridRepeat = parseInt(btn.dataset.grid, 10) || 1;
+                    document.querySelectorAll('.rgrid-btn').forEach(b => {
+                        const isAct = parseInt(b.dataset.grid, 10) === romanState.gridRepeat;
+                        b.className = isAct
+                            ? 'rgrid-btn px-2 py-0.5 rounded-lg text-xs font-bold bg-white text-amber-900 shadow-sm'
+                            : 'rgrid-btn px-2 py-0.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-white';
+                    });
+                    syncRomanUI();
+                });
+            });
+
+            document.getElementById('romanAssignModeSelect').addEventListener('change', e => {
+                romanState.assignMode = e.target.value;
+                document.getElementById('romanByFamilyPanel').classList.toggle('hidden', romanState.assignMode !== 'byFamily');
+                document.getElementById('romanByFamilyPanel').classList.toggle('flex', romanState.assignMode === 'byFamily');
+                document.getElementById('romanByTilePanel').classList.toggle('hidden', romanState.assignMode !== 'byTile');
+                document.getElementById('romanByTilePanel').classList.toggle('flex', romanState.assignMode === 'byTile');
+                document.getElementById('romanGlobalPanel').classList.toggle('hidden', romanState.assignMode !== 'global');
+                document.getElementById('romanGlobalPanel').classList.toggle('flex', romanState.assignMode === 'global');
+                renderRomanMosaic();
+                updateRomanTileThumbPreview();
+            });
+
+            document.getElementById('romanSingleTileUpload').addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        if (!romanState.tileOverrides[romanState.patternKey]) romanState.tileOverrides[romanState.patternKey] = {};
+                        romanState.tileOverrides[romanState.patternKey][romanState.selectedTileIndex] = img;
+                        romanState.assignMode = 'byTile';
+                        document.getElementById('romanAssignModeSelect').value = 'byTile';
+                        document.getElementById('romanAssignModeSelect').dispatchEvent(new Event('change'));
+                        showToast(`Immagine adattata al Tassello #${romanState.selectedTileIndex + 1}!`, 'success');
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('romanCopyTileToFamilyBtn').addEventListener('click', () => {
+                const tile = romanState.cachedScreenTiles[romanState.selectedTileIndex];
+                if (!tile) return;
+                const curImg = getTextureForRomanTile(romanState.patternKey, tile);
+                romanState.familyTextures[romanState.patternKey][tile.family] = curImg;
+                if (romanState.tileOverrides[romanState.patternKey]) {
+                    romanState.cachedScreenTiles.forEach(t => {
+                        if (t.family === tile.family) delete romanState.tileOverrides[romanState.patternKey][t.index];
+                    });
+                }
+                renderRomanMosaic();
+                showToast('Immagine copiata su tutta la famiglia poligonale!', 'success');
+            });
+
+            document.getElementById('romanGlobalUpload').addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        romanState.globalTexture = img;
+                        renderRomanMosaic();
+                        updateRomanTileThumbPreview();
+                        showToast('Immagine adattata a tutti i poligoni del mosaico!', 'success');
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('romanWarpAlgoSelect').addEventListener('change', e => {
+                romanState.warpAlgo = e.target.value;
+                renderRomanMosaic();
+                updateRomanTileThumbPreview();
+            });
+            document.getElementById('romanTexRotSlider').addEventListener('input', e => {
+                romanState.texRotDeg = parseInt(e.target.value, 10) || 0;
+                document.getElementById('romanTexRotVal').textContent = `${romanState.texRotDeg}°`;
+                renderRomanMosaic();
+                updateRomanTileThumbPreview();
+            });
+            document.getElementById('romanTensionSlider').addEventListener('input', e => {
+                const v = parseInt(e.target.value, 10) || 0;
+                romanState.tension = v / 100;
+                document.getElementById('romanTensionVal').textContent = `${v > 0 ? '+' : ''}${v}%`;
+                renderRomanMosaic();
+                updateRomanTileThumbPreview();
+            });
+            document.getElementById('romanFlipHBtn').addEventListener('click', () => {
+                romanState.flipH = !romanState.flipH;
+                renderRomanMosaic();
+                updateRomanTileThumbPreview();
+            });
+            document.getElementById('romanResetDemoBtn').addEventListener('click', () => {
+                romanState.familyTextures = {};
+                romanState.tileOverrides = {};
+                romanState.globalTexture = null;
+                syncRomanUI();
+                showToast('Marmi romani dimostrativi ripristinati!', 'info');
+            });
+
+            document.getElementById('romanShowGroutCheck').addEventListener('change', e => {
+                romanState.showGrout = e.target.checked;
+                document.getElementById('romanGroutWidthSlider').disabled = !romanState.showGrout;
+                document.getElementById('romanGroutWidthVal').textContent = romanState.showGrout ? romanState.groutWidth : 0;
+                renderRomanMosaic();
+            });
+            document.getElementById('romanGroutWidthSlider').addEventListener('input', e => {
+                romanState.groutWidth = parseFloat(e.target.value);
+                if (romanState.groutWidth > 0 && !romanState.showGrout) {
+                    romanState.showGrout = true;
+                    document.getElementById('romanShowGroutCheck').checked = true;
+                }
+                document.getElementById('romanGroutWidthVal').textContent = romanState.showGrout ? romanState.groutWidth : 0;
+                renderRomanMosaic();
+            });
+            document.getElementById('romanGroutColorInput').addEventListener('input', e => {
+                romanState.groutColor = e.target.value;
+                renderRomanMosaic();
+            });
+            document.querySelectorAll('.grout-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    romanState.groutColor = btn.dataset.grout;
+                    document.getElementById('romanGroutColorInput').value = romanState.groutColor;
+                    renderRomanMosaic();
+                });
+            });
+
+            document.getElementById('romanShowFrameCheck').addEventListener('change', e => { romanState.showFrame = e.target.checked; renderRomanMosaic(); });
+            document.getElementById('romanShowBevelCheck').addEventListener('change', e => { romanState.showBevel = e.target.checked; renderRomanMosaic(); });
+            document.getElementById('romanShowLabelsCheck').addEventListener('change', e => { romanState.showLabels = e.target.checked; renderRomanMosaic(); });
+            document.getElementById('romanExportSizeSelect').addEventListener('change', e => {
+                romanState.exportSize = parseInt(e.target.value, 10) || 2000;
+            });
+
+            function setRomanZoom(s) {
+                romanState.viewScale = Math.max(0.6, Math.min(4.5, s));
+                document.getElementById('romanZoomLabel').textContent = `${Math.round(romanState.viewScale * 100)}%`;
+                renderRomanMosaic();
+            }
+            document.getElementById('romanZoomIn').addEventListener('click', () => setRomanZoom(romanState.viewScale + 0.25));
+            document.getElementById('romanZoomOut').addEventListener('click', () => setRomanZoom(romanState.viewScale - 0.25));
+            document.getElementById('romanViewReset').addEventListener('click', () => {
+                romanState.viewScale = 1; romanState.viewPanX = 0; romanState.viewPanY = 0;
+                document.getElementById('romanZoomLabel').textContent = '100%';
+                renderRomanMosaic();
+            });
+
+            let romanDragMoved = false;
+            romanCanvas.addEventListener('mousedown', e => {
+                romanState.isDragging = true;
+                romanDragMoved = false;
+                romanState.dragStartX = e.clientX - romanState.viewPanX;
+                romanState.dragStartY = e.clientY - romanState.viewPanY;
+            });
+            window.addEventListener('mousemove', e => {
+                if (romanState.isDragging) {
+                    const nx = e.clientX - romanState.dragStartX;
+                    const ny = e.clientY - romanState.dragStartY;
+                    if (Math.hypot(nx - romanState.viewPanX, ny - romanState.viewPanY) > 3) romanDragMoved = true;
+                    romanState.viewPanX = nx;
+                    romanState.viewPanY = ny;
+                    renderRomanMosaic();
+                } else if (activeRomanPage === 'polygons') {
+                    const hit = findRomanTileAtCoords(e.clientX, e.clientY);
+                    const hitIdx = hit ? hit.index : -1;
+                    if (hitIdx !== romanState.hoveredTileIndex) {
+                        romanState.hoveredTileIndex = hitIdx;
+                        romanCanvas.style.cursor = hitIdx >= 0 ? 'pointer' : 'grab';
+                        renderRomanMosaic();
+                    }
+                }
+            });
+            window.addEventListener('mouseup', e => {
+                if (romanState.isDragging && !romanDragMoved && activeRomanPage === 'polygons') {
+                    const hit = findRomanTileAtCoords(e.clientX, e.clientY);
+                    if (hit) {
+                        romanState.selectedTileIndex = hit.index;
+                        syncRomanUI();
+                    }
+                }
+                romanState.isDragging = false;
+            });
+            romanCanvas.addEventListener('wheel', e => {
+                e.preventDefault();
+                setRomanZoom(romanState.viewScale + (e.deltaY < 0 ? 0.15 : -0.15));
+            }, { passive: false });
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                romanDropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    romanDropOverlay.classList.remove('opacity-0');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                romanDropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    romanDropOverlay.classList.add('opacity-0');
+                });
+            });
+            romanDropZone.addEventListener('drop', e => {
+                const file = e.dataTransfer.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const hit = findRomanTileAtCoords(e.clientX, e.clientY);
+                const targetTile = hit || romanState.cachedScreenTiles[romanState.selectedTileIndex];
+
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        if (romanState.assignMode === 'global') {
+                            romanState.globalTexture = img;
+                            showToast('Immagine adattata a tutto il mosaico!', 'success');
+                        } else if (romanState.assignMode === 'byTile' && targetTile) {
+                            if (!romanState.tileOverrides[romanState.patternKey]) romanState.tileOverrides[romanState.patternKey] = {};
+                            romanState.tileOverrides[romanState.patternKey][targetTile.index] = img;
+                            romanState.selectedTileIndex = targetTile.index;
+                            showToast(`Immagine adattata al Tassello #${targetTile.index + 1}!`, 'success');
+                        } else if (targetTile) {
+                            romanState.familyTextures[romanState.patternKey][targetTile.family] = img;
+                            romanState.selectedTileIndex = targetTile.index;
+                            showToast(`Immagine adattata a "${targetTile.label}"!`, 'success');
+                        }
+                        syncRomanUI();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // =========================================================================
+            // MULTI-UPLOAD & EXPORT PNG CONDIVISI TRA PAGINA 1 E PAGINA 2
+            // =========================================================================
+            document.getElementById('romanMultiUpload').addEventListener('change', e => {
+                const files = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
+                if (files.length === 0) return;
+
+                if (activeRomanPage === 'squarePlates') {
+                    const pat = SQUARE_PLATE_PATTERNS[sqState.patternKey];
+                    let loaded = 0;
+                    files.forEach((file, idx) => {
+                        const reader = new FileReader();
+                        reader.onload = ev => {
+                            const img = new Image();
+                            img.onload = () => {
+                                if (sqState.assignMode === 'byFamily') {
+                                    const famId = pat.families[idx % pat.families.length].id;
+                                    sqState.familyTextures[sqState.patternKey][famId] = img;
+                                } else {
+                                    if (!sqState.tileOverrides[sqState.patternKey]) sqState.tileOverrides[sqState.patternKey] = {};
+                                    const targetIdx = (sqState.selectedTileIndex + idx) % Math.max(1, sqState.cachedScreenTiles.length);
+                                    sqState.tileOverrides[sqState.patternKey][targetIdx] = img;
+                                }
+                                loaded++;
+                                if (loaded === files.length) {
+                                    renderSquarePlateMosaic();
+                                    updateSqTileThumbPreview();
+                                    showToast(`${files.length} immagini adattate alla tavola a tasselli quadrati!`, 'success');
+                                }
+                            };
+                            img.src = ev.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                    e.target.value = '';
+                    return;
+                }
+
+                const pat = ROMAN_PATTERNS[romanState.patternKey];
+                let loaded = 0;
+                files.forEach((file, idx) => {
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        const img = new Image();
+                        img.onload = () => {
+                            if (romanState.assignMode === 'byFamily') {
+                                const famId = pat.families[idx % pat.families.length].id;
+                                romanState.familyTextures[romanState.patternKey][famId] = img;
+                            } else {
+                                if (!romanState.tileOverrides[romanState.patternKey]) romanState.tileOverrides[romanState.patternKey] = {};
+                                const targetIdx = (romanState.selectedTileIndex + idx) % Math.max(1, romanState.cachedScreenTiles.length);
+                                romanState.tileOverrides[romanState.patternKey][targetIdx] = img;
+                            }
+                            loaded++;
+                            if (loaded === files.length) {
+                                renderRomanMosaic();
+                                updateRomanTileThumbPreview();
+                                showToast(`${files.length} immagini distribuite sui poligoni del mosaico!`, 'success');
+                            }
+                        };
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+                e.target.value = '';
+            });
+
+            document.getElementById('romanDownloadBtn').addEventListener('click', () => {
+                if (activeRomanPage === 'squarePlates') {
+                    const size = sqState.exportSize;
+                    const out = document.createElement('canvas');
+                    out.width = size;
+                    out.height = size;
+                    drawSquarePlateScene(out.getContext('2d'), size, size, true);
+
+                    const link = document.createElement('a');
+                    link.download = `roman_square_plate_${sqState.patternKey}_${sqState.gridRepeat}x${sqState.gridRepeat}_${size}px.png`;
+                    link.href = out.toDataURL('image/png');
+                    link.click();
+                    showToast(`Tavola a Quadrati PNG (${size}×${size} px) esportata!`, 'success');
+                    return;
+                }
+
+                const size = romanState.exportSize;
+                const out = document.createElement('canvas');
+                out.width = size;
+                out.height = size;
+                drawRomanMosaicScene(out.getContext('2d'), size, size, true);
+
+                const link = document.createElement('a');
+                link.download = `roman_mosaic_${romanState.patternKey}_${romanState.gridRepeat}x${romanState.gridRepeat}_${size}px.png`;
+                link.href = out.toDataURL('image/png');
+                link.click();
+                showToast(`Mosaico Romano PNG (${size}×${size} px) esportato!`, 'success');
+            });
+
+            // =========================================================================
+            // PAGINA 2: CATALOGO DELLE 8 TAVOLE ORIGINALI A TASSELLI QUADRATI (R. FIELD)
+            // =========================================================================
+            function makeRotatedRect(cx, cy, w, h, angleRad) {
+                const hw = w / 2, hh = h / 2;
+                const corners = [
+                    { x: -hw, y: -hh },
+                    { x: hw, y: -hh },
+                    { x: hw, y: hh },
+                    { x: -hw, y: hh }
+                ];
+                const cos = Math.cos(angleRad), sin = Math.sin(angleRad);
+                return corners.map(pt => ({
+                    x: cx + pt.x * cos - pt.y * sin,
+                    y: cy + pt.x * sin + pt.y * cos
+                }));
+            }
+
+            const SQUARE_PLATE_PATTERNS = {
+                diag_squares_bands: {
+                    plateTag: 'Tavola Originale · Fig. 14',
+                    title: 'Griglia di Quadrati Obliqui (45°) e Fasce Rettangolari Intrecciate',
+                    site: 'Sito: Terme di Nettuno, Ostia Antica',
+                    construction: 'Reticolo 45° / 90°',
+                    bookRef: 'Cap. 1 · Fig. 14',
+                    desc: "Uno dei motivi a quadrati più emblematici illustrati da Robert Field: grandi quadrati ruotati di 45° sono separati da fasce rettangolari intrecciate a canestro e da piccoli quadrati d'angolo nei nodi della griglia.",
+                    families: [
+                        { id: 0, name: 'Grandi Quadrati Obliqui (45°)', desc: 'Quadrati principali ruotati' },
+                        { id: 1, name: 'Fasce Rettangolari di Raccordo', desc: 'Tasselli allungati lungo i lati' },
+                        { id: 2, name: 'Piccoli Quadrati Nodali', desc: 'Tasselli quadrati agli incroci' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const bigSide = 0.56;
+                        const offset = 0.54;
+                        [
+                            { x: 0, y: 0 },
+                            { x: -offset, y: -offset },
+                            { x: offset, y: -offset },
+                            { x: offset, y: offset },
+                            { x: -offset, y: offset }
+                        ].forEach(c => {
+                            tiles.push({
+                                vertices: makeRotatedRect(c.x, c.y, bigSide, bigSide, Math.PI / 4),
+                                center: c,
+                                family: 0,
+                                label: 'Quadrato Obliquo',
+                                alignAngle: -Math.PI / 4
+                            });
+                        });
+
+                        const bandW = 0.44, bandH = 0.16, d = 0.27;
+                        [
+                            { x: 0, y: -d * 2, a: Math.PI / 4 },
+                            { x: d * 2, y: 0, a: -Math.PI / 4 },
+                            { x: 0, y: d * 2, a: Math.PI / 4 },
+                            { x: -d * 2, y: 0, a: -Math.PI / 4 },
+                            { x: -d, y: -d, a: -Math.PI / 4 },
+                            { x: d, y: -d, a: Math.PI / 4 },
+                            { x: d, y: d, a: -Math.PI / 4 },
+                            { x: -d, y: d, a: Math.PI / 4 }
+                        ].forEach(b => {
+                            tiles.push({
+                                vertices: makeRotatedRect(b.x, b.y, bandW, bandH, b.a),
+                                center: { x: b.x, y: b.y },
+                                family: 1,
+                                label: 'Fascia Rettangolare',
+                                alignAngle: b.a - Math.PI / 2
+                            });
+                        });
+
+                        const smSide = 0.20;
+                        [
+                            { x: 0, y: -0.82 }, { x: 0.82, y: 0 },
+                            { x: 0, y: 0.82 }, { x: -0.82, y: 0 }
+                        ].forEach(p => {
+                            tiles.push({
+                                vertices: makeRotatedRect(p.x, p.y, smSide, smSide, Math.PI / 4),
+                                center: p,
+                                family: 2,
+                                label: 'Quadrato Nodale',
+                                alignAngle: -Math.PI / 4
+                            });
+                        });
+
+                        return tiles;
+                    }
+                },
+
+                interlaced_solomon: {
+                    plateTag: 'Tavola Originale · Fig. 19',
+                    title: 'Quadrati Sovrapposti e Corona di Tasselli Quadrati (Nodo di Salomone)',
+                    site: 'Sito: Villa Romana di Fishbourne / Pompei',
+                    construction: 'Doppio Quadrato 0°/45°',
+                    bookRef: 'Cap. 2 · Fig. 19',
+                    desc: "Costruzione geometrica diretta mostrata da Robert Field: un quadrato centrale ortogonale e uno ruotato di 45° generano una corona di 8 triangoli perimetrali e 4 quadrati satelliti agli angoli.",
+                    families: [
+                        { id: 0, name: 'Quadrato Centrale Ortogonale', desc: 'Nucleo centrale a 0°' },
+                        { id: 1, name: '4 Quadrati Satelliti Angolari', desc: 'Quadrati ai 4 vertici' },
+                        { id: 2, name: 'Punte Stellari (8 Triangoli)', desc: 'Spicchi esterni dell’intreccio' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const s = 0.68;
+                        tiles.push({
+                            vertices: makeRotatedRect(0, 0, s, s, 0),
+                            center: { x: 0, y: 0 },
+                            family: 0,
+                            label: 'Quadrato Centrale',
+                            alignAngle: -Math.PI / 2
+                        });
+
+                        const half = s / 2;
+                        const tip = s / Math.SQRT2;
+                        const inOff = tip - half;
+                        [
+                            [{ x: -inOff, y: -half }, { x: 0, y: -tip }, { x: inOff, y: -half }],
+                            [{ x: half, y: -inOff }, { x: tip, y: 0 }, { x: half, y: inOff }],
+                            [{ x: inOff, y: half }, { x: 0, y: tip }, { x: -inOff, y: half }],
+                            [{ x: -half, y: inOff }, { x: -tip, y: 0 }, { x: -half, y: -inOff }]
+                        ].forEach(tri => {
+                            tiles.push({
+                                vertices: tri,
+                                center: computeSafeInteriorPoint(tri),
+                                family: 2,
+                                label: 'Punta Intreccio',
+                                alignAngle: -Math.PI / 2
+                            });
+                        });
+
+                        const satPos = 0.64, satSide = 0.44;
+                        [
+                            { x: -satPos, y: -satPos },
+                            { x: satPos, y: -satPos },
+                            { x: satPos, y: satPos },
+                            { x: -satPos, y: satPos }
+                        ].forEach(c => {
+                            tiles.push({
+                                vertices: makeRotatedRect(c.x, c.y, satSide, satSide, 0),
+                                center: c,
+                                family: 1,
+                                label: 'Quadrato Satellite',
+                                alignAngle: -Math.PI / 2
+                            });
+                        });
+
+                        return tiles;
+                    }
+                },
+
+                coffered_squares: {
+                    plateTag: 'Tavola Originale · Fig. 23',
+                    title: 'Cassettoni Concentrici di Quadrati Inscritti (0° e 45°)',
+                    site: 'Sito: Caseggiato del Serapide, Ostia Antica',
+                    construction: 'Progressione √2 / 2',
+                    bookRef: 'Cap. 2 · Fig. 23',
+                    desc: "Schema a cassettoni concentrici ottenuto inscrivendo ripetutamente quadrati ruotati di 45° nei punti medi dei lati del quadrato precedente (rapporto di scala 1 : √2 ad ogni livello).",
+                    families: [
+                        { id: 0, name: 'Quadrato Centrale {4}', desc: 'Nucleo interno del cassettone' },
+                        { id: 1, name: 'Anello Intermedio (4 Triangoli)', desc: 'Prima corona angolare a 45°' },
+                        { id: 2, name: 'Anello Esterno (4 Triangoli)', desc: 'Seconda corona angolare a 0°' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const L0 = 0.92;
+                        const L2 = L0 / 2;
+
+                        tiles.push({
+                            vertices: makeRotatedRect(0, 0, L2 * 2, L2 * 2, 0),
+                            center: { x: 0, y: 0 },
+                            family: 0,
+                            label: 'Nucleo Quadrato',
+                            alignAngle: -Math.PI / 2
+                        });
+
+                        [
+                            [{ x: 0, y: -L0 }, { x: L2, y: -L2 }, { x: -L2, y: -L2 }],
+                            [{ x: L0, y: 0 }, { x: L2, y: L2 }, { x: L2, y: -L2 }],
+                            [{ x: 0, y: L0 }, { x: -L2, y: L2 }, { x: L2, y: L2 }],
+                            [{ x: -L0, y: 0 }, { x: -L2, y: -L2 }, { x: -L2, y: L2 }]
+                        ].forEach((tri, i) => {
+                            tiles.push({
+                                vertices: tri,
+                                center: computeSafeInteriorPoint(tri),
+                                family: 1,
+                                label: 'Corona Interna',
+                                alignAngle: -Math.PI / 2 + (i * Math.PI) / 2
+                            });
+                        });
+
+                        [
+                            [{ x: -L0, y: -L0 }, { x: 0, y: -L0 }, { x: -L0, y: 0 }],
+                            [{ x: L0, y: -L0 }, { x: L0, y: 0 }, { x: 0, y: -L0 }],
+                            [{ x: L0, y: L0 }, { x: 0, y: L0 }, { x: L0, y: 0 }],
+                            [{ x: -L0, y: L0 }, { x: -L0, y: 0 }, { x: 0, y: L0 }]
+                        ].forEach((tri, i) => {
+                            tiles.push({
+                                vertices: tri,
+                                center: computeSafeInteriorPoint(tri),
+                                family: 2,
+                                label: 'Angolo Esterno',
+                                alignAngle: -Math.PI / 4 + (i * Math.PI) / 2
+                            });
+                        });
+
+                        return tiles;
+                    }
+                },
+
+                pinwheel_squares: {
+                    plateTag: 'Tavola Originale · Fig. 28',
+                    title: 'Girandola di 4 Quadrati Attorno a un Quadrato Centrale',
+                    site: 'Sito: Terme di Caracalla / Aquileia',
+                    construction: 'Tassellatura a Girandola',
+                    bookRef: 'Cap. 3 · Fig. 28',
+                    desc: "Celebre costruzione geometrica illustrata da Robert Field: quattro grandi quadrati sono disposti a girandola attorno a un quadrato centrale più piccolo, generando un movimento rotatorio tipico dei pavimenti romani.",
+                    families: [
+                        { id: 0, name: 'Quadrato Centrale (Perno)', desc: 'Nucleo centrale della girandola' },
+                        { id: 1, name: '4 Pale Quadrate della Girandola', desc: '4 grandi quadrati perimetrali' },
+                        { id: 2, name: '4 Raccordi Angolari', desc: 'Tasselli triangolari esterni' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const cSide = 0.36;
+                        const h = cSide / 2;
+                        tiles.push({
+                            vertices: makeRotatedRect(0, 0, cSide, cSide, 0),
+                            center: { x: 0, y: 0 },
+                            family: 0,
+                            label: 'Perno Centrale',
+                            alignAngle: -Math.PI / 2
+                        });
+
+                        const pSide = 0.72;
+                        [
+                            { x: (pSide - cSide) / 2, y: -(h + pSide / 2) },
+                            { x: h + pSide / 2, y: (pSide - cSide) / 2 },
+                            { x: -(pSide - cSide) / 2, y: h + pSide / 2 },
+                            { x: -(h + pSide / 2), y: -(pSide - cSide) / 2 }
+                        ].forEach((b, i) => {
+                            tiles.push({
+                                vertices: makeRotatedRect(b.x, b.y, pSide, pSide, 0),
+                                center: b,
+                                family: 1,
+                                label: 'Pala Quadrata',
+                                alignAngle: -Math.PI / 2 + (i * Math.PI) / 2
+                            });
+                        });
+
+                        const M = 0.90;
+                        [
+                            [{ x: -M, y: -M }, { x: -h, y: -M }, { x: -M, y: -h }],
+                            [{ x: M, y: -M }, { x: M, y: -h }, { x: h, y: -M }],
+                            [{ x: M, y: M }, { x: h, y: M }, { x: M, y: h }],
+                            [{ x: -M, y: M }, { x: -M, y: h }, { x: -h, y: M }]
+                        ].forEach(tri => {
+                            tiles.push({
+                                vertices: tri,
+                                center: computeSafeInteriorPoint(tri),
+                                family: 2,
+                                label: 'Raccordo Angolo',
+                                alignAngle: -Math.PI / 2
+                            });
+                        });
+
+                        return tiles;
+                    }
+                },
+
+                checker_cross_squares: {
+                    plateTag: 'Tavola Originale · Fig. 34',
+                    title: 'Scacchiera Romana 5×5 con Croce Centrale e Quadrati Angolari',
+                    site: 'Sito: Pompei, Casa del Fauno',
+                    construction: 'Reticolo Ortogonale 5×5',
+                    bookRef: 'Cap. 1 · Fig. 34',
+                    desc: "Reticolo ortogonale di 25 tasselli quadrati identici suddivisi in tre ordini cromatici: il quadrato centrale e i 4 bracci della croce, i 4 quadrati d'angolo e i 16 quadrati di fondo.",
+                    families: [
+                        { id: 0, name: 'Croce Centrale (5 Quadrati)', desc: 'Centro + 4 bracci ortogonali' },
+                        { id: 1, name: 'Quadrati d’Angolo (4 Tasselli)', desc: 'I 4 vertici del pannello' },
+                        { id: 2, name: 'Fondo Scacchiera (16 Quadrati)', desc: 'Tasselli quadrati di riempimento' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const N = 5;
+                        const span = 1.88;
+                        const step = span / N;
+                        const start = -span / 2;
+
+                        for (let r = 0; r < N; r++) {
+                            for (let c = 0; c < N; c++) {
+                                const cx = start + (c + 0.5) * step;
+                                const cy = start + (r + 0.5) * step;
+                                let fam = 2;
+                                let lbl = 'Quadrato Fondo';
+                                if ((r === 2 && c >= 1 && c <= 3) || (c === 2 && r >= 1 && r <= 3)) {
+                                    fam = 0;
+                                    lbl = 'Quadrato Croce';
+                                } else if ((r === 0 || r === 4) && (c === 0 || c === 4)) {
+                                    fam = 1;
+                                    lbl = 'Quadrato Angolo';
+                                }
+                                tiles.push({
+                                    vertices: makeRotatedRect(cx, cy, step, step, 0),
+                                    center: { x: cx, y: cy },
+                                    family: fam,
+                                    label: lbl,
+                                    alignAngle: -Math.PI / 2
+                                });
+                            }
+                        }
+                        return tiles;
+                    }
+                },
+
+                pythagorean_tiling: {
+                    plateTag: 'Tavola Originale · Fig. 41',
+                    title: 'Tassellatura Pitagorica di Quadrati Grandi e Piccoli',
+                    site: 'Sito: Villa Romana del Casale / Conimbriga',
+                    construction: 'Tassellatura {4} a 2 Scale',
+                    bookRef: 'Cap. 3 · Fig. 41',
+                    desc: "Celebre tassellatura del piano mediante quadrati di due diverse dimensioni (lato A e lato B) che si incastrano senza spazi vuoti: ogni quadrato grande è circondato da quattro quadrati piccoli e viceversa.",
+                    families: [
+                        { id: 0, name: 'Quadrati Grandi (Ordine Maggiore)', desc: 'Tasselli quadrati principali' },
+                        { id: 1, name: 'Quadrati Piccoli (Ordine Minore)', desc: 'Tasselli quadrati interstiziali' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const L = 0.52;
+                        const s = 0.26;
+
+                        [
+                            { x: 0, y: 0 },
+                            { x: -L - s, y: -s },
+                            { x: s, y: -L - s },
+                            { x: L + s, y: s },
+                            { x: -s, y: L + s }
+                        ].forEach(c => {
+                            tiles.push({
+                                vertices: makeRotatedRect(c.x, c.y, L, L, 0),
+                                center: c,
+                                family: 0,
+                                label: 'Quadrato Grande',
+                                alignAngle: -Math.PI / 2
+                            });
+                        });
+
+                        [
+                            { x: -(L + s) / 2, y: -(L + s) / 2 },
+                            { x: (L + s) / 2, y: -(L + s) / 2 },
+                            { x: (L + s) / 2, y: (L + s) / 2 },
+                            { x: -(L + s) / 2, y: (L + s) / 2 },
+                            { x: -s / 2, y: -(L + s) / 2 },
+                            { x: (L + s) / 2, y: -s / 2 },
+                            { x: s / 2, y: (L + s) / 2 },
+                            { x: -(L + s) / 2, y: s / 2 }
+                        ].forEach(c => {
+                            tiles.push({
+                                vertices: makeRotatedRect(c.x, c.y, s, s, 0),
+                                center: c,
+                                family: 1,
+                                label: 'Quadrato Piccolo',
+                                alignAngle: -Math.PI / 2
+                            });
+                        });
+
+                        return tiles;
+                    }
+                },
+
+                nine_panel_emblema: {
+                    plateTag: 'Tavola Originale · Fig. 49',
+                    title: 'Composizione a 9 Riquadri Quadrati con Listelli di Cornice',
+                    site: 'Sito: Antiochia / Pavimenti Imperiali',
+                    construction: 'Impianto a Cassettoni 3×3',
+                    bookRef: 'Cap. 4 · Fig. 49',
+                    desc: "Schema architettonico a 9 riquadri quadrati: un emblema centrale maggiore è incorniciato da 4 riquadri quadrati intermedi sui lati e da 4 quadrati minori agli angoli, uniti da listelli rettangolari.",
+                    families: [
+                        { id: 0, name: 'Emblema Quadrato Centrale', desc: 'Riquadro maggiore al centro' },
+                        { id: 1, name: '4 Riquadri Laterali & Angolari', desc: '8 quadrati perimetrali' },
+                        { id: 2, name: 'Listelli di Separazione (12 Fasce)', desc: 'Cornici rettangolari tra i riquadri' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const sizes = [0.42, 0.64, 0.42];
+                        const gap = 0.14;
+                        const total = sizes.reduce((a, b) => a + b, 0) + gap * 2;
+                        const centers = [];
+                        let cur = -total / 2;
+                        for (let i = 0; i < 3; i++) {
+                            centers.push(cur + sizes[i] / 2);
+                            cur += sizes[i] + gap;
+                        }
+
+                        for (let r = 0; r < 3; r++) {
+                            for (let c = 0; c < 3; c++) {
+                                const isCenter = r === 1 && c === 1;
+                                tiles.push({
+                                    vertices: makeRotatedRect(centers[c], centers[r], sizes[c], sizes[r], 0),
+                                    center: { x: centers[c], y: centers[r] },
+                                    family: isCenter ? 0 : 1,
+                                    label: isCenter ? 'Emblema Centrale' : 'Riquadro Quadrato',
+                                    alignAngle: -Math.PI / 2
+                                });
+                            }
+                        }
+
+                        const gapCoords = [
+                            (centers[0] + sizes[0] / 2 + centers[1] - sizes[1] / 2) / 2,
+                            (centers[1] + sizes[1] / 2 + centers[2] - sizes[2] / 2) / 2
+                        ];
+                        for (let r = 0; r < 3; r++) {
+                            for (const gx of gapCoords) {
+                                tiles.push({
+                                    vertices: makeRotatedRect(gx, centers[r], gap, sizes[r], 0),
+                                    center: { x: gx, y: centers[r] },
+                                    family: 2,
+                                    label: 'Listello Verticale',
+                                    alignAngle: -Math.PI / 2
+                                });
+                            }
+                        }
+                        for (let c = 0; c < 3; c++) {
+                            for (const gy of gapCoords) {
+                                tiles.push({
+                                    vertices: makeRotatedRect(centers[c], gy, sizes[c], gap, 0),
+                                    center: { x: centers[c], y: gy },
+                                    family: 2,
+                                    label: 'Listello Orizzontale',
+                                    alignAngle: -Math.PI / 2
+                                });
+                            }
+                        }
+
+                        return tiles;
+                    }
+                },
+
+                stepped_diamond_squares: {
+                    plateTag: 'Tavola Originale · Fig. 57',
+                    title: 'Losanga a Gradini di Tasselli Quadrati Concentrici',
+                    site: 'Sito: Mosaici Policromi di Roma e Tivoli',
+                    construction: 'Scala Ortogonale Concentrica',
+                    bookRef: 'Cap. 5 · Fig. 57',
+                    desc: "Motivo a gradini (stepped pattern) costruito interamente con tasselli quadrati di uguale modulo disposti in anelli concentrici a losanga: un esempio classico di come i mosaicisti romani ottenessero profili diagonali su griglia quadrata.",
+                    families: [
+                        { id: 0, name: 'Nucleo Centrale (1 Quadrato)', desc: 'Tassello quadrato centrale' },
+                        { id: 1, name: 'Anello Interno a Gradini (4 Quadrati)', desc: 'Prima corona a croce' },
+                        { id: 2, name: 'Anello Esterno a Gradini (8 Quadrati)', desc: 'Seconda corona a losanga' }
+                    ],
+                    generateUnitTiles() {
+                        const tiles = [];
+                        const step = 0.34;
+                        for (let dy = -2; dy <= 2; dy++) {
+                            for (let dx = -2; dx <= 2; dx++) {
+                                const manhattan = Math.abs(dx) + Math.abs(dy);
+                                if (manhattan > 2) continue;
+                                const cx = dx * step;
+                                const cy = dy * step;
+                                tiles.push({
+                                    vertices: makeRotatedRect(cx, cy, step, step, 0),
+                                    center: { x: cx, y: cy },
+                                    family: manhattan,
+                                    label: manhattan === 0 ? 'Nucleo' : `Anello ${manhattan}`,
+                                    alignAngle: -Math.PI / 2
+                                });
+                            }
+                        }
+                        return tiles;
+                    }
+                }
+            };
+
+            // =========================================================================
+            // STATO E RENDERING PAGINA 2 (TAVOLE A TASSELLI QUADRATI)
+            // =========================================================================
+            const sqCanvas = document.getElementById('sqCanvas');
+            const sqCtx = sqCanvas.getContext('2d');
+            const sqDropZone = document.getElementById('sqDropZone');
+            const sqDropOverlay = document.getElementById('sqDropOverlay');
+            const sqTileThumbCanvas = document.getElementById('sqTileThumbCanvas');
+            const sqThumbCtx = sqTileThumbCanvas.getContext('2d');
+
+            const sqState = {
+                patternKey: 'diag_squares_bands',
+                gridRepeat: 1,
+                assignMode: 'byFamily',
+                selectedTileIndex: 0,
+                hoveredTileIndex: -1,
+                familyTextures: {},
+                tileOverrides: {},
+                globalTexture: null,
+                alignToTileAngle: true,
+                texRotDeg: 0,
+                tension: 0,
+                flipH: false,
+                showGrout: true,
+                groutWidth: 2.5,
+                groutColor: '#e7e0d2',
+                showFrame: true,
+                showBevel: true,
+                showLabels: false,
+                exportSize: 2000,
+                viewScale: 1,
+                viewPanX: 0,
+                viewPanY: 0,
+                isDragging: false,
+                dragStartX: 0,
+                dragStartY: 0,
+                cachedScreenTiles: []
+            };
+
+            function ensureSqTextures(patternKey) {
+                if (!sqState.familyTextures[patternKey]) {
+                    sqState.familyTextures[patternKey] = {};
+                }
+                const pat = SQUARE_PLATE_PATTERNS[patternKey];
+                pat.families.forEach((fam, idx) => {
+                    if (!sqState.familyTextures[patternKey][fam.id]) {
+                        sqState.familyTextures[patternKey][fam.id] = createRomanStoneTexture(idx + 1);
+                    }
+                });
+                if (!sqState.globalTexture) {
+                    sqState.globalTexture = createRomanStoneTexture(1);
+                }
+            }
+
+            function buildAllSquarePlateTiles(patternKey, gridRepeat) {
+                const pat = SQUARE_PLATE_PATTERNS[patternKey];
+                const unitTiles = pat.generateUnitTiles();
+                const allTiles = [];
+                const cellSpan = 2 / gridRepeat;
+
+                let globalIdx = 0;
+                for (let row = 0; row < gridRepeat; row++) {
+                    for (let col = 0; col < gridRepeat; col++) {
+                        const offsetX = -1 + (col + 0.5) * cellSpan;
+                        const offsetY = -1 + (row + 0.5) * cellSpan;
+                        const scale = 1 / gridRepeat;
+
+                        unitTiles.forEach(ut => {
+                            allTiles.push({
+                                index: globalIdx++,
+                                family: ut.family,
+                                label: ut.label,
+                                alignAngle: ut.alignAngle !== undefined ? ut.alignAngle : -Math.PI / 2,
+                                vertices: ut.vertices.map(v => ({
+                                    x: offsetX + v.x * scale,
+                                    y: offsetY + v.y * scale
+                                })),
+                                center: {
+                                    x: offsetX + ut.center.x * scale,
+                                    y: offsetY + ut.center.y * scale
+                                }
+                            });
+                        });
+                    }
+                }
+                return allTiles;
+            }
+
+            function getTextureForSqTile(patternKey, tile) {
+                ensureSqTextures(patternKey);
+                if (sqState.assignMode === 'global') return sqState.globalTexture;
+                if (sqState.assignMode === 'byTile') {
+                    const map = sqState.tileOverrides[patternKey] || {};
+                    if (map[tile.index]) return map[tile.index];
+                }
+                return sqState.familyTextures[patternKey][tile.family] || sqState.globalTexture;
+            }
+
+            function drawSquarePlateScene(targetCtx, width, height, isExport = false) {
+                ensureSqTextures(sqState.patternKey);
+                targetCtx.clearRect(0, 0, width, height);
+
+                if (sqState.showGrout) {
+                    targetCtx.fillStyle = sqState.groutColor;
+                    targetCtx.fillRect(0, 0, width, height);
+                }
+
+                targetCtx.save();
+                if (!isExport) {
+                    targetCtx.translate(width / 2 + sqState.viewPanX, height / 2 + sqState.viewPanY);
+                    targetCtx.scale(sqState.viewScale, sqState.viewScale);
+                    targetCtx.translate(-width / 2, -height / 2);
+                }
+
+                const scaleFactor = width / 640;
+                const frameThickness = sqState.showFrame ? 26 * scaleFactor : 10 * scaleFactor;
+                const innerSize = Math.min(width, height) - frameThickness * 2;
+                const startX = (width - innerSize) / 2;
+                const startY = (height - innerSize) / 2;
+                const cx = width / 2;
+                const cy = height / 2;
+                const halfSpan = innerSize / 2;
+
+                if (sqState.showFrame) {
+                    drawRomanFrame(targetCtx, startX, startY, innerSize, frameThickness, scaleFactor, sqState.showGrout, sqState.groutColor);
+                }
+
+                targetCtx.save();
+                targetCtx.beginPath();
+                targetCtx.rect(startX, startY, innerSize, innerSize);
+                targetCtx.clip();
+
+                const allTiles = buildAllSquarePlateTiles(sqState.patternKey, sqState.gridRepeat);
+                const effectiveGrout = sqState.showGrout ? sqState.groutWidth : 0;
+                const bleed = effectiveGrout === 0 ? 0.65 : 0.12;
+                const meshDensity = isExport
+                    ? (allTiles.length > 60 ? 16 : 26)
+                    : (allTiles.length > 60 ? 8 : 16);
+
+                const screenTiles = [];
+
+                allTiles.forEach(tile => {
+                    const sVerts = tile.vertices.map(v => ({
+                        x: cx + v.x * halfSpan,
+                        y: cy + v.y * halfSpan
+                    }));
+                    const sCenter = {
+                        x: cx + tile.center.x * halfSpan,
+                        y: cy + tile.center.y * halfSpan
+                    };
+                    screenTiles.push({ ...tile, screenVerts: sVerts, screenCenter: sCenter });
+
+                    const img = getTextureForSqTile(sqState.patternKey, tile);
+                    if (img && img.complete) {
+                        renderWarpedImageIntoPolygon(targetCtx, img, sVerts, sCenter, {
+                            gridSize: meshDensity,
+                            mode: 'perimeter',
+                            tension: sqState.tension,
+                            rotDeg: sqState.texRotDeg,
+                            flipH: sqState.flipH,
+                            alignAngleRad: sqState.alignToTileAngle ? tile.alignAngle : -Math.PI / 2,
+                            seamBleedPx: bleed
+                        });
+                    }
+
+                    if (sqState.showBevel) {
+                        targetCtx.save();
+                        targetCtx.beginPath();
+                        sVerts.forEach((v, i) => i === 0 ? targetCtx.moveTo(v.x, v.y) : targetCtx.lineTo(v.x, v.y));
+                        targetCtx.closePath();
+                        targetCtx.clip();
+                        targetCtx.lineWidth = 3 * scaleFactor;
+                        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+                        targetCtx.stroke();
+                        targetCtx.restore();
+                    }
+
+                    const isSelected = !isExport && tile.index === sqState.selectedTileIndex;
+                    const isHovered = !isExport && tile.index === sqState.hoveredTileIndex;
+
+                    targetCtx.save();
+                    targetCtx.beginPath();
+                    sVerts.forEach((v, i) => i === 0 ? targetCtx.moveTo(v.x, v.y) : targetCtx.lineTo(v.x, v.y));
+                    targetCtx.closePath();
+
+                    if (effectiveGrout > 0) {
+                        targetCtx.lineWidth = effectiveGrout * scaleFactor;
+                        targetCtx.strokeStyle = sqState.groutColor;
+                        targetCtx.lineJoin = 'round';
+                        targetCtx.stroke();
+                    }
+
+                    if (isSelected) {
+                        targetCtx.fillStyle = 'rgba(180, 83, 9, 0.18)';
+                        targetCtx.fill();
+                        targetCtx.lineWidth = Math.max(2, 2.5 * scaleFactor);
+                        targetCtx.strokeStyle = '#d97706';
+                        targetCtx.stroke();
+                    } else if (isHovered) {
+                        targetCtx.fillStyle = 'rgba(180, 83, 9, 0.09)';
+                        targetCtx.fill();
+                    }
+                    targetCtx.restore();
+
+                    if (sqState.showLabels) {
+                        targetCtx.save();
+                        const fSize = Math.max(9, Math.round(10 * scaleFactor));
+                        targetCtx.font = `bold ${fSize}px JetBrains Mono, monospace`;
+                        targetCtx.fillStyle = 'rgba(28, 25, 23, 0.82)';
+                        targetCtx.beginPath();
+                        targetCtx.arc(sCenter.x, sCenter.y, fSize * 0.95, 0, Math.PI * 2);
+                        targetCtx.fill();
+                        targetCtx.fillStyle = '#fef3c7';
+                        targetCtx.textAlign = 'center';
+                        targetCtx.textBaseline = 'middle';
+                        targetCtx.fillText(`${tile.index + 1}`, sCenter.x, sCenter.y + 0.5);
+                        targetCtx.restore();
+                    }
+                });
+
+                targetCtx.restore();
+                targetCtx.restore();
+
+                if (!isExport) {
+                    sqState.cachedScreenTiles = screenTiles;
+                }
+            }
+
+            function renderSquarePlateMosaic() {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = sqCanvas.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+                const targetW = Math.round(rect.width * dpr);
+                const targetH = Math.round(rect.height * dpr);
+                if (sqCanvas.width !== targetW || sqCanvas.height !== targetH) {
+                    sqCanvas.width = targetW;
+                    sqCanvas.height = targetH;
+                }
+                drawSquarePlateScene(sqCtx, sqCanvas.width, sqCanvas.height, false);
+            }
+
+            function findSqTileAtCoords(clientX, clientY) {
+                const rect = sqCanvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const rawX = (clientX - rect.left) * dpr;
+                const rawY = (clientY - rect.top) * dpr;
+
+                const cx = sqCanvas.width / 2;
+                const cy = sqCanvas.height / 2;
+                const x = (rawX - cx - sqState.viewPanX) / sqState.viewScale + cx;
+                const y = (rawY - cy - sqState.viewPanY) / sqState.viewScale + cy;
+
+                for (let i = sqState.cachedScreenTiles.length - 1; i >= 0; i--) {
+                    const t = sqState.cachedScreenTiles[i];
+                    if (isPointInPolygon(x, y, t.screenVerts)) return t;
+                }
+                return null;
+            }
+
+            function updateSqTileThumbPreview() {
+                const tile = sqState.cachedScreenTiles[sqState.selectedTileIndex];
+                sqThumbCtx.clearRect(0, 0, 68, 68);
+                if (!tile) return;
+
+                const img = getTextureForSqTile(sqState.patternKey, tile);
+                let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                tile.vertices.forEach(v => {
+                    if (v.x < minX) minX = v.x;
+                    if (v.x > maxX) maxX = v.x;
+                    if (v.y < minY) minY = v.y;
+                    if (v.y > maxY) maxY = v.y;
+                });
+                const midX = (minX + maxX) / 2;
+                const midY = (minY + maxY) / 2;
+                const span = Math.max(maxX - minX, maxY - minY) || 1;
+                const scale = 54 / span;
+
+                const thumbVerts = tile.vertices.map(v => ({
+                    x: 34 + (v.x - midX) * scale,
+                    y: 34 + (v.y - midY) * scale
+                }));
+                const thumbCenter = {
+                    x: 34 + (tile.center.x - midX) * scale,
+                    y: 34 + (tile.center.y - midY) * scale
+                };
+
+                if (img && img.complete) {
+                    renderWarpedImageIntoPolygon(sqThumbCtx, img, thumbVerts, thumbCenter, {
+                        gridSize: 14,
+                        mode: 'perimeter',
+                        tension: sqState.tension,
+                        rotDeg: sqState.texRotDeg,
+                        flipH: sqState.flipH,
+                        alignAngleRad: sqState.alignToTileAngle ? tile.alignAngle : -Math.PI / 2
+                    });
+                }
+                sqThumbCtx.beginPath();
+                thumbVerts.forEach((v, i) => i === 0 ? sqThumbCtx.moveTo(v.x, v.y) : sqThumbCtx.lineTo(v.x, v.y));
+                sqThumbCtx.closePath();
+                sqThumbCtx.lineWidth = 1.5;
+                sqThumbCtx.strokeStyle = '#9a3412';
+                sqThumbCtx.stroke();
+            }
+
+            function syncSquarePlatesUI() {
+                ensureSqTextures(sqState.patternKey);
+                const pat = SQUARE_PLATE_PATTERNS[sqState.patternKey];
+                const allTiles = buildAllSquarePlateTiles(sqState.patternKey, sqState.gridRepeat);
+                if (sqState.selectedTileIndex >= allTiles.length) {
+                    sqState.selectedTileIndex = 0;
+                }
+
+                document.getElementById('sqBookPlateTag').textContent = pat.plateTag;
+                document.getElementById('sqPatternTitle').textContent = pat.title;
+                document.getElementById('sqArchaeologicalSiteBadge').textContent = pat.site;
+                document.getElementById('sqPatternDesc').textContent = pat.desc;
+                document.getElementById('sqStatCount').textContent = `${allTiles.length} tasselli`;
+                document.getElementById('sqStatFamilies').textContent = `${pat.families.length} famiglie`;
+                document.getElementById('sqStatConstruction').textContent = pat.construction;
+                document.getElementById('sqStatBookRef').textContent = pat.bookRef;
+
+                const selTile = allTiles[sqState.selectedTileIndex];
+                document.getElementById('sqSelectedTileBadge').textContent = `Tassello: #${selTile.index + 1} (${selTile.label})`;
+                document.getElementById('sqTileLabel').textContent = `#${selTile.index + 1} · ${selTile.label}`;
+
+                const famContainer = document.getElementById('sqFamilySlotsContainer');
+                famContainer.innerHTML = '';
+                pat.families.forEach(fam => {
+                    const count = allTiles.filter(t => t.family === fam.id).length;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-stone-200 shadow-xs';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 font-roman text-xs font-bold flex items-center justify-center shrink-0">Q${fam.id + 1}</span>
+                            <div class="truncate">
+                                <div class="text-xs font-bold text-stone-900 truncate">${fam.name}</div>
+                                <div class="text-[10px] text-stone-500">${fam.desc} (${count} tasselli)</div>
+                            </div>
+                        </div>
+                        <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-[11px] font-semibold transition-colors shrink-0">
+                            Carica Foto
+                            <input type="file" accept="image/*" data-sqfam-id="${fam.id}" class="sq-fam-upload hidden">
+                        </label>
+                    `;
+                    famContainer.appendChild(row);
+                });
+
+                document.querySelectorAll('.sq-fam-upload').forEach(inp => {
+                    inp.addEventListener('change', e => {
+                        const file = e.target.files[0];
+                        const famId = parseInt(e.target.dataset.sqfamId, 10);
+                        if (!file || !file.type.startsWith('image/')) return;
+                        const reader = new FileReader();
+                        reader.onload = ev => {
+                            const img = new Image();
+                            img.onload = () => {
+                                sqState.familyTextures[sqState.patternKey][famId] = img;
+                                renderSquarePlateMosaic();
+                                updateSqTileThumbPreview();
+                                const famName = pat.families.find(f => f.id === famId)?.name || 'Famiglia';
+                                showToast(`Immagine adattata a: ${famName}!`, 'success');
+                            };
+                            img.src = ev.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                });
+
+                renderSquarePlateMosaic();
+                updateSqTileThumbPreview();
+            }
+
+            // Event Listeners Pagina 2
+            document.querySelectorAll('.sqpat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sqState.patternKey = btn.dataset.sqpat;
+                    sqState.selectedTileIndex = 0;
+                    document.querySelectorAll('.sqpat-btn').forEach(b => {
+                        const isAct = b.dataset.sqpat === sqState.patternKey;
+                        b.className = isAct
+                            ? 'sqpat-btn text-left p-2 rounded-xl border-2 border-amber-800 bg-amber-50/80 text-amber-950 transition-all'
+                            : 'sqpat-btn text-left p-2 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-600 text-stone-800 transition-all';
+                    });
+                    syncSquarePlatesUI();
+                });
+            });
+
+            document.querySelectorAll('.sqgrid-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sqState.gridRepeat = parseInt(btn.dataset.sqgrid, 10) || 1;
+                    document.querySelectorAll('.sqgrid-btn').forEach(b => {
+                        const isAct = parseInt(b.dataset.sqgrid, 10) === sqState.gridRepeat;
+                        b.className = isAct
+                            ? 'sqgrid-btn px-2 py-0.5 rounded-lg text-xs font-bold bg-white text-amber-900 shadow-sm'
+                            : 'sqgrid-btn px-2 py-0.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-white';
+                    });
+                    syncSquarePlatesUI();
+                });
+            });
+
+            document.getElementById('sqAssignModeSelect').addEventListener('change', e => {
+                sqState.assignMode = e.target.value;
+                document.getElementById('sqByFamilyPanel').classList.toggle('hidden', sqState.assignMode !== 'byFamily');
+                document.getElementById('sqByFamilyPanel').classList.toggle('flex', sqState.assignMode === 'byFamily');
+                document.getElementById('sqByTilePanel').classList.toggle('hidden', sqState.assignMode !== 'byTile');
+                document.getElementById('sqByTilePanel').classList.toggle('flex', sqState.assignMode === 'byTile');
+                document.getElementById('sqGlobalPanel').classList.toggle('hidden', sqState.assignMode !== 'global');
+                document.getElementById('sqGlobalPanel').classList.toggle('flex', sqState.assignMode === 'global');
+                renderSquarePlateMosaic();
+                updateSqTileThumbPreview();
+            });
+
+            document.getElementById('sqSingleTileUpload').addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        if (!sqState.tileOverrides[sqState.patternKey]) sqState.tileOverrides[sqState.patternKey] = {};
+                        sqState.tileOverrides[sqState.patternKey][sqState.selectedTileIndex] = img;
+                        sqState.assignMode = 'byTile';
+                        document.getElementById('sqAssignModeSelect').value = 'byTile';
+                        document.getElementById('sqAssignModeSelect').dispatchEvent(new Event('change'));
+                        showToast(`Immagine adattata al Tassello #${sqState.selectedTileIndex + 1}!`, 'success');
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('sqCopyTileToFamilyBtn').addEventListener('click', () => {
+                const tile = sqState.cachedScreenTiles[sqState.selectedTileIndex];
+                if (!tile) return;
+                const curImg = getTextureForSqTile(sqState.patternKey, tile);
+                sqState.familyTextures[sqState.patternKey][tile.family] = curImg;
+                if (sqState.tileOverrides[sqState.patternKey]) {
+                    sqState.cachedScreenTiles.forEach(t => {
+                        if (t.family === tile.family) delete sqState.tileOverrides[sqState.patternKey][t.index];
+                    });
+                }
+                renderSquarePlateMosaic();
+                showToast('Immagine copiata su tutti i tasselli della stessa famiglia!', 'success');
+            });
+
+            document.getElementById('sqGlobalUpload').addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        sqState.globalTexture = img;
+                        renderSquarePlateMosaic();
+                        updateSqTileThumbPreview();
+                        showToast('Immagine adattata a tutti i tasselli della tavola!', 'success');
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('sqAlignToTileAngleCheck').addEventListener('change', e => {
+                sqState.alignToTileAngle = e.target.checked;
+                renderSquarePlateMosaic();
+                updateSqTileThumbPreview();
+            });
+            document.getElementById('sqTexRotSlider').addEventListener('input', e => {
+                sqState.texRotDeg = parseInt(e.target.value, 10) || 0;
+                document.getElementById('sqTexRotVal').textContent = `${sqState.texRotDeg}°`;
+                renderSquarePlateMosaic();
+                updateSqTileThumbPreview();
+            });
+            document.getElementById('sqTensionSlider').addEventListener('input', e => {
+                const v = parseInt(e.target.value, 10) || 0;
+                sqState.tension = v / 100;
+                document.getElementById('sqTensionVal').textContent = `${v > 0 ? '+' : ''}${v}%`;
+                renderSquarePlateMosaic();
+                updateSqTileThumbPreview();
+            });
+            document.getElementById('sqFlipHBtn').addEventListener('click', () => {
+                sqState.flipH = !sqState.flipH;
+                renderSquarePlateMosaic();
+                updateSqTileThumbPreview();
+            });
+            document.getElementById('sqResetDemoBtn').addEventListener('click', () => {
+                sqState.familyTextures = {};
+                sqState.tileOverrides = {};
+                sqState.globalTexture = null;
+                syncSquarePlatesUI();
+                showToast('Marmi romani dimostrativi ripristinati!', 'info');
+            });
+
+            document.getElementById('sqShowGroutCheck').addEventListener('change', e => {
+                sqState.showGrout = e.target.checked;
+                document.getElementById('sqGroutWidthSlider').disabled = !sqState.showGrout;
+                document.getElementById('sqGroutWidthVal').textContent = sqState.showGrout ? sqState.groutWidth : 0;
+                renderSquarePlateMosaic();
+            });
+            document.getElementById('sqGroutWidthSlider').addEventListener('input', e => {
+                sqState.groutWidth = parseFloat(e.target.value);
+                if (sqState.groutWidth > 0 && !sqState.showGrout) {
+                    sqState.showGrout = true;
+                    document.getElementById('sqShowGroutCheck').checked = true;
+                }
+                document.getElementById('sqGroutWidthVal').textContent = sqState.showGrout ? sqState.groutWidth : 0;
+                renderSquarePlateMosaic();
+            });
+            document.getElementById('sqGroutColorInput').addEventListener('input', e => {
+                sqState.groutColor = e.target.value;
+                renderSquarePlateMosaic();
+            });
+            document.querySelectorAll('.sqgrout-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sqState.groutColor = btn.dataset.sqgrout;
+                    document.getElementById('sqGroutColorInput').value = sqState.groutColor;
+                    renderSquarePlateMosaic();
+                });
+            });
+
+            document.getElementById('sqShowFrameCheck').addEventListener('change', e => { sqState.showFrame = e.target.checked; renderSquarePlateMosaic(); });
+            document.getElementById('sqShowBevelCheck').addEventListener('change', e => { sqState.showBevel = e.target.checked; renderSquarePlateMosaic(); });
+            document.getElementById('sqShowLabelsCheck').addEventListener('change', e => { sqState.showLabels = e.target.checked; renderSquarePlateMosaic(); });
+            document.getElementById('sqExportSizeSelect').addEventListener('change', e => {
+                sqState.exportSize = parseInt(e.target.value, 10) || 2000;
+            });
+
+            function setSqZoom(s) {
+                sqState.viewScale = Math.max(0.6, Math.min(4.5, s));
+                document.getElementById('sqZoomLabel').textContent = `${Math.round(sqState.viewScale * 100)}%`;
+                renderSquarePlateMosaic();
+            }
+            document.getElementById('sqZoomIn').addEventListener('click', () => setSqZoom(sqState.viewScale + 0.25));
+            document.getElementById('sqZoomOut').addEventListener('click', () => setSqZoom(sqState.viewScale - 0.25));
+            document.getElementById('sqViewReset').addEventListener('click', () => {
+                sqState.viewScale = 1; sqState.viewPanX = 0; sqState.viewPanY = 0;
+                document.getElementById('sqZoomLabel').textContent = '100%';
+                renderSquarePlateMosaic();
+            });
+
+            let sqDragMoved = false;
+            sqCanvas.addEventListener('mousedown', e => {
+                sqState.isDragging = true;
+                sqDragMoved = false;
+                sqState.dragStartX = e.clientX - sqState.viewPanX;
+                sqState.dragStartY = e.clientY - sqState.viewPanY;
+            });
+            window.addEventListener('mousemove', e => {
+                if (sqState.isDragging) {
+                    const nx = e.clientX - sqState.dragStartX;
+                    const ny = e.clientY - sqState.dragStartY;
+                    if (Math.hypot(nx - sqState.viewPanX, ny - sqState.viewPanY) > 3) sqDragMoved = true;
+                    sqState.viewPanX = nx;
+                    sqState.viewPanY = ny;
+                    renderSquarePlateMosaic();
+                } else if (activeRomanPage === 'squarePlates') {
+                    const hit = findSqTileAtCoords(e.clientX, e.clientY);
+                    const hitIdx = hit ? hit.index : -1;
+                    if (hitIdx !== sqState.hoveredTileIndex) {
+                        sqState.hoveredTileIndex = hitIdx;
+                        sqCanvas.style.cursor = hitIdx >= 0 ? 'pointer' : 'grab';
+                        renderSquarePlateMosaic();
+                    }
+                }
+            });
+            window.addEventListener('mouseup', e => {
+                if (sqState.isDragging && !sqDragMoved && activeRomanPage === 'squarePlates') {
+                    const hit = findSqTileAtCoords(e.clientX, e.clientY);
+                    if (hit) {
+                        sqState.selectedTileIndex = hit.index;
+                        syncSquarePlatesUI();
+                    }
+                }
+                sqState.isDragging = false;
+            });
+            sqCanvas.addEventListener('wheel', e => {
+                e.preventDefault();
+                setSqZoom(sqState.viewScale + (e.deltaY < 0 ? 0.15 : -0.15));
+            }, { passive: false });
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                sqDropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    sqDropOverlay.classList.remove('opacity-0');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                sqDropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    sqDropOverlay.classList.add('opacity-0');
+                });
+            });
+            sqDropZone.addEventListener('drop', e => {
+                const file = e.dataTransfer.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const hit = findSqTileAtCoords(e.clientX, e.clientY);
+                const targetTile = hit || sqState.cachedScreenTiles[sqState.selectedTileIndex];
+
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        if (sqState.assignMode === 'global') {
+                            sqState.globalTexture = img;
+                            showToast('Immagine adattata a tutta la tavola!', 'success');
+                        } else if (sqState.assignMode === 'byTile' && targetTile) {
+                            if (!sqState.tileOverrides[sqState.patternKey]) sqState.tileOverrides[sqState.patternKey] = {};
+                            sqState.tileOverrides[sqState.patternKey][targetTile.index] = img;
+                            sqState.selectedTileIndex = targetTile.index;
+                            showToast(`Immagine adattata al Tassello #${targetTile.index + 1}!`, 'success');
+                        } else if (targetTile) {
+                            sqState.familyTextures[sqState.patternKey][targetTile.family] = img;
+                            sqState.selectedTileIndex = targetTile.index;
+                            showToast(`Immagine adattata a "${targetTile.label}"!`, 'success');
+                        }
+                        syncSquarePlatesUI();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            window.addEventListener('resize', () => {
+                if (activeRomanPage === 'polygons') renderRomanMosaic();
+                else renderSquarePlateMosaic();
+            });
+            window.onload = () => {
+                syncRomanUI();
+                ensureSqTextures('diag_squares_bands');
+            };
+        })();
+    </script>
+</body>
+</html>

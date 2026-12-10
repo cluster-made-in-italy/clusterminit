@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Atelier dei processi</title>
+<meta name="claude:search" content="Editor a flussi in italiano per comporre processi geometrici su immagini: ogni nodo con icona (poligono, rosone, poliedro, frattale di Sierpiński, tassellazione, passaggio auxetico, meccanismo, fondi, ciclo) prende un'immagine, la inserisce nei suoi tasselli e passa il risultato al nodo successivo. Ha una formula testuale che si può scrivere, cicli ricorsivi con $ e un'evoluzione che propone varianti. Aspetto da mosaico zellige con tavola puntinata, simile a un editor di nodi.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* VOICE strumento creativo quotidiano, preciso   IDEA il banco di un mosaicista: ogni processo è un vassoio di tessere che passa il lavoro al successivo
+   PICTURE la tavola a flussi con i nodi e le loro anteprime vive, fili colorati per forma   COLOUR calce, cobalto, turchese, miele, granato, melanzana
+   TYPE Reem Kufi + Figtree   LAYOUT tavolozza a sinistra, tavola al centro con la formula sotto, ispettore a destra; su telefono tutto in colonna */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151213);--ink:light-dark(#1c1620,#f4eef0);--mut:light-dark(#5d5563,#b9aeb8);--pan:light-dark(#f4f2f6,#211c21);--board:light-dark(#ebe7ef,#1b171b);--dot:light-dark(#d3ccd9,#383038);--line:light-dark(#d5cfd9,#453d46);--card:light-dark(#fff,#2a242a);--acc:light-dark(#2445b8,#9db1ff);--sel:light-dark(#2445b8,#8fa6ff);--bad:light-dark(#a8324a,#ff8fa3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Reem Kufi",Figtree,sans-serif;margin:0;line-height:1.1;font-weight:700}
+button,select,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid #17a398;outline-offset:2px}
+button{min-height:40px;padding:6px 14px;border:0;border-radius:6px;background:var(--pan);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;font-weight:600}button:hover{box-shadow:inset 0 0 0 1px var(--acc)}button.p{background:#2445b8;color:#fff;box-shadow:none}button.p:hover{filter:brightness(1.12)}button:disabled{opacity:.45;cursor:default}
+select,input[type=text]{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px max(2vw,14px);border-bottom:1px solid var(--line)}
+header h1{font-size:26px}header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.hb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hb select{width:auto;max-width:240px}
+</style>
+<header><div><h1>Atelier dei processi</h1><p>Ogni nodo mette un’immagine nei suoi tasselli e passa il risultato al successivo.</p></div>
+<div class="hb"><select id="pre" aria-label="Ricette"></select><button class="p" id="bEvo">Evolvi</button><button id="bUndo" title="Annulla (Ctrl+Z)">Annulla</button><button id="bRedo" title="Ripeti">Ripeti</button><button id="bExp">Esporta PNG</button></div></header>
+<style>
+.app{display:grid;grid-template-columns:176px minmax(0,1fr) 372px;height:calc(100vh - 70px);min-height:560px}
+.pal{border-right:1px solid var(--line);overflow:auto;padding:10px 8px}.pal h3{font:600 13px Figtree,sans-serif;color:var(--mut);margin:12px 6px 4px}
+.pal button{display:flex;align-items:center;gap:10px;width:100%;background:none;box-shadow:none;text-align:start;padding:6px 8px;min-height:40px;font-weight:600;font-size:14px}.pal button:hover{background:var(--pan)}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mid{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.board{position:relative;overflow:hidden;background:var(--board) radial-gradient(var(--dot) 1.2px,transparent 1.3px) 0 0/22px 22px;touch-action:none;cursor:grab}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+#wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+#wires path{fill:none;stroke-linecap:round}#wires .hit{stroke:transparent;stroke-width:16;cursor:pointer;pointer-events:stroke}#wires .w{stroke-width:3.2;pointer-events:none}#wires .w.on{stroke-width:5}#wires .fb{stroke:#5b3478;stroke-width:2;stroke-dasharray:6 6;pointer-events:none;opacity:.8}
+.ov{position:absolute;display:flex;gap:6px;flex-wrap:wrap}.ov button{min-height:36px;padding:4px 10px;background:var(--bg)}
+.leg{left:10px;bottom:10px;background:var(--bg);border-radius:6px;padding:6px 10px;font-size:13px;color:var(--mut);align-items:center;max-width:calc(100% - 20px)}.leg b{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 6px;vertical-align:-1px}
+.zm{right:10px;bottom:10px}
+</style>
+<div class="app"><aside class="pal" id="pal" aria-label="Processi"></aside>
+<section class="mid"><div class="board" id="board"><div class="world" id="world"><svg id="wires"></svg></div>
+<div class="ov leg" id="leg">Filo = forma che viaggia <b style="background:#2f55d4"></b>3 <b style="background:#17a398"></b>4 <b style="background:#8a4fb0"></b>5 <b style="background:#e8a317"></b>6 <b style="background:#b83a55"></b>8 <b style="background:#5b3478"></b>10+</div>
+<div class="ov zm"><button id="zOut" aria-label="Riduci">−</button><button id="zIn" aria-label="Ingrandisci">+</button><button id="zFit">Adatta</button><button id="zLay">Disponi</button></div></div>
+<style>
+.node{position:absolute;width:184px;background:var(--card);border-radius:8px;box-shadow:0 0 0 1px var(--line),0 2px 6px rgba(20,10,30,.08);user-select:none;touch-action:none}
+.node.on{box-shadow:0 0 0 2.5px var(--sel),0 4px 14px rgba(20,10,30,.18)}
+.nh{display:flex;align-items:center;gap:7px;padding:6px 8px;cursor:move;font-weight:700;font-size:14px}.nh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star{font-size:12px;font-weight:700;color:#fff;background:#5b3478;border-radius:4px;padding:1px 6px}
+.th{position:relative;margin:0 8px;height:112px;border-radius:5px;background:conic-gradient(var(--pan) 25%,var(--bg) 0 50%,var(--pan) 0 75%,var(--bg) 0) 0 0/14px 14px;overflow:hidden}.th canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sum{padding:4px 8px 2px;font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}.sum em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.sb{flex:none;font-weight:700;font-size:12px;color:#fff;border-radius:4px;padding:0 5px}
+.ins{padding:2px 0 8px}.port{position:relative;display:flex;align-items:center;gap:6px;font-size:13px;height:24px;padding-left:14px;cursor:crosshair}
+.port i{position:absolute;left:-7px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--mut)}.port.fit i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px currentColor}
+.port.out{position:absolute;right:-7px;top:96px;width:14px;height:14px;padding:0}.port.out i{left:0;top:0;background:var(--ink);border-color:var(--ink)}
+.fx{border-top:1px solid var(--line);padding:10px max(1.5vw,12px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}
+.fx label{grid-column:1/-1;font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.fx label small{font-weight:400;color:var(--mut)}
+.fx textarea{width:100%;min-height:76px;max-height:180px;resize:vertical;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.fx .b{display:grid;gap:6px}#fxe{grid-column:1/-1;color:var(--bad);font-size:14px;min-height:0;margin:0}
+</style>
+<div class="fx"><label for="fxt">Formula del flusso <small>processo{parametro:valore}(ingresso) · porta=… per gli ingressi con nome · $ = giro precedente · A = … per riusare</small></label><textarea id="fxt" spellcheck="false"></textarea><div class="b"><button class="p" id="fxA">Applica</button><button id="fxC">Copia</button></div><p id="fxe" role="status"></p></div>
+</section>
+<style>
+.insp{border-left:1px solid var(--line);overflow:auto;padding:14px 16px 30px;display:grid;gap:14px;align-content:start}
+.ih{display:flex;align-items:center;gap:10px}.ih h2{font-size:24px}.ih .ic{width:30px;height:30px}
+.desc{margin:0;color:var(--mut);font-size:14px}
+.pv{position:relative;height:0;padding-bottom:100%;border-radius:8px;background:conic-gradient(var(--pan) 25%,var(--bg) 0 50%,var(--pan) 0 75%,var(--bg) 0) 0 0/18px 18px;overflow:hidden}.pv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pvi{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.grp{display:grid;gap:10px}.grp h3{font-size:17px}
+.ctl{display:grid;gap:3px;font-size:14px}.ctl>span{display:flex;justify-content:space-between;gap:8px}.ctl output{font-weight:700;white-space:nowrap}
+input[type=range]{width:100%;height:28px;accent-color:#17a398;margin:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px}.chk input{width:20px;height:20px;accent-color:#2445b8}
+.hint{font-size:13px;color:var(--mut);margin:0}
+.err{color:var(--bad);font-size:14px;margin:0}
+.lk{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--pan);border-radius:6px;padding:2px 2px 2px 10px;font-size:14px}.lk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lk button{min-height:34px;padding:2px 10px;background:none;box-shadow:none}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.gi{display:flex;align-items:center;gap:8px;padding:4px;border-radius:6px;font-size:13px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}.gi.on{box-shadow:inset 0 0 0 2px #2445b8}.gi input{position:absolute;opacity:0;pointer-events:none}.gi canvas{width:40px;height:40px;flex:none;border-radius:4px}
+.cnt{font-size:12px;margin-left:2px}
+</style>
+<aside class="insp" id="insp" aria-label="Ispettore"></aside></div>
+<style>
+.modal{position:fixed;inset:0;background:rgba(15,10,20,.55);display:grid;place-items:center;z-index:20;padding:16px}.modal[hidden]{display:none}
+.mp{background:var(--bg);border-radius:10px;width:min(1040px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px;display:grid;gap:12px}
+.mp h2{font-size:26px}.mh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ec{display:grid;gap:6px;align-content:start}.ec code{font-size:12px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.par{font-size:13px;color:var(--mut);overflow-wrap:anywhere;margin:0}
+#expImg{max-width:min(560px,100%);border-radius:8px;display:block;background:conic-gradient(var(--pan) 25%,var(--bg) 0 50%,var(--pan) 0 75%,var(--bg) 0) 0 0/18px 18px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1c1620;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
+@media(max-width:900px){.app{display:block;height:auto}.pal{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px}.pal h3{display:none}.pal button{width:auto;flex:none;white-space:nowrap}.board{height:62vh;min-height:380px}.insp{border-left:0;border-top:1px solid var(--line)}.leg{display:none}header h1{font-size:22px}}
+</style>
+<div class="modal" id="evo" hidden><div class="mp" role="dialog" aria-labelledby="evoT"><div class="mh"><h2 id="evoT">Evoluzione</h2><div class="row"><label class="ctl" style="min-width:190px"><span>Mutazioni per figlio <output id="evoMo">2</output></span><input type="range" id="evoM" min="1" max="4" value="2"></label><button class="p" id="evoN">Nuova generazione</button><button id="evoX">Chiudi</button></div></div><p class="par" id="evoP"></p><div class="eg" id="evoG"></div></div></div>
+<div class="modal" id="exp" hidden><div class="mp" role="dialog" aria-labelledby="expT" style="width:min(640px,100%)"><div class="mh"><h2 id="expT">Esporta PNG</h2><button id="expX">Chiudi</button></div><img id="expImg" alt="Uscita del flusso a 2048 pixel"><div class="row"><a class="p" id="expA" download="atelier.png" style="display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:6px;background:#2445b8;color:#fff;font-weight:600;text-decoration:none">Scarica</a></div><p class="hint">Se il pulsante non scarica, nel file aperto dal computer funziona; qui puoi anche tenere premuto o fare clic destro sull’immagine e scegliere Salva.</p></div></div>
+<script>
+{
+// Motore geometrico: lato unitario, numeri complessi come [x,y]
+const RD=Math.PI/180,S3=Math.sqrt(3);
+const ad=(a,b)=>[a[0]+b[0],a[1]+b[1]],sb=(a,b)=>[a[0]-b[0],a[1]-b[1]],ml=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],ks=(k,a)=>[k*a[0],k*a[1]],ex=d=>[Math.cos(d*RD),Math.sin(d*RD)],ab=a=>Math.hypot(a[0],a[1]);
+const cen=p=>{let x=0,y=0;for(const v of p){x+=v[0];y+=v[1]}return[x/p.length,y/p.length]};
+const KN={3:'3',4:'4',6:'6',8:'8',12:'c'};
+const P=(p,k,k2=k,m=0)=>({p,k,k2,m});
+const ngon=(n,c,rot)=>{const R=.5/Math.sin(Math.PI/n);return Array.from({length:n},(_,i)=>ad(c,ks(R,ex(rot+360*i/n))))};
+const I=(q,id,full,x)=>({...q,id,full:full||q.p,...x});
+const ease=(a,b,t)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+const hole=(p,t,a,b)=>t<.5?P(p,a||'v','v',ease(0,.18,t)):P(p,'v',b||'v',ease(.82,1,t));
+const modn=(i,n)=>((i%n)+n)%n;
+// ---- A. maglia di rombi: una direzione per ogni riga e colonna ----
+const QP={
+ '4444':[[90],[0]],'333333':[[120,60],[0]],'33344':[[90,60,90,120],[0]],
+ 'u17':[[90,90,60,90,90,120],[0]],'u18':[[90,90,90,60,90,90,90,120],[0]],
+ 'u19':[[90,60,60,90,120,120],[0]],'u20':[[90,60,60,60,90,120,120,120],[0]],
+ '33434':[[75,105],[-15,15]],'u15':[[75,75,105,105],[-15,15]]};
+function quad(al,be,R){
+ const n=Math.ceil(R*1.45)+3,X=[[0,0]],Y=[[0,0]],x={},y={};x[0]=[0,0];y[0]=[0,0];
+ for(let i=0;i<n;i++){x[i+1]=ad(x[i],ex(be(i)));x[-i-1]=sb(x[-i],ex(be(-i-1)));y[i+1]=ad(y[i],ex(al(i)));y[-i-1]=sb(y[-i],ex(al(-i-1)))}
+ const o=[];
+ for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){
+  const a=ad(x[j],y[i]);if(ab(a)>R+2)continue;
+  const b=ad(x[j+1],y[i]),c=ad(x[j+1],y[i+1]),d=ad(x[j],y[i+1]),D=al(i)-be(j),f=Math.min(1,Math.abs(D-90)/30);
+  const g=f<.001?0:f;
+  const F=[a,b,c,d],id=i+','+j;
+  if(!g)o.push(I(P(F,'4'),id,F));
+  else if(D<90)o.push({...I(P([a,b,d],'4','3',g),id,F),q:g},{...I(P([b,c,d],'4','3',g),id,F),q:g});
+  else o.push({...I(P([a,b,c],'4','3',g),id,F),q:g},{...I(P([a,c,d],'4','3',g),id,F),q:g});
+ }return o}
+const mean=a=>ks(1/a.length,a.map(ex).reduce(ad));
+function qmove(A,B){const[a1,b1]=QP[A],[a2,b2]=QP[B];
+ const L=(u,v,t)=>i=>u[modn(i,u.length)]*(1-t)+v[modn(i,v.length)]*t;
+ const per=(u,v,t)=>{const f=L(u,v,t);return mean(Array.from({length:u.length*v.length},(_,i)=>f(i)))};
+ return(t,R)=>({o:quad(L(a1,a2,t),L(b1,b2,t),R),m:[per(b1,b2,t),per(a1,a2,t)]})}
+// ---- B. corpi rigidi uniti da barre (4.8.8, 3.12.12, 4.6.12, u7) ----
+function latt(U,V,R,f){const n=Math.ceil(R/Math.min(ab(U),ab(V))*1.6)+1;for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const c=ad(ks(i,U),ks(j,V));if(ab(c)<=R+3.2)f(c,i,j)}}
+const bar=(tip,psi)=>{const w=ad([tip,0],ex(psi));return{D:ab(w),th:-Math.atan2(w[1],w[0])/RD}};
+function sqbars(star,t,R){const rho=star?.5+S3/2:Math.SQRT1_2,{D,th}=bar(2*rho,(star?150:135)*t),o=[];
+ const tip=k=>ks(rho,ex(90*k+th)),nk=k=>ks(Math.SQRT1_2,ex(45+90*k+th));
+ latt([D,0],[0,D],R,(c,i0,j0)=>{const id=i0+','+j0;
+  if(star){o.push(I(P([0,1,2,3].map(k=>ad(c,nk(k))),'4'),id+'q'));for(let k=0;k<4;k++)o.push(I(P([ad(c,nk(k-1)),ad(c,tip(k)),ad(c,nk(k))],'3'),id+'t'+k))}
+  else o.push(I(P([0,1,2,3].map(k=>ad(c,tip(k))),'4'),id+'q'));
+  const h=[];[[0,0,0,1],[1,0,1,2],[1,1,2,3],[0,1,3,0]].forEach(([i,j,f,g])=>{const b=ad(c,[i*D,j*D]);
+    // percorso antiorario attorno al foro: entra da g, esce da f
+    h.push(ad(b,tip(g)));if(star)h.push(ad(b,nk(f)));h.push(ad(b,tip(f)))});
+  if(t<.999)o.push({...I(hole(h,t,star?'c':'8',star?'4':null),id+'h',h,{h:1}),b:1});else if(star){const g=ad(c,[D/2,D/2]),u=[];for(const v of h)if(!u.some(w=>ab(sb(v,w))<.01))u.push(v);o.push(P(u.sort((x,y)=>ab(sb(x,g))-ab(sb(y,g))).slice(0,4).sort((x,y)=>Math.atan2(x[1]-g[1],x[0]-g[0])-Math.atan2(y[1]-g[1],y[0]-g[0])),'v','4',1))}
+  if(t>=.999)o.push({...I(P(h,'v'),id+'h',h,{h:1}),z:1});
+ });return{o,m:[[D,0],[0,D]]}}
+function hcbars(hex,t,R){const tipd=hex?S3:2/S3,{D,th}=bar(tipd,(hex?90:150)*t),o=[],U=[D*S3,0],V=ks(D*S3,ex(60));
+ const body=(c,s)=>hex?ngon(6,c,th):ngon(3,c,90+th+(s?180:0));
+ latt(U,V,R,(c,i0,j0)=>{const id=i0+','+j0; // foro in c, corpi ai vertici di un esagono di raggio D
+  o.push(I(P(body(ad(c,ks(D,ex(90))),0),hex?'6':'3'),id+'a'),I(P(body(ad(c,ks(D,ex(30))),1),hex?'6':'3'),id+'b'));
+  const h=[];for(let k=0;k<6;k++){const a=30+60*k,b=ad(c,ks(D,ex(a)));
+   if(hex)h.push(ad(b,ex(a+210+th)),ad(b,ex(a+150+th)));
+   else h.push(ad(b,ks(1/S3,ex(a+240+th))),ad(b,ks(1/S3,ex(a+120+th))))}
+  o.push({...I(hole(h,t,'c',null),id+'h',h,{h:1}),b:1,z:!hex&&t>=.999});
+  if(hex){ for(const a of[90,210,330]){ // quadrati tra esagoni: dal corpo A (a 90 gradi) ai suoi tre vicini
+    const b=ad(c,ks(D,ex(90))),d=ad(b,ks(D,ex(a)));
+    const w=[ad(b,ex(a-30+th)),ad(d,ex(a+210+th)),ad(d,ex(a+150+th)),ad(b,ex(a+30+th))];o.push({...I(hole(w,t,'4',null),id+'s'+a,w,{h:1}),b:1,z:t>=.999})}
+   if(t>.82){const m=ease(.82,1,t);o.push(P(ngon(6,c,th+60),'v','6',m));const H=ngon(6,c,0+th+60);
+    for(let k=0;k<6;k++){const a=H[k],b=H[(k+1)%6];o.push(P([a,ad(ad(a,b),ks(-1,c)),b],'v','3',m))}}}
+ });return{o,m:[U,V]}}
+// triangoli rotanti 333333 (t=0) -> 3636 (t=1)
+function rottri(t,R){const th=60*(1-t),D=2/S3*Math.cos(th*RD),U=[D*S3,0],V=ks(D*S3,ex(60)),o=[];
+ latt(U,V,R,(c,i0,j0)=>{const id=i0+','+j0;o.push(I(P(ngon(3,ad(c,ks(D,ex(90))),90+th),'3'),id+'a'),I(P(ngon(3,ad(c,ks(D,ex(30))),270-th),'3'),id+'b'));
+  const h=Array.from({length:6},(_,k)=>{const a=30+60*k,s=k%2?1:-1;return ad(ad(c,ks(D,ex(a))),ks(1/S3,ex(a+120+s*th)))});o.push({...I(hole(h,t,null,'6'),id+'h',h,{h:1}),z:t<=.001})});
+ return{o,m:[U,V]}}
+// alveare: 666 (phi=30) -> 4444 (phi=0) -> rientrante (phi<0)
+function comb(phi,R,t){const c=Math.cos(phi*RD),s=Math.sin(phi*RD),U=[2*c,0],V=[c,1+s],W=[0,2+2*s],o=[];
+ latt(U,W,R,(q,i0,j0)=>{for(const z of[q,ad(q,V)]){const id=i0+','+j0+(z==q?'a':'b');const p=[[0,0],[c,-s],[2*c,0],[2*c,1],[c,1+s],[0,1]].map(v=>ad(v,z)),m=ease(.6,1,t);
+  if(t>.6)o.push({...I(P([p[0],p[1],p[4],p[5]],'6','4',m),id,p,{fan:1}),q:m},{...I(P([p[1],p[2],p[3],p[4]],'6','4',m),id,p,{fan:1}),q:m});else o.push(I(P(p,'6'),id,p,{fan:1}))}});
+ return{o,m:[U,W]}}
+// strisce di 3636 separate da righe di quadrati: p=0 -> 3636, p=1 -> u12
+function strips(p,t,R){const d=90*(1-t),h=S3/2,v=ex(d),H=2*h+v[1],o=[],n=Math.ceil(R/H)+1,m=Math.ceil(R/2)+2;
+ for(let i=-n;i<=n;i++){const e=modn(i,2),x0=e?v[0]+p:0,y0=i*H;
+  for(let j=-m;j<=m;j++){const x=x0+2*j,f=a=>a.map(q=>[q[0]+x,q[1]+y0]);
+   const id=i+','+j;o.push(I(P(f([[0,0],[1,0],[1.5,h],[1,2*h],[0,2*h],[-.5,h]]),'6'),id+'e'),I(P(f([[1,0],[2,0],[1.5,h]]),'3'),id+'u'),I(P(f([[1,2*h],[1.5,h],[2,2*h]]),'3'),id+'d'));
+   for(const g of[0,1]){const w=e?-v[0]:v[0],y=f([[g,2*h],[g+1,2*h],[g+1+w,H],[g+w,H]]);o.push({...I(hole(y,t,'4',null),id+'h'+g,y,{h:1}),b:1,z:t>=.999})}}}
+ return{o,m:[[2,0],[0,2*H]]}}
+// stelle rotanti: u16 (rotazione 30) -> stelle diritte -> u7 (link telescopici 0->1)
+function stars(t,R){const rho=.5+S3/2,a=Math.min(1,t/.6),phi=30*(1-a),D=2*rho*Math.cos(phi*RD)+Math.max(0,(t-.6)/.4),o=[];
+ const tip=(k,s)=>ks(rho,ex(90*k+s*phi)),nk=(k,s)=>ks(Math.SQRT1_2,ex(45+90*k+s*phi));
+ latt([D,0],[0,D],R,(c,i,j)=>{const s=(i+j)%2?-1:1,id=i+','+j;
+  o.push(I(P([0,1,2,3].map(k=>ad(c,nk(k,s))),'4'),id+'q'));for(let k=0;k<4;k++)o.push(I(P([ad(c,nk(k-1,s)),ad(c,tip(k,s)),ad(c,nk(k,s))],'3'),id+'t'+k));
+  const C=[],T=[],h=[];[[0,0,0,1,s],[1,0,1,2,-s],[1,1,2,3,s],[0,1,3,0,-s]].forEach(([x,y,f,g,e])=>{const b=ad(c,[x*D,y*D]);const q=[ad(b,tip(g,e)),ad(b,nk(f,e)),ad(b,tip(f,e))];T.push(q[0]);C.push(q[1]);h.push(...q)});
+  // T[n] = cerniera fra il corpo n-1 e il corpo n
+  if(t>.6)o.push({...I(P(h,'v','c',ease(.9,1,t)),id+'h',h,{h:1}),b:1});
+  else{o.push(I(P(h.filter((_,n)=>n%3<2),'v'),id+'h',h,{h:1}));const m=ease(0,.12,t);if(m<1){const q=ab(sb(C[0],C[3]));const A=[0,1,2,3].map(n=>({t:T[(n+1)%4],a:C[n],b:C[(n+1)%4]}));
+   const tr=A.filter(x=>ab(sb(x.a,x.b))<1.4),sq=A.filter(x=>ab(sb(x.a,x.b))>=1.4);
+   for(const x of tr)o.push(P([x.a,x.t,x.b],'3','v',m));
+   if(sq.length==2)for(const x of tr){const near=(v)=>sq.map(z=>z.t).reduce((p,q)=>ab(sb(p,v))<ab(sb(q,v))?p:q);o.push(P([x.a,x.b,near(x.b),near(x.a)],'4','v',m))}}}
+ });return{o,m:[[D,0],[0,D]]}}
+// ---- C. frammentazione / ricomposizione ----
+function trihex(basis,cs,R){ // reticolo triangolare con esagoni centrati su cs + reticolo
+ const n=Math.ceil(R*1.2)+3,E1=[1,0],E2=ex(60),[a,b]=basis,det=a[0]*b[1]-a[1]*b[0],key=(i,j)=>{const u=(i*b[1]-j*b[0])/det,v=(a[0]*j-a[1]*i)/det;const f=x=>{x-=Math.floor(x+1e-6);return Math.round(x*1e4)};return f(u)+','+f(v)},S=new Set(cs.map(c=>key(...c))),H=(i,j)=>S.has(key(i,j)),pt=(i,j)=>ad(ks(i,E1),ks(j,E2)),o=[];
+ for(let i=-2*n;i<=2*n;i++)for(let j=-n;j<=n;j++){const q=pt(i,j);if(ab(q)>R+2)continue;
+  if(H(i,j))o.push(P(ngon(6,q,0),'6'));
+  if(!H(i,j)&&!H(i+1,j)&&!H(i,j+1))o.push(P([q,pt(i+1,j),pt(i,j+1)],'3'));
+  if(!H(i+1,j)&&!H(i,j+1)&&!H(i+1,j+1))o.push(P([pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],'3'))}
+ return o}
+const HX={'666':[[[1,1],[-1,2]],[[0,0]]],'3636':[[[2,0],[0,2]],[[0,0]]],'33336':[[[2,1],[-1,3]],[[0,0]]],'u9':[[[3,0],[0,3]],[[0,0]]],'u10':[[[3,1],[-1,4]],[[0,0]]],'u8':[[[3,0],[0,3]],[[0,0],[1,1]]],'u11':[[[5,0],[1,1]],[[0,0]]],'u12':[[[2,0],[1,2]],[[0,0]]],'333333':[[[1,0],[0,1]],[]]};
+const split6=L=>L.flatMap(q=>q.k=='6'&&q.p.length==6?q.p.map((v,i)=>P([cen(q.p),v,q.p[(i+1)%6]],'3')):[q]);
+function dfill(p,par){const c=cen(p),o=[],I=[];for(let k=0;k<12;k++){const a=p[k],b=p[(k+1)%12],m=sb(c,ks(.5,ad(a,b))),n=ks(1/ab(m),m),ang=modn(Math.round(Math.atan2(-m[1],-m[0])/RD/30),2);
+  if(ang==par){const u=ad(a,n),w=ad(b,n);o.push(P([a,b,w,u],'4'));I.push(u,w)}else I.push(null)}
+ const J=[];for(const v of I)if(v&&!J.some(w=>ab(sb(v,w))<.01))J.push(v);
+ J.sort((x,y)=>Math.atan2(x[1]-c[1],x[0]-c[0])-Math.atan2(y[1]-c[1],y[0]-c[0]));o.push(P(J,'6'));
+ for(let k=0;k<12;k++){const a=p[k],b=p[(k+1)%12],v=J.find(w=>Math.abs(ab(sb(w,a))-1)<.01&&Math.abs(ab(sb(w,b))-1)<.01);if(v)o.push(P([a,b,v],'3'))}
+ return o}
+const fillD=(L,par)=>L.flatMap(q=>q.k=='c'?dfill(q.p,par):[q]);
+const stat=(L)=>L.filter(q=>!q.z&&(q.m>.999?q.k2:q.k)!='v').map(q=>P(q.p,q.m>.999?q.k2:q.k));
+const TIL={
+ '488':R=>stat(sqbars(0,0,R).o),'3cc':R=>stat(hcbars(0,0,R).o),'46c':R=>stat(hcbars(1,0,R).o),'u16':R=>stat(stars(0,R).o),'u7':R=>stat(sqbars(1,0,R).o),
+ 'u13':R=>stat(strips(0,0,R).o),'u14':R=>stat(strips(1,0,R).o),
+ 'u6':R=>split6(TIL['46c'](R)),'u4':R=>fillD(TIL['46c'](R),FP.u4),'3464':R=>fillD(TIL['46c'](R),1-FP.u4),
+ 'u3':R=>fillD(TIL['3cc'](R),FP.u3),'u2':R=>fillD(TIL['3cc'](R),1-FP.u3),'u1':R=>split6(TIL['3464'](R)),
+ 'u5':R=>{const L=TIL['3464'](R+3),A=1+S3,hx=L.filter(q=>q.k=='6').map(q=>cen(q.p)),o0=hx.reduce((a,b)=>ab(a)<ab(b)?a:b),d0=hx.map(h=>sb(h,o0)).find(d=>Math.abs(ab(d)-A)<.01),e0=ml(d0,ex(60));
+   const N=d0[0]*e0[1]-d0[1]*e0[0],sel=hx.filter(h=>{const d=sb(h,o0),u=Math.round((d[0]*e0[1]-d[1]*e0[0])/N),v=Math.round((d0[0]*d[1]-d0[1]*d[0])/N);return!modn(u,2)&&!modn(v,2)});
+   const o=L.filter(q=>{const c=cen(q.p);return!sel.some(h=>ab(sb(c,h))<1.7)});
+   for(const h of sel)o.push(P(ngon(12,h,Math.round((Math.atan2(d0[1],d0[0])/RD)/30)*30+15),'c'));return o.filter(q=>ab(cen(q.p))<R+2)}
+};
+const FP={u4:0,u3:0};
+for(const k in QP)if(QP[k])TIL[k]=R=>quad(i=>QP[k][0][modn(i,QP[k][0].length)],i=>QP[k][1][modn(i,QP[k][1].length)],R).map(q=>P(q.p,q.m>.9?'3':q.k));
+for(const k in HX)if(!TIL[k])TIL[k]=R=>trihex(...HX[k],R);
+// ---- D. meccanismo universale: ogni tassellazione + poligoni duali ----
+const rk=v=>Math.round(v[0]*20)+'_'+Math.round(v[1]*20);
+const usc=(r,al)=>Math.sqrt(1+r*r+2*r*Math.sin(al*RD));
+function topo(L){const V=new Map(),key=v=>Math.round(v[0]*50)+'_'+Math.round(v[1]*50),get=v=>{const a=Math.round(v[0]*50),b=Math.round(v[1]*50);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const e=V.get((a+i)+'_'+(b+j));if(e&&ab(sb(e.v,v))<.02)return e}const e={v,c:[],g:0};V.set(key(v),e);return e};
+ const E=new Map();
+ for(const q of L){const c=cen(q.p),n=q.p.length;q.c=c;q.p.forEach((v,i)=>{const e=get(v);e.c.push({c,k:q.k,n});e.g+=180-360/n;const m=ks(.5,ad(v,q.p[(i+1)%n])),a=Math.round(m[0]*20),b=Math.round(m[1]*20);let h;for(let x=-1;x<2&&!h;x++)for(let y=-1;y<2&&!h;y++){const z=E.get((a+x)+'_'+(b+y));if(z&&ab(sb(z.m,m))<.03)h=z}if(h)h.c.push(c);else E.set(a+'_'+b,{m,a:v,b:q.p[(i+1)%n],c:[c]})})}
+ const W=[...V.values()].filter(e=>Math.abs(e.g-360)<1);for(const e of W)e.c.sort((x,y)=>Math.atan2(x.c[1]-e.v[1],x.c[0]-e.v[0])-Math.atan2(y.c[1]-e.v[1],y.c[0]-e.v[0]));
+ return{L,W,E:[...E.values()].filter(e=>e.c.length==2)}}
+function univ(T,r,al,dual=1){const g=90-al,w=ad([1,0],ks(r,ex(g))),s=ab(w),th=-Math.atan2(w[1],w[0])/RD,z=ex(th),d=sb([s,0],z),o=[];
+ for(const q of T.L)o.push(I(P(q.p.map(v=>ad(ks(s,q.c),ml(z,sb(v,q.c)))),q.k),'p'+rk(q.c)));
+ if(dual)for(const e of T.W)o.push(I(P(e.c.map(c=>ad(ml(z,e.v),ml(d,c.c))),'d'),'d'+rk(e.v)));
+ return{o,s,th}}
+function hexmove(a0,a1,f0,f1){return(t,R)=>{const al=a0+(a1-a0)*t,r=1/S3,s=usc(r,al),T=topo(trihex(...HX['666'],R/s+1)),u=univ(T,r,al),w=ad([1,0],ks(r,ex(90-al))),th=-Math.atan2(w[1],w[0])/RD,z=ex(th),d=sb([s,0],z),o=u.o.map(q=>q.k=='d'?{...q,k:'3',k2:'3'}:q);
+  for(const e of T.E){const X={id:'e'+rk(e.m),h:1,z:al<=.5},p=[ad(ml(z,e.a),ml(d,e.c[0])),ad(ml(z,e.b),ml(d,e.c[0])),ad(ml(z,e.b),ml(d,e.c[1])),ad(ml(z,e.a),ml(d,e.c[1]))];
+   const h=hole(p,t,f0,f1),tri=(t<.5?f0:f1)=='3';if(tri){const x=ab(sb(p[0],p[2]))<ab(sb(p[1],p[3]))?[[p[0],p[1],p[2]],[p[0],p[2],p[3]]]:[[p[0],p[1],p[3]],[p[1],p[2],p[3]]];for(const y of x)o.push({...P(y,h.k,h.k2,h.m),...X,full:p})}else o.push({...h,...X,full:p})}
+  return{o,m:[[s,0],[0,s]]}}}
+// ---- E. grafo dei passaggi ----
+const MV=[];const mech=(a,b,f,n,d)=>MV.push({a,b,f,n,d,c:1});
+const QK=Object.keys(QP);
+for(let i=0;i<QK.length;i++)for(let j=i+1;j<QK.length;j++)mech(QK[i],QK[j],qmove(QK[i],QK[j]),'Maglia di rombi','Barre uguali incernierate: ogni riga e ogni colonna ruota del proprio angolo.');
+mech('488','4444',(t,R)=>sqbars(0,t,R),'Quadrati e barre','I quadrati ruotano, la barra si ripiega di 135° e va a coincidere con il lato.');
+mech('3cc','333333',(t,R)=>hcbars(0,t,R),'Triangoli e barre','I triangoli ruotano di 60°, la barra si ripiega di 150° e il dodecagono si chiude.');
+mech('46c','3636',(t,R)=>hcbars(1,t,R),'Esagoni e doppie barre','I quadrati si appiattiscono, gli esagoni si toccano per i vertici. La stella che resta si riempie con un esagono e 6 triangoli.');
+mech('u7','33434',(t,R)=>sqbars(1,t,R),'Stelle e barre','Ogni quadrato con i suoi 4 triangoli è una stella rigida. La barra si ripiega di 150° e il dodecagono diventa un quadrato.');
+mech('u16','u7',stars,'Stelle rotanti','Le stelle contro-ruotano di 30°, poi i giunti si allungano da 0 a 1 lato. È l’unico passaggio che chiede un link telescopico.');
+mech('333333','3636',rottri,'Triangoli rotanti','Triangoli rigidi uniti per i vertici, rotazione di 60°. I fori diventano esagoni.');
+mech('3636','33336',hexmove(0,60,null,'3'),'Esagoni e triangoli rotanti','Le fessure si aprono a 60° e accolgono coppie di triangoli.');
+mech('33336','3464',hexmove(60,90,'3','4'),'Esagoni e triangoli rotanti','Le fessure passano da 60° a 90° e diventano quadrati.');
+mech('666','4444',(t,R)=>comb(30*(1-t),R,t),'Alveare incernierato','Le barre oblique si distendono: ogni cella diventa un mattone 2×1. Oltre questo punto l’alveare è rientrante e quindi auxetico.');
+mech('u13','3636',(t,R)=>strips(0,t,R),'Righe a scorrimento','Le righe di quadrati si coricano fino a chiudersi.');
+mech('u14','u12',(t,R)=>strips(1,t,R),'Righe a scorrimento','Le righe di quadrati si coricano fino a chiudersi.');
+const frag=(fine,coarse,A,B,d)=>MV.push({a:fine,b:coarse,n:'Ricomposizione',F:1,c:1.3,d,f:(t,R)=>{const x=A(R),y=B(R);const m=t<.5?2*t*t:1-2*(1-t)**2;return{o:t>.999?y:t<.001?x:[...x,...y.map(q=>({...q,a:m}))],m:[[1,0],[0,1]]}}});
+for(const k of['666','3636','33336','u8','u9','u10','u11','u12'])frag('333333',k,R=>trihex(...HX['333333'],R),R=>trihex(...HX[k],R),'6 triangoli si saldano in un esagono. I vertici non si muovono.');
+frag('u1','3464',R=>TIL.u1(R),R=>TIL['3464'](R),'6 triangoli si saldano in un esagono. I vertici non si muovono.');
+frag('u6','46c',R=>TIL.u6(R),R=>TIL['46c'](R),'6 triangoli si saldano in un esagono. I vertici non si muovono.');
+for(const[k,c]of[['u2','3cc'],['u3','3cc'],['u4','46c'],['3464','46c'],['3464','u5']])frag(k,c,R=>TIL[k](R),R=>TIL[c](R),'Esagono, 6 quadrati e 6 triangoli si saldano in un dodecagono.');
+function route(A,B){const d={[A]:0},pr={},done=new Set();for(;;){let u=null;for(const k in d)if(!done.has(k)&&(u===null||d[k]<d[u]))u=k;if(u===null)return null;if(u==B)break;done.add(u);for(const m of MV){const v=m.a==u?m.b:m.b==u?m.a:null;if(v&&!(d[v]<=d[u]+m.c)){d[v]=d[u]+m.c;pr[v]={m,rev:m.b==u,from:u,to:v}}}}
+ const r=[];for(let k=B;k!=A;k=pr[k].from)r.unshift(pr[k]);return r}
+const fr=(s,t,R)=>s.m.f(s.rev?1-t:t,R);
+const app=(z,v)=>ad(ml(z.a,z.f?[v[0],-v[1]]:v),z.b);
+function align(E1,S2){ // isometria che porta S2 (inizio passo) su E1 (fine passo precedente)
+ const cs=E1.map(q=>({c:cen(q.p),k:q.k})),g=new Map();for(const q of cs){const a=Math.round(q.c[0]*2)+'_'+Math.round(q.c[1]*2);(g.get(a)||g.set(a,[]).get(a)).push(q)}
+ const has=(v,k)=>{const a=Math.round(v[0]*2),b=Math.round(v[1]*2);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of g.get((a+i)+'_'+(b+j))||[])if(q.k==k&&ab(sb(q.c,v))<.05)return 1;return 0};
+ const t=E1.filter(q=>ab(cen(q.p))<3.2).reduce((a,b)=>b.p.length>a.p.length||b.p.length==a.p.length&&ab(cen(b.p))<ab(cen(a.p))?b:a),tc=cen(t.p),tv=sb(t.p[0],tc);let best=null;
+ for(const u of S2){if(u.k!=t.k)continue;const uc=cen(u.p);if(ab(uc)>5)continue;const nb=S2.filter(q=>ab(sb(cen(q.p),uc))<3.6);
+  for(const f of[0,1])for(const w of u.p){let d=sb(w,uc);if(f)d=[d[0],-d[1]];const a=ks(1/(ab(d)**2),ml(tv,[d[0],-d[1]])),z={a,f,b:sb(tc,ml(a,f?[uc[0],-uc[1]]:uc))},cost=ab(z.b)+f*3+Math.abs(Math.atan2(a[1],a[0]));
+   if(best&&cost>=best.cost)continue;if(nb.every(q=>has(app(z,cen(q.p)),q.k)))best={...z,cost}}}
+ return best||{a:[1,0],f:0,b:[0,0],fail:1}}
+function plan(A,B){const r=route(A,B);let z={a:[1,0],f:0,b:[0,0]};r.forEach((s,i)=>{if(i){const p=r[i-1],E1=stat(fr(p,1,13).o).map(q=>({...q,p:q.p.map(v=>app(p.z,v))}));z=align(E1,stat(fr(s,0,10).o))}s.z=z});return r}
+function strain(s,t){const A=fr(s,t,.1).m,B=fr(s,0,.1).m,d=B[0][0]*B[1][1]-B[0][1]*B[1][0],I=[[B[1][1]/d,-B[1][0]/d],[-B[0][1]/d,B[0][0]/d]],F=[[0,1].map(j=>A[0][0]*I[0][j]+A[1][0]*I[1][j]),[0,1].map(j=>A[0][1]*I[0][j]+A[1][1]*I[1][j])];
+ const J=Math.abs(F[0][0]*F[1][1]-F[0][1]*F[1][0]),q=F.flat().reduce((x,y)=>x+y*y,0),e=Math.sqrt(Math.max(0,q*q-4*J*J)),l=[Math.sqrt((q+e)/2),Math.sqrt(Math.max(1e-9,(q-e)/2))];l.sort((x,y)=>Math.abs(Math.log(y))-Math.abs(Math.log(x)));
+ return{l,J,nu:Math.abs(Math.log(l[0]))<1e-4?null:-Math.log(l[1])/Math.log(l[0])}}
+// ---- F. immagini attaccate ai pezzi ----
+const sar=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-p[i][1]*q[0]}return a/2};
+const ccw=p=>sar(p)<0?[...p].reverse():p;
+function clip(A,B){ // intersezione di convessi; B antiorario
+ let o=A;for(let i=0;i<B.length&&o.length;i++){const a=B[i],d=sb(B[(i+1)%B.length],a),s=v=>d[0]*(v[1]-a[1])-d[1]*(v[0]-a[0]),n=[];for(let k=0;k<o.length;k++){const p=o[k],q=o[(k+1)%o.length],x=s(p),y=s(q);if(x>=-1e-9)n.push(p);if(x>1e-9&&y<-1e-9||x<-1e-9&&y>1e-9)n.push(ad(p,ks(x/(x-y),sb(q,p))))}o=n}return o}
+const bary=(T,v)=>{const[a,b,c]=T,D=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]),m=((v[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(v[1]-a[1]))/D,n=((b[0]-a[0])*(v[1]-a[1])-(v[0]-a[0])*(b[1]-a[1]))/D;return[1-m-n,m,n]};
+const mix=(T,w)=>[T[0][0]*w[0]+T[1][0]*w[1]+T[2][0]*w[2],T[0][1]*w[0]+T[1][1]*w[1]+T[2][1]*w[2]];
+// tre punti di un poligono non allineati (area massima)
+const tri3=p=>{let b=[0,1,2],m=0;for(let i=2;i<p.length;i++)for(let j=1;j<i;j++){const a=Math.abs(sar([p[0],p[j],p[i]]));if(a>m){m=a;b=[0,j,i]}}return b};
+const amap=(X,Y)=>{const t=tri3(X),x=t.map(i=>X[i]),y=t.map(i=>Y[i]);return v=>mix(y,bary(x,v))};
+const inv=(z,v)=>{const w=sb(v,z.b),n=z.a[0]**2+z.a[1]**2,q=ks(1/n,ml(w,[z.a[0],-z.a[1]]));return z.f?[q[0],-q[1]]:q};
+const pcs=(s,t,R)=>{const M=new Map();for(const q of fr(s,t,R).o)if(q.id&&!M.has(q.id))M.set(q.id,q);return M};
+const fant=p=>{const c=cen(p);return p.map((v,i)=>[v,p[(i+1)%p.length],c])};
+const corner=(q,T)=>T=='w'?[q.full[0],q.full[1],q.full[2]]:fant(q.full)[T];
+const ext=F=>F.reduce((m,f)=>Math.max(m,...f.w.map(ab)),0);
+// F: frammenti {w: punti nel mondo, u: punti nell'immagine, im}. Assegna ogni frammento ai pezzi del passo.
+function bind(s,F,el){const W=F.map(f=>({...f,w:f.w.map(v=>inv(s.z,v))}));if(s.m.F)return W.map(f=>({...f,st:1}));
+ const R=ext(W)+2,A=pcs(s,0,R),mid=pcs(s,.5,R*4<60?R*2.2:R+8),o=[],late=[];let fold=0;
+ const put=(q,T,cell,vt,nw)=>{const C=ccw(cell),c=cen(C),r=Math.max(...C.map(v=>ab(sb(v,c))));for(const f of W){f.c||(f.c=cen(f.w),f.r=Math.max(...f.w.map(v=>ab(sb(v,f.c)))));if(ab(sb(f.c,c))>r+f.r)continue;const g=clip(f.w,C);if(g.length<3||Math.abs(sar(g))<2e-4)continue;const m=amap(f.w,f.u),tr=vt||corner(q,T),n={nw,id:q.id,T,b:g.map(v=>bary(tr,v)),u:g.map(m),im:f.im,h:q.h};o.push(n)}};
+ for(const q of A.values()){if(!q.h){if(q.fan)fant(q.full).forEach((t,i)=>put(q,i,t));else put(q,'w',q.full);continue}
+  const a=sar(q.full),mq=mid.get(q.id),sg=Math.sign(mq?sar(mq.full):a)||1,ft=fant(q.full);
+  if(Math.abs(a)>.02&&ft.every(t=>sar(t)*sg>-1e-6))ft.forEach((t,i)=>{if(Math.abs(sar(t))>1e-5)put(q,i,t)});else{if(Math.abs(a)>.02)fold=1;if(el&&mq)late.push([q,mq])}}
+ if(fold){const sol=[...A.values()].filter(x=>!x.h).map(x=>cen(x.full));for(const x of stat(fr(s,0,R).o)){const c=cen(x.p);if(sol.some(v=>ab(sb(v,c))<.05))continue;const C=ccw(x.p);for(const f of W){const g=clip(f.w,C);if(g.length>2&&Math.abs(sar(g))>2e-4)o.push({w:g,u:g.map(amap(f.w,f.u)),im:f.im,st:1,h:1,fd:1})}}}
+ if(late.length){ // fori che si aprono da chiusi: la membrana riporta l'immagine secondo la deformazione media
+  const a=fr(s,0,.1).m,b=fr(s,1,.1).m,d=b[0][0]*b[1][1]-b[0][1]*b[1][0],back=v=>{const x=(v[0]*b[1][1]-v[1]*b[1][0])/d,y=(b[0][0]*v[1]-b[0][1]*v[0])/d;return ad(ks(x,a[0]),ks(y,a[1]))},E=pcs(s,1,R*Math.max(1,...strain(s,1).l)+3);
+  for(const[q]of late){const e=E.get(q.id);if(e)fant(e.full.map(back)).forEach((t,i)=>{if(Math.abs(sar(t))>1e-4)put({id:q.id,h:1},i,t,t,1)})}}
+ return o}
+const pose=(B,M)=>B.map(f=>{if(f.st)return f;const q=M.get(f.id);if(!q)return null;const t=corner(q,f.T);return{...f,w:f.b.map(x=>mix(t,x))}}).filter(Boolean);
+function skin(pl,F,el){let mx=ext(F);for(const s of pl){s.B=bind(s,F,el);const r=ext(F)+ab(s.z.b)+2;let q=1;if(!s.m.F)q=Math.max(1,strain(s,1).l[0],strain(s,1).l[1]);s.R=r*q+3;
+  const M=s.m.F?null:pcs(s,1,s.R);let L=pose(s.B,M);
+  if(!s.m.F){const sol=[...M.values()].filter(x=>!x.h).map(x=>cen(x.full)),isS=c=>sol.some(v=>ab(sb(v,c))<.05);
+   const fanm=s.m.n=='Alveare incernierato'||s.m.n=='Maglia di rombi',gap=fanm?[]:stat(fr(s,1,s.R).o).filter(x=>!isS(cen(x.p))).map(x=>({p:ccw(x.p),c:cen(x.p)}));
+   L=L.flatMap(f=>{if(!f.h)return[f];if(!el||f.fd||Math.abs(sar(f.w))<1e-4)return[];const m=amap(f.w,f.u),c=cen(f.w);return gap.filter(x=>ab(sb(x.c,c))<4).map(x=>{const w=clip(f.w,x.p);return w.length>2&&Math.abs(sar(w))>2e-4?{w,u:w.map(m),im:f.im}:null}).filter(Boolean)})}
+  F=L.map(f=>({w:f.w.map(v=>app(s.z,v)),u:f.u,im:f.im}));mx=Math.max(mx,ext(F))}
+ return mx}
+
+// ===================== PolyWarp: motore di inserimento dai simulatori allegati =====================
+function computeSafeInteriorPoint(verts){if(!verts||!verts.length)return{x:0,y:0};if(verts.length===3){const a=Math.hypot(verts[1].x-verts[2].x,verts[1].y-verts[2].y),b=Math.hypot(verts[2].x-verts[0].x,verts[2].y-verts[0].y),c=Math.hypot(verts[0].x-verts[1].x,verts[0].y-verts[1].y),p=a+b+c;if(p>1e-8)return{x:(a*verts[0].x+b*verts[1].x+c*verts[2].x)/p,y:(a*verts[0].y+b*verts[1].y+c*verts[2].y)/p}}let sx=0,sy=0;for(const v of verts){sx+=v.x;sy+=v.y}return{x:sx/verts.length,y:sy/verts.length}}
+function rayIntersectConvexPolygon(center,theta,vertices){const dx=Math.cos(theta),dy=Math.sin(theta);let bestT=Infinity;const n=vertices.length;for(let i=0;i<n;i++){const p1=vertices[i],p2=vertices[(i+1)%n],sx=p2.x-p1.x,sy=p2.y-p1.y,den=dx*sy-dy*sx;if(Math.abs(den)<1e-10)continue;const qx=p1.x-center.x,qy=p1.y-center.y,t=(qx*sy-qy*sx)/den,u=(qx*dy-qy*dx)/den;if(t>=-1e-6&&u>=-1e-5&&u<=1+1e-5&&t<bestT)bestT=Math.max(0,t)}if(!Number.isFinite(bestT))return{x:center.x,y:center.y};return{x:center.x+bestT*dx,y:center.y+bestT*dy}}
+function mapSquareToArbitraryConvexPolygon(nx,ny,vertices,center,mode='perimeter',tension=0,alignAngleRad=-Math.PI/2){const maxNorm=Math.max(Math.abs(nx),Math.abs(ny));if(maxNorm<1e-7)return{x:center.x,y:center.y};const theta=Math.atan2(ny,nx),rho=mode==='concentric'?Math.min(1,Math.pow(maxNorm,.92)):maxNorm;const edgePt=rayIntersectConvexPolygon(center,theta+alignAngleRad+Math.PI/2,vertices);let t=Math.max(0,Math.min(1,rho));if(tension!==0)t=Math.pow(t,Math.pow(2.2,-tension*1.6));return{x:center.x+(edgePt.x-center.x)*t,y:center.y+(edgePt.y-center.y)*t}}
+function drawTexturedTriangle(ctx,img,x0,y0,x1,y1,x2,y2,u0,v0,u1,v1,u2,v2){const denom=(u0-u2)*(v1-v2)-(u1-u2)*(v0-v2);if(Math.abs(denom)<1e-6)return;const cx=(x0+x1+x2)/3,cy=(y0+y1+y2)/3,expand=(px,py)=>{const vx=px-cx,vy=py-cy,l=Math.hypot(vx,vy);return l<1e-4?[px,py]:[px+vx/l*.65,py+vy/l*.65]};const[ex0,ey0]=expand(x0,y0),[ex1,ey1]=expand(x1,y1),[ex2,ey2]=expand(x2,y2);ctx.save();ctx.beginPath();ctx.moveTo(ex0,ey0);ctx.lineTo(ex1,ey1);ctx.lineTo(ex2,ey2);ctx.closePath();ctx.clip();const a=((x0-x2)*(v1-v2)-(x1-x2)*(v0-v2))/denom,b=((y0-y2)*(v1-v2)-(y1-y2)*(v0-v2))/denom,c=((u0-u2)*(x1-x2)-(u1-u2)*(x0-x2))/denom,d=((u0-u2)*(y1-y2)-(u1-u2)*(y0-y2))/denom;ctx.transform(a,b,c,d,x2-a*u2-c*v2,y2-b*u2-d*v2);ctx.drawImage(img,0,0);ctx.restore()}
+function renderWarpedImageIntoPolygon(ctx,img,vertices,center,opts={}){if(!img||!img.width||!vertices||vertices.length<3)return;const N=opts.gridSize||24,mode=opts.mode||'perimeter',tension=opts.tension||0,rotRad=(opts.rotDeg||0)*Math.PI/180,flipH=!!opts.flipH,alignAngleRad=opts.alignAngleRad!==undefined?opts.alignAngleRad:-Math.PI/2;const safeCenter=computeSafeInteriorPoint(vertices);ctx.save();ctx.beginPath();vertices.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.clip();const imgW=img.width,imgH=img.height,cosR=Math.cos(rotRad),sinR=Math.sin(rotRad),grid=[];for(let j=0;j<=N;j++){grid[j]=[];const ny=j/N*2-1;for(let i=0;i<=N;i++){const nx=i/N*2-1;let sx=flipH?-nx:nx,sy=ny;if(rotRad!==0){const rx=sx*cosR-sy*sinR,ry=sx*sinR+sy*cosR;sx=rx;sy=ry}const pt=mapSquareToArbitraryConvexPolygon(sx,sy,vertices,safeCenter,mode,tension,alignAngleRad);grid[j][i]={x:pt.x,y:pt.y,u:i/N*imgW,v:j/N*imgH}}}for(let j=0;j<N;j++)for(let i=0;i<N;i++){const p00=grid[j][i],p10=grid[j][i+1],p11=grid[j+1][i+1],p01=grid[j+1][i];drawTexturedTriangle(ctx,img,p00.x,p00.y,p10.x,p10.y,p11.x,p11.y,p00.u,p00.v,p10.u,p10.v,p11.u,p11.v);drawTexturedTriangle(ctx,img,p00.x,p00.y,p11.x,p11.y,p01.x,p01.y,p00.u,p00.v,p11.u,p11.v,p01.u,p01.v)}ctx.restore()}
+function isPointInPolygon(px,py,verts){let inside=false;for(let i=0,j=verts.length-1;i<verts.length;j=i++){const xi=verts[i].x,yi=verts[i].y,xj=verts[j].x,yj=verts[j].y;if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi+1e-12)+xi))inside=!inside}return inside}
+
+// ===================== Poliedri: dal simulatore PolyWarp (vertici 3D, facce, sviluppo, Schlegel) =====================
+const Vec3={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],scale:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm:a=>Math.hypot(a[0],a[1],a[2]),normalize:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}};
+function generateSymmetricVertices(seeds,signMode='all',permMode='all'){const map=new Map(),perms=permMode==='even'?[[0,1,2],[1,2,0],[2,0,1]]:[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],signs=[];for(const sx of[1,-1])for(const sy of[1,-1])for(const sz of[1,-1]){const pr=sx*sy*sz;if(signMode==='all'||(signMode==='even'&&pr===1)||(signMode==='odd'&&pr===-1))signs.push([sx,sy,sz])}for(const seed of seeds)for(const p of perms){const b=[seed[p[0]],seed[p[1]],seed[p[2]]];for(const s of signs){const v=[b[0]*s[0],b[1]*s[1],b[2]*s[2]],k=v.map(x=>Math.round(x*1e4)+0).join(',');if(!map.has(k))map.set(k,v)}}return[...map.values()]}
+function extractConvexFacesFromVertices(verts){const n=verts.length;let minEdge=Infinity;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const d=Vec3.norm(Vec3.sub(verts[i],verts[j]));if(d>1e-4&&d<minEdge)minEdge=d}const tol=minEdge*1.06,adj=Array.from({length:n},()=>[]);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Vec3.norm(Vec3.sub(verts[i],verts[j]))<=tol){adj[i].push(j);adj[j].push(i)}const planeMap=new Map();for(let i=0;i<n;i++)for(const j of adj[i]){if(j<i)continue;for(const k of adj[j]){if(k===i)continue;const cr=Vec3.cross(Vec3.sub(verts[j],verts[i]),Vec3.sub(verts[k],verts[j]));if(Vec3.norm(cr)<1e-5)continue;let nr=Vec3.normalize(cr);if(Vec3.dot(nr,verts[i])<0)nr=Vec3.scale(nr,-1);const dp=Vec3.dot(nr,verts[i]);let ok=true;const cop=[];for(let m=0;m<n;m++){const dist=Vec3.dot(nr,verts[m])-dp;if(dist>1e-3){ok=false;break}if(Math.abs(dist)<=1e-3)cop.push(m)}if(ok&&cop.length>=3){const key=nr.map(x=>Math.round(x*1e3)).join(',')+','+Math.round(dp*1e3);if(!planeMap.has(key)){let c=[0,0,0];for(const q of cop)c=Vec3.add(c,verts[q]);c=Vec3.scale(c,1/cop.length);const uA=Vec3.normalize(Vec3.sub(verts[cop[0]],c)),vA=Vec3.cross(nr,uA);cop.sort((a,b)=>{const va=Vec3.sub(verts[a],c),vb=Vec3.sub(verts[b],c);return Math.atan2(Vec3.dot(va,vA),Vec3.dot(va,uA))-Math.atan2(Vec3.dot(vb,vA),Vec3.dot(vb,uA))});planeMap.set(key,{indices:cop,normal:nr,center:c})}}}}return[...planeMap.values()]}
+function getArchimedeanVertices3D(k){const phi=(1+Math.sqrt(5))/2,sq2=Math.SQRT2;switch(k){
+case'truncated_tetrahedron':return generateSymmetricVertices([[3,1,1]],'even','even');
+case'cuboctahedron':return generateSymmetricVertices([[1,1,0]]);
+case'truncated_cube':return generateSymmetricVertices([[1,1,sq2-1]]);
+case'truncated_octahedron':return generateSymmetricVertices([[2,1,0]]);
+case'rhombicuboctahedron':return generateSymmetricVertices([[1+sq2,1,1]]);
+case'truncated_cuboctahedron':return generateSymmetricVertices([[1+2*sq2,1+sq2,1]]);
+case'snub_cube':{const t=(1+Math.cbrt(19+3*Math.sqrt(33))+Math.cbrt(19-3*Math.sqrt(33)))/3,map=new Map(),ev=[[0,1,2],[1,2,0],[2,0,1]],od=[[0,2,1],[1,0,2],[2,1,0]];for(const sx of[1,-1])for(const sy of[1,-1])for(const sz of[1,-1]){const ps=sx*sy*sz===1?ev:od;for(const p of ps){const b=[1,1/t,t],v=[b[p[0]]*sx,b[p[1]]*sy,b[p[2]]*sz];map.set(v.map(x=>Math.round(x*1e4)).join(','),v)}}return[...map.values()]}
+case'icosidodecahedron':return generateSymmetricVertices([[2*phi,0,0],[phi,phi*phi,1]],'all','even');
+case'truncated_dodecahedron':return generateSymmetricVertices([[0,1/phi,2+phi],[1/phi,phi,2*phi],[phi,2,phi+1]],'all','even');
+case'truncated_icosahedron':return generateSymmetricVertices([[0,1,3*phi],[2,1+2*phi,phi],[1,2+phi,2*phi]],'all','even');
+case'rhombicosidodecahedron':return generateSymmetricVertices([[1,1,phi**3],[phi*phi,phi,2*phi],[2+phi,0,phi*phi]],'all','even');
+case'truncated_icosidodecahedron':return generateSymmetricVertices([[1/phi,1/phi,3+phi],[2/phi,phi,1+2*phi],[1/phi,phi*phi,-1+3*phi],[2*phi-1,2,2+phi],[phi,3,2*phi]],'all','even');
+case'snub_dodecahedron':{const xi=1.7155614996973678,al=xi-1/xi,be=xi*phi+phi*phi+phi/xi;return generateSymmetricVertices([[2*al,2,2*be],[al+be/phi+phi,-al*phi+be+1/phi,al/phi+be*phi-1],[al+be/phi-phi,al*phi-be+1/phi,al/phi+be*phi+1],[-al/phi+be*phi+1,-al+be/phi-phi,al*phi+be-1/phi],[-al/phi+be*phi-1,al-be/phi-phi,al*phi+be+1/phi]],'even','even')}}
+return generateSymmetricVertices([[2,1,0]])}
+const SOL=[['tetraedro','Tetraedro'],['cubo','Cubo'],['ottaedro','Ottaedro'],['dodecaedro','Dodecaedro'],['icosaedro','Icosaedro'],['tetraedro_troncato','Tetraedro troncato','truncated_tetrahedron'],['cubottaedro','Cubottaedro','cuboctahedron'],['cubo_troncato','Cubo troncato','truncated_cube'],['ottaedro_troncato','Ottaedro troncato','truncated_octahedron'],['rombicubottaedro','Rombicubottaedro','rhombicuboctahedron'],['cubottaedro_troncato','Cubottaedro troncato','truncated_cuboctahedron'],['cubo_camuso','Cubo camuso','snub_cube'],['icosidodecaedro','Icosidodecaedro','icosidodecahedron'],['dodecaedro_troncato','Dodecaedro troncato','truncated_dodecahedron'],['icosaedro_troncato','Icosaedro troncato (pallone)','truncated_icosahedron'],['rombicosidodecaedro','Rombicosidodecaedro','rhombicosidodecahedron'],['icosidodecaedro_troncato','Icosidodecaedro troncato','truncated_icosidodecahedron'],['dodecaedro_camuso','Dodecaedro camuso','snub_dodecahedron']];
+function solidVerts(key){const phi=(1+Math.sqrt(5))/2;switch(key){case'tetraedro':return generateSymmetricVertices([[1,1,1]],'even');case'cubo':return generateSymmetricVertices([[1,1,1]]);case'ottaedro':return generateSymmetricVertices([[1,0,0]]);case'dodecaedro':return[...generateSymmetricVertices([[1,1,1]]),...generateSymmetricVertices([[0,1/phi,phi]],'all','even')];case'icosaedro':return generateSymmetricVertices([[0,1,phi]],'all','even')}const s=SOL.find(x=>x[0]===key);return getArchimedeanVertices3D(s?s[2]:'')}
+const PGC={};
+function polyGeom(key){if(PGC[key])return PGC[key];const V=solidVerts(key),F=extractConvexFacesFromVertices(V);F.sort((a,b)=>b.indices.length-a.indices.length);const nF=F.length,adj=Array.from({length:nF},()=>[]);
+for(let i=0;i<nF;i++)for(let j=i+1;j<nF;j++){const fi=F[i].indices,fj=F[j].indices;for(let a=0;a<fi.length;a++){const u1=fi[a],u2=fi[(a+1)%fi.length];for(let b=0;b<fj.length;b++){const v1=fj[b],v2=fj[(b+1)%fj.length];if((u1===v2&&u2===v1)||(u1===v1&&u2===v2)){adj[i].push({nb:j,my:[u1,u2],th:[v1,v2]});adj[j].push({nb:i,my:[v1,v2],th:[u1,u2]})}}}}
+const placed=new Array(nF).fill(null),vis=new Array(nF).fill(false),f0=F[0].indices,n0=f0.length,R0=1/(2*Math.sin(Math.PI/n0)),st=n0===4?-Math.PI/4:-Math.PI/2;placed[0]={sides:n0,indices:f0,v:f0.map((_,k)=>({x:R0*Math.cos(st+k*2*Math.PI/n0),y:R0*Math.sin(st+k*2*Math.PI/n0)}))};vis[0]=true;
+const grow=(p1,p2,ns)=>{const ea=Math.atan2(p1.y-p2.y,p1.x-p2.x),et=2*Math.PI/ns,out=[p2,p1];let cx=p1.x,cy=p1.y,ca=ea;for(let s=0;s<ns-2;s++){ca-=et;cx+=Math.cos(ca);cy+=Math.sin(ca);out.push({x:cx,y:cy})}return out};
+const overl=cv=>{const cc=computeSafeInteriorPoint(cv);for(const pf of placed){if(!pf)continue;const pc=computeSafeInteriorPoint(pf.v);if(Math.hypot(cc.x-pc.x,cc.y-pc.y)<.52)return true;for(const v of cv)if(isPointInPolygon(cc.x+(v.x-cc.x)*.85,cc.y+(v.y-cc.y)*.85,pf.v))return true}return false};
+const q=[0];while(q.length){q.sort((a,b)=>{const ca=computeSafeInteriorPoint(placed[a].v),cb=computeSafeInteriorPoint(placed[b].v);return Math.hypot(ca.x,ca.y)-Math.hypot(cb.x,cb.y)});const ci=q.shift(),cf=placed[ci];for(const l of adj[ci]){if(vis[l.nb])continue;const p1=cf.v[cf.indices.indexOf(l.my[0])],p2=cf.v[cf.indices.indexOf(l.my[1])],nv=grow(p1,p2,F[l.nb].indices.length);if(!overl(nv)){vis[l.nb]=true;placed[l.nb]={sides:F[l.nb].indices.length,indices:F[l.nb].indices,v:nv};q.push(l.nb)}}}
+let guard=20;while(vis.includes(false)&&guard-->0)for(let i=0;i<nF;i++){if(vis[i])continue;for(const l of adj[i]){if(!vis[l.nb])continue;const pf=placed[l.nb],p1=pf.v[pf.indices.indexOf(l.th[0])],p2=pf.v[pf.indices.indexOf(l.th[1])];vis[i]=true;placed[i]={sides:F[i].indices.length,indices:F[i].indices,v:grow(p1,p2,F[i].indices.length)};break}}
+let mx=Infinity,Mx=-Infinity,my=Infinity,My=-Infinity;placed.forEach(p=>p&&p.v.forEach(v=>{mx=Math.min(mx,v.x);Mx=Math.max(Mx,v.x);my=Math.min(my,v.y);My=Math.max(My,v.y)}));const sp=Math.max(Mx-mx,My-my)||1,ox=(mx+Mx)/2,oy=(my+My)/2;
+const net=placed.filter(Boolean).map(p=>({sides:p.sides,v:p.v.map(v=>[(v.x-ox)/(sp/2),(v.y-oy)/(sp/2)])}));
+const base=F[0],nA=base.normal,bd=Vec3.dot(nA,base.center);let second=-Infinity;V.forEach((v,i)=>{const h=Vec3.dot(nA,v);if(!base.indices.includes(i)&&h>second)second=h});const uB=Vec3.normalize(Vec3.sub(V[base.indices[0]],base.center)),vB=Vec3.cross(nA,uB),cam=bd+Math.max(.05,bd-second)*.38;
+let pr=V.map(v=>{const z=cam-Vec3.dot(nA,v),r=Vec3.sub(v,base.center),s=1/Math.max(1e-4,z);return[Vec3.dot(r,uB)*s,Vec3.dot(r,vB)*s]});let mR=0;pr.forEach(p=>mR=Math.max(mR,Math.hypot(p[0],p[1])));pr=pr.map(p=>[p[0]/(mR||1),p[1]/(mR||1)]);
+// ruota in modo che un vertice della faccia esterna stia in alto
+const outer=base.indices.map(i=>pr[i]);let rot=0,bdA=9;const nb=outer.length,want=nb%4===0?-Math.PI/2+Math.PI/nb:-Math.PI/2;for(const p of outer){const a=Math.atan2(p[1],p[0]),d=Math.abs(angDiff(want,a));if(d<bdA){bdA=d;rot=angDiff(want,a)}}const cr=Math.cos(rot),sr=Math.sin(rot);pr=pr.map(p=>[p[0]*cr-p[1]*sr,p[0]*sr+p[1]*cr]);
+const sk=F.slice(1).map(f=>({sides:f.indices.length,v:f.indices.map(i=>pr[i])}));
+return PGC[key]={net,sk,outer:base.indices.map(i=>pr[i]),types:[...new Set(F.map(f=>f.indices.length))].sort((a,b)=>a-b),faces:nF}}
+
+// ===================== Forme e inserimento "forma su forma" =====================
+const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function angDiff(a,b){let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d}
+const mkC=(w,h=w)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const area2=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-p[i][1]*q[0]}return a/2};
+const ctr=p=>{const A=area2(p);if(Math.abs(A)<1e-9){let x=0,y=0;for(const v of p){x+=v[0];y+=v[1]}return[x/p.length,y/p.length]}let x=0,y=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],f=a[0]*b[1]-b[0]*a[1];x+=(a[0]+b[0])*f;y+=(a[1]+b[1])*f}return[x/(6*A),y/(6*A)]};
+const orient=p=>area2(p)<0?[...p].reverse():p;
+const defRot=n=>n%4===0?-Math.PI/2+Math.PI/n:-Math.PI/2;
+function regFit(n,S,rot,m=.97){const u=Array.from({length:n},(_,i)=>[Math.cos(rot+i*TAU/n),Math.sin(rot+i*TAU/n)]);let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const v of u){a=Math.min(a,v[0]);b=Math.max(b,v[0]);c=Math.min(c,v[1]);d=Math.max(d,v[1])}const s=S*m/Math.max(b-a,d-c);return u.map(v=>[S/2+(v[0]-(a+b)/2)*s,S/2+(v[1]-(c+d)/2)*s])}
+function hull(P){const p=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=1e-9)lo.pop();lo.push(q)}for(const q of p.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=1e-9)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function affineOf(s0,s1,s2,d0,d1,d2){const[u0,v0]=s0,[u1,v1]=s1,[u2,v2]=s2,[x0,y0]=d0,[x1,y1]=d1,[x2,y2]=d2,den=(u0-u2)*(v1-v2)-(u1-u2)*(v0-v2);if(Math.abs(den)<1e-9)return null;const a=((x0-x2)*(v1-v2)-(x1-x2)*(v0-v2))/den,b=((y0-y2)*(v1-v2)-(y1-y2)*(v0-v2))/den,c=((u0-u2)*(x1-x2)-(u1-u2)*(x0-x2))/den,d=((u0-u2)*(y1-y2)-(u1-u2)*(y0-y2))/den;return[a,b,c,d,x2-a*u2-c*v2,y2-b*u2-d*v2]}
+const apA=(M,p)=>[M[0]*p[0]+M[2]*p[1]+M[4],M[1]*p[0]+M[3]*p[1]+M[5]];
+function hitEdge(poly,c,ang){const dx=Math.cos(ang),dy=Math.sin(ang);let bt=1/0,bi=0,bp=null;for(let i=0;i<poly.length;i++){const p1=poly[i],p2=poly[(i+1)%poly.length],sx=p2[0]-p1[0],sy=p2[1]-p1[1],den=dx*sy-dy*sx;if(Math.abs(den)<1e-12)continue;const qx=p1[0]-c[0],qy=p1[1]-c[1],t=(qx*sy-qy*sx)/den,u=(qx*dy-qy*dx)/den;if(t>=-1e-9&&u>=-1e-9&&u<=1+1e-9&&t<bt){bt=t;bi=i;bp=[c[0]+t*dx,c[1]+t*dy]}}return bp?{i:bi,p:bp}:{i:0,p:[(poly[0][0]+poly[1][0])/2,(poly[0][1]+poly[1][1])/2]}}
+// percorso del contorno da un punto di partenza: [u, punto]
+function loopOf(poly,c,ref,snap){const n=poly.length,L=[];if(snap){let b=0,bd=9;for(let i=0;i<n;i++){const d=Math.abs(angDiff(Math.atan2(poly[i][1]-c[1],poly[i][0]-c[0]),ref));if(d<bd-1e-6){bd=d;b=i}}for(let i=0;i<n;i++)L.push([i/n,poly[(b+i)%n]]);return L}
+ const h=hitEdge(poly,c,ref),pts=[h.p];for(let j=1;j<=n;j++)pts.push(poly[(h.i+j)%n]);const d=[0];let T=0;for(let j=1;j<=n;j++){T+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);d.push(T)}T+=Math.hypot(pts[0][0]-pts[n][0],pts[0][1]-pts[n][1]);for(let j=0;j<=n;j++)L.push([d[j]/(T||1),pts[j]]);return L}
+function atU(L,u){u=((u%1)+1)%1;let i=L.length-1;while(i>0&&L[i][0]>u)i--;const a=L[i],b=i+1<L.length?L[i+1]:[1,L[0][1]],w=b[0]-a[0],t=w>1e-12?(u-a[0])/w:0;return[a[1][0]+(b[1][0]-a[1][0])*t,a[1][1]+(b[1][1]-a[1][1])*t]}
+const tri=(g,img,a,b,c,p,q,r)=>drawTexturedTriangle(g,img,a[0],a[1],b[0],b[1],c[0],c[1],p[0],p[1],q[0],q[1],r[0],r[1]);
+// Inserisce l'immagine src (con la sua forma) nel poligono dst.
+function warpShape(g,src,dst,o={}){if(!src||!src.c||!src.c.width)return;const sp=orient(src.poly),dp=orient(dst.poly),A2=Math.abs(area2(dp));if(A2<1)return;
+ const size=Math.sqrt(A2),dc=ctr(dp),sc=ctr(sp),dref=(dst.ref??-Math.PI/2)+(o.giro||0)*RD,sref=src.ref??-Math.PI/2,ten=(o.ten||0)/100,img=src.c;
+ g.save();if(o.alpha!=null)g.globalAlpha*=o.alpha;const bl=o.bleed??.5;g.beginPath();dp.forEach((v,i)=>{const dx=v[0]-dc[0],dy=v[1]-dc[1],l=Math.hypot(dx,dy)||1;i?g.lineTo(v[0]+dx/l*bl,v[1]+dy/l*bl):g.moveTo(v[0]+dx/l*bl,v[1]+dy/l*bl)});g.closePath();g.clip();
+ if(o.adatta==='perimetrale'||o.adatta==='concentrica'){renderWarpedImageIntoPolygon(g,img,dp.map(v=>({x:v[0],y:v[1]})),{x:dc[0],y:dc[1]},{gridSize:clamp(Math.round(size/12),4,32),mode:o.adatta==='concentrica'?'concentric':'perimeter',tension:ten,flipH:!!o.specchio,alignAngleRad:dref});g.restore();return}
+ const n1=sp.length,n2=dp.length,snap=n1===n2,A=loopOf(sp,sc,sref,snap),B=loopOf(dp,dc,dref,snap),fl=!!o.specchio,Fs=u=>atU(A,fl?1-u:u),Fd=u=>atU(B,u);
+ if(snap&&!ten){const M=affineOf(Fs(0),Fs(1/n1),Fs(2/n1),Fd(0),Fd(1/n1),Fd(2/n1));if(M){let ok=true;for(let i=3;i<n1&&ok;i++){const q=apA(M,Fs(i/n1)),r=Fd(i/n1);ok=Math.hypot(q[0]-r[0],q[1]-r[1])<.8}if(ok){const q=apA(M,sc);ok=Math.hypot(q[0]-dc[0],q[1]-dc[1])<.8}if(ok){g.transform(M[0],M[1],M[2],M[3],M[4],M[5]);g.drawImage(img,0,0);g.restore();return}}}
+ const us=[];for(const[u]of B)us.push(u);for(const[u]of A)us.push(fl?(1-u)%1:u);const K=snap?n1*clamp(Math.round(size/90),1,6):clamp(Math.round(size/10),12,96);for(let k=0;k<K;k++)us.push(k/K);
+ const U=[];us.map(u=>((u%1)+1)%1).sort((a,b)=>a-b).forEach(u=>{if(!U.length||u-U[U.length-1]>1e-6)U.push(u)});if(U.length&&1-U[U.length-1]<1e-6&&U[0]<1e-6)U.pop();
+ const sP=U.map(Fs),dP=U.map(Fd),Mr=ten?clamp(Math.round(size/30),3,10):1,e=Math.pow(2.2,-ten*1.6),ring=(P,C,r)=>P.map(p=>[C[0]+(p[0]-C[0])*r,C[1]+(p[1]-C[1])*r]);let s0=null,d0=null;
+ for(let r=1;r<=Mr;r++){const rs=r/Mr,s1=ring(sP,sc,rs),d1=ring(dP,dc,Math.pow(rs,e));for(let k=0;k<U.length;k++){const k2=(k+1)%U.length;if(!s0)tri(g,img,dc,d1[k],d1[k2],sc,s1[k],s1[k2]);else{tri(g,img,d0[k],d1[k],d1[k2],s0[k],s1[k],s1[k2]);tri(g,img,d0[k],d1[k2],d0[k2],s0[k],s1[k2],s0[k2])}}s0=s1;d0=d1}
+ g.restore()}
+const path=(g,p)=>{g.beginPath();p.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath()};
+const fillPoly=(g,p,col,al=1)=>{g.save();g.globalAlpha*=al;path(g,p);g.fillStyle=col;g.fill();g.restore()};
+
+const NM={'333333':'3⁶','4444':'4⁴','666':'6³','33336':'3⁴.6','33344':'3³.4²','33434':'3².4.3.4','3464':'3.4.6.4','3636':'3.6.3.6','3cc':'3.12²','46c':'4.6.12','488':'4.8²',u1:'3⁶; 3².4.3.4',u2:'3.4.6.4; 3².4.3.4',u3:'3.4.6.4; 3³.4²',u4:'3.4.6.4; 3.4².6',u5:'4.6.12; 3.4.6.4',u6:'3⁶; 3².4.12',u7:'3.12²; 3.4.3.12',u8:'3⁶; 3².6²',u9:'3⁶; 3⁴.6 (a)',u10:'3⁶; 3⁴.6 (b)',u11:'3⁴.6; 3².6²',u12:'3.6.3.6; 3².6²',u13:'3.4².6; 3.6.3.6 (a)',u14:'3.4².6; 3.6.3.6 (b)',u15:'3³.4²; 3².4.3.4 (a)',u16:'3³.4²; 3².4.3.4 (b)',u17:'4⁴; 3³.4² (a)',u18:'4⁴; 3³.4² (b)',u19:'3⁶; 3³.4² (a)',u20:'3⁶; 3³.4² (b)'};
+// ===================== Libreria immagini =====================
+const LIB=new Map();let libVer=0;
+function addLib(name,label,c){LIB.set(name,{label,c,v:++libVer})}
+function demoImages(){const S=768;
+ {const c=mkC(S),g=c.getContext('2d'),f=(x,y,r,k)=>{g.fillStyle=k;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};g.fillStyle='#fff6df';g.fillRect(0,0,S,S);g.strokeStyle='#c9b98f';g.lineWidth=3;for(let i=0;i<=S;i+=S/10){g.beginPath();g.moveTo(i,0);g.lineTo(i,S);g.moveTo(0,i);g.lineTo(S,i);g.stroke()}f(S/2,S/2,S*.41,'#d6402f');f(S/2,S/2,S*.31,'#fff6df');f(S/2,S/2,S*.21,'#1f5f8b');f(S/2,S/2,S*.1,'#f2b632');f(S*.1,S*.1,S*.06,'#222');f(S*.9,S*.1,S*.06,'#3c8d40');f(S*.1,S*.9,S*.06,'#8a3ea0');f(S*.9,S*.9,S*.06,'#e57a1f');addLib('bersaglio','Bersaglio su griglia',c)}
+ {const c=mkC(S),g=c.getContext('2d'),bg=g.createLinearGradient(0,0,S,S);bg.addColorStop(0,'#1e3a8a');bg.addColorStop(.4,'#0284c7');bg.addColorStop(.75,'#db2777');bg.addColorStop(1,'#f59e0b');g.fillStyle=bg;g.fillRect(0,0,S,S);g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=2;for(let i=1;i<10;i++){g.beginPath();g.moveTo(i*S/10,0);g.lineTo(i*S/10,S);g.moveTo(0,i*S/10);g.lineTo(S,i*S/10);g.stroke()}g.beginPath();g.arc(S/2,S*.44,S*.13,0,TAU);g.fillStyle='#fde047';g.fill();g.fillStyle='#0f172a';g.beginPath();[[.14,.74],[.38,.47],[.56,.66],[.71,.49],[.86,.74]].forEach(([x,y],i)=>i?g.lineTo(x*S,y*S):g.moveTo(x*S,y*S));g.closePath();g.fill();g.strokeStyle='#fff';g.lineWidth=14;g.strokeRect(14,14,S-28,S-28);[['1',.06,.06,'#ef4444'],['2',.94,.06,'#10b981'],['3',.94,.94,'#3b82f6'],['4',.06,.94,'#f59e0b']].forEach(([l,x,y,k])=>{g.beginPath();g.arc(x*S,y*S,S*.03,0,TAU);g.fillStyle=k;g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font=`bold ${S*.03}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(l,x*S,y*S+1)});addLib('angoli','Paesaggio con angoli numerati',c)}
+ for(const[name,label,c1,c2,vein]of[['marmo','Porfido con rosone','#881337','#9f1239','rgba(254,205,211,.32)'],['lapislazzuli','Lapislazzuli con rosone','#1e3a8a','#1d4ed8','rgba(219,234,254,.35)'],['serpentino','Serpentino con rosone','#065f46','#047857','rgba(209,250,229,.3)']]){const c=mkC(S),g=c.getContext('2d'),gr=g.createLinearGradient(0,0,S,S);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,S,S);g.strokeStyle=vein;g.lineWidth=6;for(let k=0;k<7;k++){g.beginPath();let y=(k+.5)*S/7;g.moveTo(0,y);for(let x=0;x<=S;x+=48){y+=Math.sin(x*.02+k*1.7+name.length)*22;g.lineTo(x,y)}g.stroke()}g.save();g.translate(S/2,S/2);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=4;g.beginPath();g.arc(0,0,S*.28,0,TAU);g.stroke();g.beginPath();for(let i=0;i<16;i++){const r=i%2?S*.1:S*.24,a=i*Math.PI/8;i?g.lineTo(r*Math.cos(a),r*Math.sin(a)):g.moveTo(r,0)}g.closePath();g.fillStyle='rgba(255,255,255,.18)';g.fill();g.stroke();g.restore();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=14;g.strokeRect(8,8,S-16,S-16);addLib(name,label,c)}}
+
+// ===================== Specifiche dei nodi =====================
+const COL={3:'#2f55d4',4:'#17a398',5:'#8a4fb0',6:'#e8a317',8:'#b83a55',10:'#5b3478',12:'#5b3478',d:'#b9c4ee',v:'#cfc8d4'};
+const colN=n=>COL[n]||(n>8?COL[10]:'#8a8290');
+const MALTA={calce:'#efe9dc',basalto:'#2a2527',oro:'#c9a23a'};
+const LBL={3:'Triangoli',4:'Quadrati',5:'Pentagoni',6:'Esagoni',8:'Ottagoni',10:'Decagoni',12:'Dodecagoni'};
+const W3=[{k:'adatta',l:'Inserimento dell’immagine',t:'sel',d:'forma',o:[['forma','Forma su forma'],['perimetrale','Perimetrale (PolyWarp)'],['concentrica','Concentrica (PolyWarp)']]},{k:'giro',l:'Rotazione immagine',t:'num',d:0,min:0,max:345,step:15,u:'°'},{k:'ten',l:'Tensione radiale',t:'num',d:0,min:-40,max:40,step:5,u:'%'},{k:'specchio',l:'Specchia immagine',t:'bool',d:false}];
+const ORI=d=>({k:'orient',l:'Orientamento nei tasselli',t:'sel',d,o:[['su','Sempre diritta'],['tassello','Segue il tassello'],['centro','Verso il centro']]});
+const FUG=[{k:'fughe',l:'Fughe',t:'num',d:1,min:0,max:6,step:.5,u:' px'},{k:'malta',l:'Colore delle fughe',t:'sel',d:'calce',o:[['calce','Calce'],['basalto','Basalto'],['oro','Oro']]}];
+const MULTI=r=>[{k:'distr',l:'Distribuzione',t:'sel',d:'ordine',o:[['ordine','In ordine, a ciclo'],['caso','A caso'],['anelli','Ad anelli dal centro'],['settori','A settori attorno al centro'],...(r?[['ramo','Per ramo del frattale']]:[])]},{k:'seme',l:'Seme del caso',t:'num',d:1,min:1,max:99,step:1}];
+const LAC={k:'lacune',l:'Vuoti',t:'sel',d:'trasparenti',o:[['trasparenti','Trasparenti'],['calce','Calce'],['basalto','Basalto']]};
+const TIPI=()=>Object.keys(NM).map(k=>[k,NM[k]]);
+const pk=t=>t==='c'?'f12':t==='d'?'conn':t==='v'?'vuoti':'f'+t;
+const sidesOf=t=>t==='c'?12:+t;
+const typePorts=ts=>[{k:'tutte',l:'Tutte le forme'},...ts.map(t=>({k:'f'+t,l:LBL[t]||t+' lati',pref:t}))];
+const TT={};function tilTypes(k){if(TT[k])return TT[k];return TT[k]=[...new Set(stat(TIL[k](3)).map(q=>q.k).filter(t=>t!=='v'))].map(sidesOf).sort((a,b)=>a-b)}
+const RT={};function routeTypes(a,b){const key=a+'>'+b;if(RT[key])return RT[key];const s=new Set(tilTypes(a).concat(tilTypes(b)));const r=a===b?[]:route(a,b)||[];for(const x of r){tilTypes(x.from).forEach(t=>s.add(t));tilTypes(x.to).forEach(t=>s.add(t))}return RT[key]=[...s].sort((x,y)=>x-y)}
+
+const TY={
+ img:{n:'Immagine',cat:'Sorgenti',d:'Il punto di partenza: un’immagine rettangolare. Entra intera in ogni forma a valle, come nei simulatori PolyWarp e RomanMosaic.',ports:()=>[],par:[{k:'src',l:'Immagine',t:'sel',d:'bersaglio',o:()=>[...LIB].map(([k,v])=>[k,v.label])}],sum:p=>(LIB.get(p.src)||{label:p.src}).label},
+ raccolta:{n:'Raccolta',cat:'Sorgenti',d:'Più immagini insieme. Collegata a un ingresso, ogni tassello riceve una delle sue immagini secondo la distribuzione scelta nel nodo che la riceve.',ports:()=>[],par:[{k:'src',l:'Immagini',t:'list',d:'angoli|marmo|bersaglio|lapislazzuli|serpentino'}],sum:p=>p.src.split('|').filter(Boolean).length+' immagini'},
+ poligono:{n:'Poligono',cat:'Forme',d:'Deforma l’ingresso dentro un poligono regolare di n lati. Quello che esce ha quella forma, e i nodi successivi la riconoscono.',ports:n=>[{k:'in',l:'Ingresso',pref:n.p.n}],par:[{k:'n',l:'Lati',t:'num',d:6,min:3,max:12,step:1},{k:'rot',l:'Rotazione del poligono',t:'num',d:0,min:0,max:345,step:15,u:'°'},{k:'modo',l:'Modo',t:'sel',d:'adatta',o:[['adatta','Deforma dentro'],['ritaglia','Ritaglia senza deformare']]},...W3,...FUG],sum:p=>p.n+' lati'+(p.modo==='ritaglia'?' · ritaglio':'')},
+ rosone:{n:'Rosone',cat:'Forme',d:'Divide un poligono in spicchi triangolari dal centro. Ogni spicchio riceve l’ingresso; con il caleidoscopio uno spicchio su due è specchiato.',ports:()=>[{k:'in',l:'Ingresso',pref:3}],par:[{k:'n',l:'Spicchi',t:'num',d:6,min:3,max:16,step:1},{k:'caleido',l:'Caleidoscopio',t:'bool',d:true},{k:'punta',l:'L’alto dell’immagine va',t:'sel',d:'centro',o:[['centro','Verso il centro'],['esterno','Verso il bordo']]},...W3,...MULTI(0),...FUG],sum:p=>p.n+' spicchi'+(p.caleido?' · specchiati':'')},
+ poliedro:{n:'Poliedro',cat:'Solidi',d:'Mette l’ingresso su ogni faccia di un solido platonico o archimedeo. Lo sviluppo esce come figura libera; il grafo di Schlegel esce con la forma della faccia esterna.',ports:n=>typePorts(polyGeom(n.p.solido).types),par:[{k:'solido',l:'Solido',t:'sel',d:'icosaedro',o:SOL.map(s=>[s[0],s[1]])},{k:'vista',l:'Vista',t:'sel',d:'schlegel',o:[['schlegel','Grafo di Schlegel'],['sviluppo','Sviluppo piano']]},ORI('su'),...W3,...MULTI(0),...FUG],sum:p=>(SOL.find(s=>s[0]===p.solido)||[0,p.solido])[1]+' · '+(p.vista==='schlegel'?'Schlegel':'sviluppo')},
+ sierpinski:{n:'Frattale',cat:'Frattali',d:'Ripete l’ingresso in ogni tassello del frattale: triangolo e tappeto di Sierpiński, croce di Vicsek.',ports:n=>[{k:'in',l:'Ingresso',pref:n.p.tipo==='triangolo'?3:4}],par:[{k:'tipo',l:'Frattale',t:'sel',d:'triangolo',o:[['triangolo','Triangolo di Sierpiński'],['tappeto','Tappeto di Sierpiński'],['vicsek','Croce di Vicsek']]},{k:'k',l:'Livello',t:'num',d:3,min:0,max:6,step:1},...W3,...MULTI(1),...FUG,LAC],sum:p=>({triangolo:'Sierpiński',tappeto:'Tappeto',vicsek:'Vicsek'})[p.tipo]+' · livello '+p.k},
+ tass:{n:'Tassellazione',cat:'Tassellazioni',d:'Riempie una forma con una delle 31 tassellazioni. Ogni tipo di poligono può avere il suo ingresso.',ports:n=>typePorts(tilTypes(n.p.tipo)),par:[{k:'tipo',l:'Tassellazione',t:'sel',d:'3464',o:TIPI},{k:'lati',l:'Lati di piastrella nella larghezza',t:'num',d:7,min:2,max:24,step:1},{k:'forma',l:'Forma dell’uscita',t:'sel',d:'4',o:[['3','Triangolo'],['4','Quadrato'],['6','Esagono'],['8','Ottagono'],['12','Dodecagono']]},{k:'giroT',l:'Rotazione della tassellazione',t:'num',d:0,min:0,max:345,step:15,u:'°'},ORI('su'),...W3,...MULTI(0),...FUG],sum:p=>NM[p.tipo]+' · '+p.lati+' lati'},
+ passaggio:{n:'Passaggio auxetico',cat:'Tassellazioni',d:'Una tassellazione a metà strada verso un’altra lungo i meccanismi rigidi. I pezzi ruotano e si allontanano; i vuoti possono ricevere un’immagine.',ports:n=>[...typePorts(routeTypes(n.p.da,n.p.a)),{k:'vuoti',l:'Vuoti tra i pezzi'}],par:[{k:'da',l:'Da',t:'sel',d:'488',o:TIPI},{k:'a',l:'A',t:'sel',d:'4444',o:TIPI},{k:'avanz',l:'Avanzamento',t:'num',d:.5,min:0,max:1,step:.02},{k:'lati',l:'Lati di piastrella nella larghezza',t:'num',d:6,min:2,max:20,step:1},ORI('tassello'),...W3,...MULTI(0),...FUG,LAC],sum:p=>NM[p.da]+' → '+NM[p.a]+' · '+Math.round(p.avanz*100)+'%'},
+ meccanismo:{n:'Meccanismo',cat:'Tassellazioni',d:'Il meccanismo che rende auxetica ogni tassellazione: piastrelle che ruotano e connettori a forma di poligono duale, ognuno con il suo ingresso.',ports:n=>[...typePorts(tilTypes(n.p.tipo)),{k:'conn',l:'Connettori duali'}],par:[{k:'tipo',l:'Tassellazione',t:'sel',d:'46c',o:TIPI},{k:'r',l:'Connettori, r',t:'num',d:1,min:.3,max:1.8,step:.05},{k:'al',l:'Apertura, α',t:'num',d:35,min:0,max:88,step:1,u:'°'},{k:'lati',l:'Lati di piastrella nella larghezza',t:'num',d:6,min:2,max:20,step:1},ORI('tassello'),...W3,...MULTI(0),...FUG,LAC],sum:p=>NM[p.tipo]+' · α '+p.al+'°'},
+ fondi:{n:'Fondi',cat:'Composizione',d:'Combina due uscite. La forma che esce è quella dell’ingresso A.',ports:()=>[{k:'a',l:'A (sotto)'},{k:'b',l:'B (sopra)'}],par:[{k:'modo',l:'Modo',t:'sel',d:'moltiplica',o:[['sopra','Sopra'],['moltiplica','Moltiplica'],['schermo','Schermo'],['sovrapponi','Sovrapponi'],['differenza','Differenza'],['dentro','B solo dentro A'],['buca','B buca A']]},{k:'opac',l:'Opacità di B',t:'num',d:.8,min:0,max:1,step:.05}],sum:p=>({sopra:'sopra',moltiplica:'moltiplica',schermo:'schermo',sovrapponi:'sovrapponi',differenza:'differenza',dentro:'dentro',buca:'buca'})[p.modo]},
+ iter:{n:'Ciclo',cat:'Ricorsione',d:'Ripete k volte il processo collegato a «corpo». Dentro il corpo il nodo $ vale il risultato del giro precedente; al primo giro vale il seme.',ports:()=>[{k:'seme',l:'Seme',one:1},{k:'corpo',l:'Corpo (usa $)',one:1}],par:[{k:'k',l:'Giri',t:'num',d:3,min:1,max:6,step:1}],sum:p=>p.k+' giri'},
+ ret:{n:'$ giro precedente',cat:'Ricorsione',d:'Dentro un ciclo vale il risultato del giro precedente. Fuori da un ciclo mostra un segnaposto.',ports:()=>[],par:[],sum:()=>'risultato precedente'}};
+const SHORT={img:'img',raccolta:'raccolta',poligono:'poligono',rosone:'rosone',poliedro:'poliedro',sierpinski:'frattale',tass:'tass',passaggio:'passaggio',meccanismo:'meccanismo',fondi:'fondi',iter:'ciclo',ret:'$'};
+const ALIAS={raccolta:'raccolta',immagine:'img',img:'img',poligono:'poligono',rosone:'rosone',poliedro:'poliedro',frattale:'sierpinski',sierpinski:'sierpinski',tass:'tass',tassellazione:'tass',passaggio:'passaggio',meccanismo:'meccanismo',fondi:'fondi',ciclo:'iter',iter:'iter'};
+const optsOf=s=>typeof s.o==='function'?s.o():s.o;
+const defaults=type=>Object.fromEntries(TY[type].par.map(s=>[s.k,s.d]));
+const portsOf=n=>TY[n.type].ports(n);
+
+// ===================== Esecuzione dei nodi =====================
+const refOf=(p,c,mode,C)=>mode==='tassello'?Math.atan2(p[0][1]-c[1],p[0][0]-c[0]):mode==='centro'?Math.atan2(C[1]-c[1],C[0]-c[0]):-Math.PI/2;
+const wopt=p=>({adatta:p.adatta,giro:p.giro,ten:p.ten,specchio:p.specchio,bleed:p.fughe>0?.3:.6});
+function strokeAll(g,polys,p,S){if(!(p.fughe>0))return;g.save();g.lineJoin='round';g.lineWidth=p.fughe*S/512;g.strokeStyle=MALTA[p.malta]||MALTA.calce;for(const q of polys){path(g,q);g.stroke()}g.restore()}
+function rng(a){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function pick(pool,i,T,p,S){const L=pool.length;if(L<2)return pool[0];const c=ctr(T.p);let j;switch(p.distr){case'caso':j=Math.floor(rng(i*7919+(p.seme||1)*104729)*L);break;case'anelli':j=Math.floor(Math.hypot(c[0]-S/2,c[1]-S/2)/(S*.5*Math.SQRT2)*L);break;case'settori':j=Math.floor(((Math.atan2(c[1]-S/2,c[0]-S/2)+Math.PI/2+TAU)%TAU)/TAU*L);break;case'ramo':j=T.br??i;break;default:j=i}return pool[((j%L)+L)%L]}
+const poolOf=(I,k)=>{const L=I.L||{};if(L[k]&&L[k].length)return L[k];if(k!=='conn'&&k!=='vuoti'&&L.tutte&&L.tutte.length)return L.tutte;return I[k]?[I[k]]:k!=='conn'&&k!=='vuoti'&&I.tutte?[I.tutte]:[]};
+function drawTiles(g,S,tiles,I,p){const o=wopt(p),C=[S/2,S/2],cnt={};for(const T of tiles){const pool=poolOf(I,T.k),i=cnt[T.k]=(cnt[T.k]??-1)+1,src=pool.length?pick(pool,i,T,p,S):null;if(src){const c=ctr(T.p);warpShape(g,src,{poly:T.p,ref:refOf(T.p,c,p.orient,C)},{...o,alpha:T.al??1})}else if(T.k!=='vuoti')fillPoly(g,T.p,T.k==='conn'?COL.d:colN(T.n),T.al??1)}strokeAll(g,tiles.filter(t=>t.k!=='vuoti').map(t=>t.p),p,S)}
+const lacuna=(g,poly,p)=>{if(p.lacune&&p.lacune!=='trasparenti')fillPoly(g,poly,MALTA[p.lacune])};
+const out=(c,poly,info,ref=-Math.PI/2)=>({c,poly,ref,info});
+const TC=new Map();function tilC(k,R){R=Math.ceil(R);const key=k+'|'+R;if(!TC.has(key)){if(TC.size>40)TC.clear();TC.set(key,stat(TIL[k](R)))}return TC.get(key)}
+const TPC=new Map();function topoC(k,R){R=Math.ceil(R);const key=k+'|'+R;if(!TPC.has(key)){if(TPC.size>20)TPC.clear();TPC.set(key,topo(TIL[k](R)))}return TPC.get(key)}
+const PLC=new Map();function planC(a,b){const key=a+'>'+b;if(!PLC.has(key))PLC.set(key,a===b?null:plan(a,b));return PLC.get(key)}
+const inView=(p,S)=>{let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const v of p){a=Math.min(a,v[0]);b=Math.max(b,v[0]);c=Math.min(c,v[1]);d=Math.max(d,v[1])}return b>0&&a<S&&d>0&&c<S};
+function sheet(items,S){const c=mkC(S),g=c.getContext('2d'),L=items.length,cols=Math.ceil(Math.sqrt(L)),rows=Math.ceil(L/cols),cw=S/cols,ch=S/rows;items.forEach((o,i)=>{const x=(i%cols)*cw,y=Math.floor(i/cols)*ch,s=o.c,k=Math.min(cw/s.width,ch/s.height)*.9;g.drawImage(s,x+(cw-s.width*k)/2,y+(ch-s.height*k)/2,s.width*k,s.height*k)});return c}
+const imgOut=name=>{const L=LIB.get(name)||LIB.get('bersaglio'),c=L.c;return{c,poly:[[0,0],[c.width,0],[c.width,c.height],[0,c.height]],ref:-Math.PI/2,info:c.width+'×'+c.height+' px',key:hsh('img|'+name+'|'+L.v)}};
+const RUN={
+ raccolta(n,I,E){const it=n.p.src.split('|').filter(x=>LIB.has(x)).map(imgOut);if(!it.length)it.push(imgOut('bersaglio'));return{c:sheet(it,E.S),poly:it[0].poly,ref:-Math.PI/2,list:it,info:it.length+' immagini'}},
+ img(n,I,E){const L=LIB.get(n.p.src)||LIB.get('bersaglio'),c=L.c;return out(c,[[0,0],[c.width,0],[c.width,c.height],[0,c.height]],c.width+'×'+c.height+' px')},
+ poligono(n,I,E){const S=E.S,c=mkC(S),g=c.getContext('2d'),N=n.p.n,rot=n.p.rot*RD,poly=regFit(N,S,defRot(N)+rot),ref=-Math.PI/2+rot;if(I.in){if(n.p.modo==='ritaglia'){g.save();path(g,poly);g.clip();const s=I.in.c,k=Math.max(S/s.width,S/s.height);g.drawImage(s,(S-s.width*k)/2,(S-s.height*k)/2,s.width*k,s.height*k);g.restore()}else warpShape(g,I.in,{poly,ref},wopt(n.p))}else fillPoly(g,poly,colN(N));strokeAll(g,[poly],n.p,S);return out(c,poly,'1 tassello',ref)},
+ rosone(n,I,E){const S=E.S,c=mkC(S),g=c.getContext('2d'),N=n.p.n,poly=regFit(N,S,defRot(N)),C=ctr(poly),W=[];for(let i=0;i<N;i++){const w=[C,poly[i],poly[(i+1)%N]],wc=ctr(w),ref=Math.atan2(C[1]-wc[1],C[0]-wc[0])+(n.p.punta==='esterno'?Math.PI:0),sp=!!n.p.specchio!==(!!n.p.caleido&&i%2===1);W.push(w);const pool=poolOf(I,'in'),src=pool.length?pick(pool,i,{p:w},n.p,S):null;if(src)warpShape(g,src,{poly:w,ref},{...wopt(n.p),specchio:sp});else fillPoly(g,w,i%2?COL[3]:COL[6])}strokeAll(g,W,n.p,S);return out(c,poly,N+' spicchi')},
+ poliedro(n,I,E){const S=E.S,c=mkC(S),g=c.getContext('2d'),G=polyGeom(n.p.solido),m=S/2*.97,px=v=>[S/2+v[0]*m,S/2+v[1]*m],sch=n.p.vista==='schlegel',F=(sch?G.sk:G.net).map(f=>({p:f.v.map(px),k:'f'+f.sides,n:f.sides}));drawTiles(g,S,F,I,n.p);const shape=sch?G.outer.map(px):hull(F.flatMap(f=>f.p));if(sch)strokeAll(g,[shape],n.p,S);return out(c,shape,G.faces+' facce')},
+ sierpinski(n,I,E){const S=E.S,c=mkC(S),g=c.getContext('2d'),tiles=[];let env;const k=Math.min(n.p.k,n.p.tipo==='triangolo'?6:n.p.tipo==='tappeto'?4:5);
+  if(n.p.tipo==='triangolo'){const R=S*.97/Math.sqrt(3),cy=S/2+R/4,v0=[S/2,cy-R],v1=[S/2+R*Math.cos(Math.PI/6),cy+R/2],v2=[S/2-R*Math.cos(Math.PI/6),cy+R/2];env=[v0,v1,v2];const md=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],rec=(a,b,cc,l,br)=>{if(!l){tiles.push({p:[a,b,cc],br});return}const ab=md(a,b),bc=md(b,cc),ca=md(cc,a),f=x=>br<0?x:br;rec(a,ab,ca,l-1,f(0));rec(ab,b,bc,l-1,f(1));rec(ca,bc,cc,l-1,f(2))};rec(v0,v1,v2,k,-1)}
+  else{const h=S*.485,o=S/2;env=[[o-h,o-h],[o+h,o-h],[o+h,o+h],[o-h,o+h]];const keep=n.p.tipo==='tappeto'?(r,q)=>!(r===1&&q===1):(r,q)=>r===1||q===1,rec=(x,y,w,l,br)=>{if(!l){tiles.push({p:[[x,y],[x+w,y],[x+w,y+w],[x,y+w]],br});return}const s=w/3;let b=0;for(let r=0;r<3;r++)for(let q=0;q<3;q++)if(keep(r,q)){rec(x+q*s,y+r*s,s,l-1,br<0?b:br);b++}};rec(o-h,o-h,2*h,k,-1)}
+  lacuna(g,env,n.p);drawTiles(g,S,tiles.map(t=>({p:t.p,br:t.br<0?undefined:t.br,k:'in',n:t.p.length})),{in:I.in,L:{in:(I.L||{}).in}},{...n.p,orient:'su'});return out(c,env,tiles.length+' tasselli')},
+ tass(n,I,E){const S=E.S,c=mkC(S),g=c.getContext('2d'),sc=S/n.p.lati,th=n.p.giroT*RD,cs=Math.cos(th),sn=Math.sin(th),px=v=>[S/2+(v[0]*cs-v[1]*sn)*sc,S/2-(v[0]*sn+v[1]*cs)*sc],N=+n.p.forma,clipP=regFit(N,S,defRot(N),.97),tiles=tilC(n.p.tipo,S/2/sc*1.45+1.5).map(q=>({p:q.p.map(px),k:pk(q.k),n:sidesOf(q.k)})).filter(t=>inView(t.p,S));g.save();path(g,clipP);g.clip();drawTiles(g,S,tiles,I,n.p);g.restore();strokeAll(g,[clipP],n.p,S);return out(c,clipP,tiles.length+' tasselli')},
+ passaggio(n,I,E){const S=E.S,c=mkC(S),g=c.getContext('2d'),sc=S/n.p.lati,steps=planC(n.p.da,n.p.a),view=S/2/sc*1.45+2;let P=[];
+  if(!steps||!steps.length)P=tilC(n.p.da,view).map(q=>({p:q.p,t:q.k,al:1}));
+  else{const x=n.p.avanz*steps.length,i=Math.min(steps.length-1,Math.floor(x)),t=Math.min(1,x-i),s=steps[i],R=view+ab(s.z.b)+2;for(const q of fr(s,t,R).o){if(q.z)continue;const a=q.k,b=q.k2,m=q.m;let ty,al=q.a??1;if(a==='v'&&b==='v')ty='v';else if(a==='v'){ty=b;al*=m}else if(b==='v'){ty=a;al*=1-m}else ty=m>.5?b:a;P.push({p:q.p.map(v=>app(s.z,v)),t:ty,al})}}
+  const px=v=>[S/2+v[0]*sc,S/2-v[1]*sc],T=P.map(q=>({p:q.p.map(px),k:pk(q.t),n:q.t==='v'?0:sidesOf(q.t),al:q.al})).filter(t=>inView(t.p,S)&&t.al>.01);
+  lacuna(g,[[0,0],[S,0],[S,S],[0,S]],n.p);drawTiles(g,S,T.filter(t=>t.k==='vuoti'),I,n.p);drawTiles(g,S,T.filter(t=>t.k!=='vuoti'),I,n.p);return out(c,[[0,0],[S,0],[S,S],[0,S]],T.filter(t=>t.k!=='vuoti').length+' pezzi')},
+ meccanismo(n,I,E){const S=E.S,c=mkC(S),g=c.getContext('2d'),sc=S/n.p.lati,s=usc(n.p.r,n.p.al),view=S/2/sc*1.45+2,Tp=topoC(n.p.tipo,view/s+2),u=univ(Tp,n.p.r,n.p.al),px=v=>[S/2+v[0]*sc,S/2-v[1]*sc],T=u.o.map(q=>({p:q.p.map(px),k:q.k==='d'?'conn':pk(q.k),n:q.k==='d'?0:sidesOf(q.k)})).filter(t=>inView(t.p,S));lacuna(g,[[0,0],[S,0],[S,S],[0,S]],n.p);drawTiles(g,S,T,I,n.p);return out(c,[[0,0],[S,0],[S,S],[0,S]],T.length+' pezzi · ν = −1')},
+ fondi(n,I,E){const S=E.S,c=mkC(S),g=c.getContext('2d'),A=I.a,B=I.b;if(A)g.drawImage(A.c,0,0,S,S);if(B){g.globalAlpha=n.p.opac;g.globalCompositeOperation={sopra:'source-over',moltiplica:'multiply',schermo:'screen',sovrapponi:'overlay',differenza:'difference',dentro:'source-atop',buca:'destination-out'}[n.p.modo];g.drawImage(B.c,0,0,S,S)}const poly=A?A.poly.map(v=>[v[0]*S/A.c.width,v[1]*S/A.c.height]):[[0,0],[S,0],[S,S],[0,S]];return out(c,poly,'',A?A.ref:-Math.PI/2)}};
+
+// ===================== Valutazione: cache, ciclo, $ =====================
+function hsh(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(h2>>>0).toString(36)+(h1>>>0).toString(36)}
+function mkCache(max){const m=new Map();return{get(k){const v=m.get(k);if(v){m.delete(k);m.set(k,v)}return v},set(k,v){m.set(k,v);while(m.size>max)m.delete(m.keys().next().value)},clear(){m.clear()}}}
+const PH={};function placeholder(S,txt='$'){const k=txt+S;if(PH[k])return PH[k];const c=mkC(S),g=c.getContext('2d');g.fillStyle='#ece6f0';g.fillRect(0,0,S,S);g.strokeStyle='#cfc4d6';g.lineWidth=S/40;for(let i=-S;i<S*2;i+=S/8){g.beginPath();g.moveTo(i,0);g.lineTo(i+S,S);g.stroke()}g.fillStyle='#5b3478';g.font=`700 ${S*.42}px Figtree,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,S/2,S/2);return PH[k]={c,poly:[[0,0],[S,0],[S,S],[0,S]],ref:-Math.PI/2,key:'ph'+k,info:'segnaposto'}}
+const MAPT={poligono:'in',fondi:'a'};
+function mkEnv(G,S,cache){const idx={},inl={},inls={};for(const n of G.nodes)idx[n.id]=n;for(const l of G.links){const k=l.to+'|'+l.port;if(!(k in inl))inl[k]=l.from;(inls[k]=inls[k]||[]).push(l.from)}return{G,S,cache,idx,inl,inls,stack:[],memo:new Map(),rec:{},err:{}}}
+function ev(E,id){const n=E.idx[id];if(!n)return null;const top=E.stack.length?E.stack[E.stack.length-1]:null,mk=id+'@'+(top?top.key:'');if(E.memo.has(mk))return E.memo.get(mk);E.memo.set(mk,null);let res;
+ const inp=k=>{const f=E.inl[id+'|'+k];return f?ev(E,f):null};
+ if(n.type==='ret')res=top||placeholder(E.S);
+ else if(n.type==='iter'){let cur=inp('seme')||placeholder(E.S,'seme');const body=E.inl[id+'|corpo'];if(body)for(let i=0;i<n.p.k;i++){E.stack.push(cur);E.memo.delete(body+'@'+cur.key);const r=ev(E,body);E.stack.pop();if(!r)break;cur=r}res=cur}
+ else{const I={L:{}},ks=[],P=portsOf(n);for(const pt of P){const fs=E.inls[id+'|'+pt.k]||[],L=[];for(const f of fs){const r=ev(E,f);if(r)(r.list||[r]).forEach(x=>L.push(x))}if(L.length){I[pt.k]=L[0];I.L[pt.k]=L;ks.push(pt.k+':'+L.map(x=>x.key).join('+'))}}
+  const base=n.type+'|'+JSON.stringify(n.p)+'|'+E.S+'|'+(n.type==='img'?(LIB.get(n.p.src)||{}).v:n.type==='raccolta'?n.p.src.split('|').map(x=>(LIB.get(x)||{}).v).join(','):'');
+  const one=(I1,kk)=>{const key=hsh(base+'|'+kk);let o=E.cache.get(key);if(!o){try{o=RUN[n.type](n,I1,E)}catch(e){console.error(e);E.err[id]=e.message;o={...placeholder(E.S,'!')}}o.key=key;E.cache.set(key,o)}return o};
+  const mp=MAPT[n.type],ML=mp&&I.L[mp];
+  if(ML&&ML.length>1){const items=ML.map((x,j)=>{const I1={L:{}},kk=[];for(const pt of P){const L=I.L[pt.k];if(L){const y=L[j%L.length];I1[pt.k]=y;I1.L[pt.k]=[y];kk.push(pt.k+':'+y.key)}}return one(I1,kk.join(','))});res={c:sheet(items,E.S),poly:items[0].poly,ref:items[0].ref,list:items,info:items.length+' uscite, una per immagine',key:hsh(items.map(x=>x.key).join('+'))}}
+  else res=one(I,ks.join(','))}
+ E.memo.set(mk,res);E.rec[id]=res;return res}
+function dollarDep(G){const up={},ty=Object.fromEntries(G.nodes.map(n=>[n.id,n.type]));for(const l of G.links)if(!(ty[l.to]==='iter'&&l.port==='corpo'))(up[l.to]=up[l.to]||[]).push(l.from);const memo={},f=id=>{if(id in memo)return memo[id];memo[id]=false;const n=G.nodes.find(x=>x.id===id);if(n&&n.type==='ret')return memo[id]=true;return memo[id]=(up[id]||[]).some(f)};return new Set(G.nodes.filter(n=>f(n.id)).map(n=>n.id))}
+function evalAll(G,S,cache){const E=mkEnv(G,S,cache),dep=dollarDep(G);for(const n of G.nodes)if(!dep.has(n.id))ev(E,n.id);for(const n of G.nodes)if(dep.has(n.id)&&!E.rec[n.id])ev(E,n.id);return E}
+
+// ===================== Linguaggio: formula <-> grafo =====================
+const KEYP={img:['src'],raccolta:['src'],poligono:['n'],rosone:['n'],poliedro:['solido','vista'],sierpinski:['tipo','k'],tass:['tipo','lati'],passaggio:['da','a','avanz'],meccanismo:['tipo','al'],fondi:['modo'],iter:['k']};
+const fmtV=(s,v)=>s.t==='list'?JSON.stringify(String(v)):s.t==='num'?String(+(+v).toFixed(3)):s.t==='bool'?String(!!v):/^[\wÀ-ÿ]+$/.test(String(v))?String(v):JSON.stringify(String(v));
+function upstream(G,id){const up={};for(const l of G.links)(up[l.to]=up[l.to]||[]).push(l.from);const s=new Set(),st=[id];while(st.length){const x=st.pop();if(s.has(x))continue;s.add(x);(up[x]||[]).forEach(y=>st.push(y))}return s}
+function toFormula(G){const o=G.out&&G.nodes.find(n=>n.id===G.out);if(!o)return'';const R=upstream(G,o.id),cons={};for(const l of G.links)if(R.has(l.to)&&R.has(l.from))cons[l.from]=(cons[l.from]||0)+1;const N={};let ch=0;const order=[],seen=new Set(),byId=Object.fromEntries(G.nodes.map(n=>[n.id,n])),visit=id=>{if(seen.has(id))return;seen.add(id);G.links.filter(l=>l.to===id).forEach(l=>visit(l.from));order.push(id)};visit(o.id);
+ for(const id of order)if(cons[id]>1&&byId[id].type!=='ret'&&id!==o.id)N[id]=String.fromCharCode(65+ch++);
+ const ex=(id,top)=>{const n=byId[id];if(!top&&N[id])return N[id];if(n.type==='ret')return'$';const ps=TY[n.type].par.filter(s=>n.p[s.k]!==s.d||(KEYP[n.type]||[]).includes(s.k)).map(s=>s.k+':'+fmtV(s,n.p[s.k]));let t=SHORT[n.type]+(ps.length?'{'+ps.join(', ')+'}':'');const P=portsOf(n),L=P.map(pt=>[pt.k,G.links.filter(l=>l.to===id&&l.port===pt.k)]).filter(x=>x[1].length),arg=ls=>ls.length>1?'['+ls.map(l=>ex(l.from)).join(', ')+']':ex(ls[0].from);if(L.length){if(L.length===1&&L[0][0]===P[0].k&&n.type!=='iter')t+='('+arg(L[0][1])+')';else t+='('+L.map(([k,ls])=>k+'='+arg(ls)).join(', ')+')'}return t};
+ return[...order.filter(id=>N[id]).map(id=>N[id]+' = '+ex(id,true)),ex(o.id,true)].join('\n')}
+function lex(s){const T=[],re=/\s+|\/\/[^\n]*|([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)|(-?\d+(?:\.\d+)?(?![\w]))|(\d[\w]*)|("(?:[^"\\]|\\.)*")|(\$)|([{}(),=:;\[\]])/y;let m,i=0;while(i<s.length){re.lastIndex=i;m=re.exec(s);if(!m||m.index!==i)throw Error('Carattere non previsto «'+s[i]+'» alla posizione '+(i+1));i=re.lastIndex;if(m[1])T.push({t:'id',v:m[1],i});else if(m[2])T.push({t:'num',v:m[2],i});else if(m[3])T.push({t:'id',v:m[3],i});else if(m[4])T.push({t:'str',v:JSON.parse(m[4]),i});else if(m[5])T.push({t:'$',i});else if(m[6])T.push({t:m[6],i})}return T}
+function parseF(src){const T=lex(src);let i=0;const H={nodes:[],links:[],out:null},names={};let cnt=0;const nid=()=>'p'+(++cnt)+Math.random().toString(36).slice(2,6);
+ const pk2=()=>T[i],eat=t=>{const x=T[i];if(!x||x.t!==t)throw Error('Mi aspettavo «'+t+'»'+(x?' vicino a «'+(x.v||x.t)+'»':' alla fine'));i++;return x};
+ const val=()=>{const x=T[i++];if(!x)throw Error('Valore mancante alla fine');if(x.t==='num'||x.t==='id'||x.t==='str')return x.v;throw Error('Valore non valido vicino a «'+(x.v||x.t)+'»')};
+ const expr=()=>{const x=T[i];if(!x)throw Error('Espressione mancante');if(x.t==='$'){i++;const n={id:nid(),type:'ret',x:0,y:0,p:{}};H.nodes.push(n);return n.id}const id=eat('id').v;if(names[id])return names[id];const type=ALIAS[id.toLowerCase()];if(!type)throw Error('Non conosco il processo «'+id+'». Usa: '+Object.values(SHORT).join(', '));const n={id:nid(),type,x:0,y:0,p:defaults(type)};H.nodes.push(n);
+  if(pk2()&&pk2().t==='{'){i++;while(pk2()&&pk2().t!=='}'){const k=eat('id').v;eat(':');const v=val();const s=TY[type].par.find(q=>q.k===k);if(!s)throw Error('«'+SHORT[type]+'» non ha il parametro «'+k+'». Parametri: '+TY[type].par.map(q=>q.k).join(', '));if(s.t==='list')n.p[k]=String(v).split(/[|,]/).map(x=>x.trim()).filter(Boolean).join('|');else if(s.t==='num'){const f=+v;if(!isFinite(f))throw Error(k+' vuole un numero');n.p[k]=clamp(f,s.min,s.max)}else if(s.t==='bool')n.p[k]=String(v)==='true'||String(v)==='sì';else{const op=optsOf(s).map(o=>o[0]);if(!op.includes(String(v)))throw Error('«'+v+'» non è un valore di '+k+'. Valori: '+op.slice(0,12).join(', ')+(op.length>12?'…':''));n.p[k]=String(v)}if(pk2()&&pk2().t===',')i++}eat('}')}
+  if(pk2()&&pk2().t==='('){i++;const P=portsOf(n);let pos=0;while(pk2()&&pk2().t!==')'){let port;if(pk2().t==='id'&&T[i+1]&&T[i+1].t==='='){port=eat('id').v;eat('=');if(!P.find(q=>q.k===port))throw Error('«'+SHORT[type]+'» non ha l’ingresso «'+port+'». Ingressi: '+P.map(q=>q.k).join(', '))}else{if(!P[pos])throw Error('Troppi ingressi per «'+SHORT[type]+'»');port=P[pos].k}pos++;const one=(P.find(q=>q.k===port)||{}).one,add=from=>{if(one)H.links=H.links.filter(l=>!(l.to===n.id&&l.port===port));H.links.push({from,to:n.id,port})};if(pk2()&&pk2().t==='['){i++;while(pk2()&&pk2().t!==']'){add(expr());if(pk2()&&pk2().t===',')i++}eat(']')}else add(expr());if(pk2()&&pk2().t===',')i++}eat(')')}
+  return n.id};
+ while(T[i]&&T[i].t==='id'&&T[i+1]&&T[i+1].t==='='){const nm=T[i].v;i+=2;names[nm]=expr();if(pk2()&&pk2().t===';')i++}H.out=expr();if(pk2()&&pk2().t===';')i++;if(i<T.length)throw Error('Testo in più dopo la formula, vicino a «'+(T[i].v||T[i].t)+'»');return H}
+
+// ===================== Evoluzione =====================
+const TRANS=['poligono','rosone','poliedro','sierpinski','tass','passaggio','meccanismo'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function randParam(n,s){if(s.t==='num'){let max=s.max;if(n.type==='sierpinski'&&s.k==='k')max=n.p.tipo==='triangolo'?5:3;if(s.k==='lati')max=Math.min(max,12);const steps=Math.round((max-s.min)/s.step);return+(s.min+Math.round(Math.random()*steps)*s.step).toFixed(3)}if(s.t==='bool')return!n.p[s.k];return rnd(optsOf(s))[0]}
+function mutParam(n){const ps=TY[n.type].par.filter(s=>s.t!=='list'&&!['malta','lacune','adatta'].includes(s.k));if(!ps.length)return;const s=rnd(ps);if(s.t==='num'&&Math.random()<.6){let v=+n.p[s.k]+s.step*rnd([-2,-1,1,2]);n.p[s.k]=+clamp(v,s.min,s.max).toFixed(3)}else n.p[s.k]=randParam(n,s);if(n.type==='sierpinski')n.p.k=Math.min(n.p.k,n.p.tipo==='triangolo'?5:3)}
+function newNode(type){const n={id:'m'+Math.random().toString(36).slice(2,8),type,x:0,y:0,p:defaults(type)};const ps=TY[type].par.filter(s=>['n','solido','vista','tipo','k','lati','da','a','avanz','al','caleido','forma'].includes(s.k));for(let j=0;j<2;j++){const s=rnd(ps);if(s)n.p[s.k]=randParam(n,s)}if(type==='sierpinski')n.p.k=Math.min(n.p.k,3);if(n.p.lati)n.p.lati=Math.min(n.p.lati,9);return n}
+function prune(H){for(const n of H.nodes){const ok=new Set(portsOf(n).map(p=>p.k));H.links=H.links.filter(l=>l.to!==n.id||ok.has(l.port))}}
+function mutate(G0,times){const H=JSON.parse(JSON.stringify(G0));const byId=()=>Object.fromEntries(H.nodes.map(n=>[n.id,n]));
+ for(let t=0;t<times;t++){const r=Math.random(),B=byId(),R=[...upstream(H,H.out)].map(id=>B[id]).filter(n=>n&&n.type!=='ret');
+  if(r<.45){const n=rnd(R);if(n)mutParam(n)}
+  else if(r<.7){const n=newNode(rnd(TRANS)),main=portsOf(n)[0].k;H.nodes.push(n);if(Math.random()<.5||!H.links.length){H.links.push({from:H.out,to:n.id,port:main});H.out=n.id}else{const cand=H.links.filter(l=>upstream(H,H.out).has(l.to));const l=rnd(cand);if(!l){H.links.push({from:H.out,to:n.id,port:main});H.out=n.id}else{H.links.push({from:l.from,to:n.id,port:main});l.from=n.id}}}
+  else if(r<.85){const cand=R.filter(n=>TRANS.includes(n.type));const x=rnd(cand);if(x){const nt=rnd(TRANS.filter(t=>t!==x.type)),inl=H.links.find(l=>l.to===x.id&&(l.port==='in'||l.port==='tutte'))||H.links.find(l=>l.to===x.id);x.type=nt;x.p={...defaults(nt),...Object.fromEntries(Object.entries(x.p).filter(([k])=>['adatta','giro','ten','specchio','fughe','malta'].includes(k)))};H.links=H.links.filter(l=>l.to!==x.id);if(inl)H.links.push({from:inl.from,to:x.id,port:portsOf(x)[0].k})}}
+  else if(r<.93){const cand=R.filter(n=>TRANS.includes(n.type)&&H.links.some(l=>l.to===n.id));const x=rnd(cand);if(x){const src=H.links.find(l=>l.to===x.id).from;H.links=H.links.filter(l=>l.to!==x.id);H.links.forEach(l=>{if(l.from===x.id)l.from=src});if(H.out===x.id)H.out=src;H.nodes=H.nodes.filter(n=>n.id!==x.id)}}
+  else{const multi=R.filter(n=>portsOf(n).some(p=>!p.one));const x=rnd(multi);if(x){const free=portsOf(x).filter(p=>!p.one);const p=rnd(free);const down=new Set(H.nodes.filter(n=>upstream(H,n.id).has(x.id)).map(n=>n.id));const srcs=H.nodes.filter(n=>!down.has(n.id)&&n.type!=='ret');const s=rnd(srcs);if(p&&s&&!H.links.some(l=>l.from===s.id&&l.to===x.id&&l.port===p.k))H.links.push({from:s.id,to:x.id,port:p.k})}}
+  prune(H)}
+ const keep=upstream(H,H.out);H.nodes=H.nodes.filter(n=>keep.has(n.id));H.links=H.links.filter(l=>keep.has(l.from)&&keep.has(l.to));return H}
+
+// ===================== Interfaccia =====================
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const ICON={raccolta:'<rect x="6" y="3" width="15" height="13" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12"/><path d="M6 13l4-3.5 3 2.5 2.5-2 5.5 4.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-2 5 4"/>',poligono:'<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/>',rosone:'<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>',poliedro:'<path d="M12 2.5l8.5 5v9L12 21.5l-8.5-5v-9z"/><path d="M12 12l8.5-4.5M12 12L3.5 7.5M12 12v9.5"/>',sierpinski:'<path d="M12 3l9.5 17h-19z"/><path d="M7.3 11.5h9.4L12 20z"/>',tass:'<path d="M8 3.5l3.6 2.1v4.2L8 11.9 4.4 9.8V5.6z"/><path d="M16 3.5l3.6 2.1v4.2L16 11.9l-3.6-2.1V5.6z"/><path d="M12 10.3l3.6 2.1v4.2L12 18.7l-3.6-2.1v-4.2z"/>',passaggio:'<path d="M4.5 6.5l4.8-1.3 1.3 4.8-4.8 1.3z"/><path d="M14.7 5.2l4.8 1.3-1.3 4.8-4.8-1.3z"/><path d="M5.8 13.7l4.8 1.3-1.3 4.8-4.8-1.3z"/><path d="M13.4 15l4.8-1.3 1.3 4.8-4.8 1.3z"/>',meccanismo:'<rect x="3.5" y="3.5" width="6.5" height="6.5"/><rect x="14" y="14" width="6.5" height="6.5"/><path d="M10 10l4 4M14 3.5h6.5V10M3.5 14V20.5H10"/>',fondi:'<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',iter:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',ret:'<path d="M12 6v12M15 8.6c-.5-1-1.6-1.6-3-1.6-1.7 0-3 .9-3 2.3 0 3.2 6.2 1.9 6.2 5.2 0 1.5-1.4 2.5-3.3 2.5-1.4 0-2.7-.7-3.2-1.9"/>'};
+const CATS=['Sorgenti','Forme','Solidi','Frattali','Tassellazioni','Composizione','Ricorsione'],CATC={Sorgenti:'#5d5563',Forme:'#2f55d4',Solidi:'#17a398',Frattali:'#b83a55',Tassellazioni:'#c88a0c',Composizione:'#7a3b8f',Ricorsione:'#5b3478'};
+const ic=(t,col)=>`<svg class="ic" viewBox="0 0 24 24" style="color:${col||CATC[TY[t].cat]}" aria-hidden="true">${ICON[t]}</svg>`;
+const PRE=[
+ ['Dal poliedro al frattale','frattale{k:3}(poliedro{solido:icosaedro}(img{src:angoli}))'],
+ ['Dal frattale al poliedro','poliedro{solido:ottaedro, vista:sviluppo}(frattale{k:2}(poligono{n:3}(img{src:bersaglio})))'],
+ ['Il triangolo che si contiene','ciclo{k:5}(seme=poligono{n:3}(img{src:angoli}), corpo=frattale{k:1, fughe:0.5}($))'],
+ ['Rosone di tassellazioni','rosone{n:6}(tass{tipo:3464, lati:5, forma:3, orient:centro}(img{src:marmo}))'],
+ ['Pallone auxetico','poliedro{solido:icosaedro_troncato}(f6=passaggio{da:4444, a:33434, avanz:0.6, lati:5}(img{src:bersaglio}), f5=poligono{n:5}(img{src:lapislazzuli}))'],
+ ['Esagoni di esagoni','ciclo{k:3}(seme=img{src:marmo}, corpo=rosone{n:6}(poligono{n:3}($)))'],
+ ['Meccanismo che si ripete','ciclo{k:2}(seme=img{src:angoli}, corpo=meccanismo{tipo:3636, al:30, lati:4}(tutte=$, conn=img{src:serpentino}))'],
+ ['Tappeto di dodecaedri','frattale{tipo:tappeto, k:2}(poliedro{solido:dodecaedro}(img{src:lapislazzuli}))'],
+ ['Mosaico a tre mani','A = img{src:marmo}\ntass{tipo:46c, lati:5}(f12=poliedro{solido:dodecaedro_troncato}(A), f6=rosone{n:6}(img{src:angoli}), f4=A)'],
+ ['Un dodecaedro, dodici foto','poliedro{solido:dodecaedro, vista:sviluppo, distr:ordine}(raccolta{src:"angoli|marmo|bersaglio|lapislazzuli|serpentino"})'],
+ ['Sierpiński a tre rami','frattale{tipo:triangolo, k:4, distr:ramo}([poligono{n:3}(img{src:angoli}), poligono{n:3}(img{src:marmo}), poligono{n:3}(img{src:serpentino})])'],
+ ['Alveare ad anelli','tass{tipo:666, lati:9, forma:6, distr:anelli}(raccolta{src:"lapislazzuli|serpentino|marmo|angoli|bersaglio"})'],
+ ['Tappeto di poligoni a caso','frattale{tipo:tappeto, k:2, distr:caso, seme:7}(poligono{n:8}(raccolta{src:"marmo|lapislazzuli|serpentino"}))'],
+ ['Croce di Vicsek di rosoni','fondi{modo:moltiplica, opac:0.55}(a=frattale{tipo:vicsek, k:3}(rosone{n:8}(img{src:serpentino})), b=img{src:bersaglio})']];
+let G={nodes:[],links:[],out:null},SEL=null,SELL=-1,VIEW={x:30,y:30,z:.85},UNDO=[],REDO=[],LAST='',REC={},ERR={};const CACHE=mkCache(60),EVOC=mkCache(160);
+const snap=()=>JSON.stringify(G);
+function commit(){const s=snap();if(s!==LAST){if(LAST)UNDO.push(LAST);if(UNDO.length>80)UNDO.shift();LAST=s;REDO=[]}save();ub()}
+const ub=()=>{$('bUndo').disabled=!UNDO.length;$('bRedo').disabled=!REDO.length};
+function restore(s){G=JSON.parse(s);if(!G.nodes.find(n=>n.id===SEL))SEL=G.out;SELL=-1;renderBoard();touch()}
+$('bUndo').onclick=()=>{if(!UNDO.length)return;REDO.push(snap());LAST=UNDO.pop();restore(LAST);save();ub()};
+$('bRedo').onclick=()=>{if(!REDO.length)return;UNDO.push(snap());LAST=REDO.pop();restore(LAST);save();ub()};
+let svT;function save(){clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('atelier-processi-1',snap())}catch(e){}},400)}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
+const byId=id=>G.nodes.find(n=>n.id===id);
+const nid=()=>'n'+Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,5);
+function downstream(id){return new Set(G.nodes.filter(n=>upstream(G,n.id).has(id)).map(n=>n.id))}
+const isOne=(id,port)=>{const n=byId(id);return!!(n&&(portsOf(n).find(p=>p.k===port)||{}).one)};
+function connect(from,to,port){if(from===to||upstream(G,from).has(to)){toast('Questo collegamento creerebbe un giro chiuso. Per ripetere un processo usa il nodo Ciclo con $.');return false}if(isOne(to,port))G.links=G.links.filter(l=>!(l.to===to&&l.port===port));else if(G.links.some(l=>l.from===from&&l.to===to&&l.port===port)){toast('Questo nodo entra già in quell’ingresso');return false}G.links.push({from,to,port});return true}
+function addNode(type,x,y,p){const n={id:nid(),type,x,y,p:{...defaults(type),...(p||{})}};G.nodes.push(n);return n}
+function removeNode(id){G.links=G.links.filter(l=>l.from!==id&&l.to!==id);G.nodes=G.nodes.filter(n=>n.id!==id);if(G.out===id)G.out=G.nodes.length?G.nodes[G.nodes.length-1].id:null;if(SEL===id)SEL=G.out}
+function pruneG(){prune(G)}
+// ---- tavolozza
+$('pal').innerHTML=CATS.map(c=>`<h3>${c}</h3>`+Object.keys(TY).filter(t=>TY[t].cat===c).map(t=>`<button data-t="${t}" title="${esc(TY[t].d)}">${ic(t)}${TY[t].n}</button>`).join('')).join('');
+$('pal').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,s=byId(SEL),bw=$('board').getBoundingClientRect();let x=(bw.width/2-VIEW.x)/VIEW.z-92,y=(bw.height/2-VIEW.y)/VIEW.z-120;if(s){x=s.x+230;y=s.y}const n=addNode(t,x,y);const P=portsOf(n);if(s&&P.length&&t!=='iter'){connect(s.id,n.id,P[0].k);if(G.out===s.id)G.out=n.id}else if(t==='iter'&&s){connect(s.id,n.id,'seme');if(G.out===s.id)G.out=n.id}if(!G.out)G.out=n.id;SEL=n.id;commit();renderBoard();touch()};
+// ---- tavola
+const board=$('board'),world=$('world'),wires=$('wires'),EL={};
+function applyView(){world.style.transform=`translate(${VIEW.x}px,${VIEW.y}px) scale(${VIEW.z})`}
+function nodeHTML(n){const P=portsOf(n);return`<div class="nh">${ic(n.type)}<span>${TY[n.type].n}</span>${G.out===n.id?'<b class="star">uscita</b>':''}</div><div class="th"><canvas></canvas></div><div class="sum"><b class="sb"></b><em>${esc(TY[n.type].sum(n.p))}</em></div><div class="ins">${P.map(p=>`<div class="port in" data-port="${p.k}"><i></i>${esc(p.l)}<b class="cnt"></b></div>`).join('')}</div><div class="port out" data-port="out" title="Trascina per collegare"><i></i></div>`}
+function renderBoard(){for(const k in EL){if(!byId(k)){EL[k].remove();delete EL[k]}}for(const n of G.nodes){let el=EL[n.id];if(!el){el=EL[n.id]=document.createElement('div');el.className='node';el.dataset.id=n.id;world.append(el)}el.innerHTML=nodeHTML(n);el.style.left=n.x+'px';el.style.top=n.y+'px';el.classList.toggle('on',n.id===SEL)}applyView();drawWires();buildInsp()}
+function portXY(id,port){const el=EL[id],n=byId(id);if(!el||!n)return[0,0];if(port==='out'){const o=el.querySelector('.port.out');return[n.x+el.offsetWidth,n.y+o.offsetTop+7]}const p=el.querySelector(`.port.in[data-port="${port}"]`);if(!p)return[n.x,n.y+40];return[n.x,n.y+p.offsetTop+12]}
+const curve=(a,b)=>{const dx=Math.max(40,Math.abs(b[0]-a[0])*.5);return`M${a[0]},${a[1]} C${a[0]+dx},${a[1]} ${b[0]-dx},${b[1]} ${b[0]},${b[1]}`};
+function drawWires(){let h='';G.links.forEach((l,i)=>{const a=portXY(l.from,'out'),b=portXY(l.to,l.port),r=REC[l.from],col=r?colN(r.poly.length):'#8a8290',d=curve(a,b);h+=`<path class="w${i===SELL?' on':''}" d="${d}" stroke="${col}"/><path class="hit" data-i="${i}" d="${d}"/>`});
+ for(const n of G.nodes)if(n.type==='iter'){const c=G.links.find(l=>l.to===n.id&&l.port==='corpo');if(!c)continue;const U=upstream(G,c.from);for(const r of G.nodes)if(r.type==='ret'&&U.has(r.id)){const a=portXY(n.id,'out'),b=[r.x+92,r.y];h+=`<path class="fb" d="M${a[0]},${a[1]} C${a[0]+60},${a[1]-200} ${b[0]},${b[1]-160} ${b[0]},${b[1]}"/>`}}
+ wires.innerHTML=h;for(const n of G.nodes){const el=EL[n.id];if(!el)continue;portsOf(n).forEach(p=>{const pe=el.querySelector(`.port.in[data-port="${p.k}"]`),l=G.links.find(x=>x.to===n.id&&x.port===p.k);if(!pe)return;const i=pe.querySelector('i'),r=l&&REC[l.from],ls=G.links.filter(x=>x.to===n.id&&x.port===p.k);let tot=0;ls.forEach(x=>{const q=REC[x.from];tot+=q?(q.list?q.list.length:1):1});pe.querySelector('.cnt').textContent=tot>1?'×'+tot:'';if(r){const c=colN(r.poly.length);i.style.background=c;i.style.borderColor=c;pe.style.color=c;pe.classList.toggle('fit',p.pref===r.poly.length);pe.title=p.pref===r.poly.length?'La forma combacia vertice su vertice':'La forma viene adattata'}else{i.style.background='';i.style.borderColor='';pe.style.color='';pe.classList.remove('fit');pe.title=l?'':'Vuoto: tinta unita'}})}}
+let drag=null;
+board.addEventListener('pointerdown',e=>{if(e.button>0)return;const t=e.target,node=t.closest('.node'),port=t.closest('.port'),hit=t.closest&&t.closest('path.hit');const pt=toWorld(e);
+ if(port&&node){e.preventDefault();const id=node.dataset.id;if(port.classList.contains('out'))drag={k:'link',from:id,a:portXY(id,'out')};else{const ls=G.links.filter(x=>x.to===id&&x.port===port.dataset.port),l=ls[ls.length-1];if(l){G.links=G.links.filter(x=>x!==l);drag={k:'link',from:l.from,a:portXY(l.from,'out'),was:1}}else{SEL=id;SELL=-1;renderBoard();return}}const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('class','w');p.setAttribute('stroke','#8a8290');p.setAttribute('stroke-dasharray','6 5');wires.append(p);drag.p=p;drawTemp(pt)}
+ else if(node){const id=node.dataset.id,n=byId(id);if(SEL!==id){SEL=id;SELL=-1;for(const k in EL)EL[k].classList.toggle('on',k===id);buildInsp();drawWires()}if(t.closest('.nh')||t.closest('.th')||t.closest('.sum'))drag={k:'move',id,dx:pt[0]-n.x,dy:pt[1]-n.y,moved:0}}
+ else if(hit){SELL=+hit.dataset.i;drawWires();return}
+ else{drag={k:'pan',x:e.clientX-VIEW.x,y:e.clientY-VIEW.y,moved:0};board.style.cursor='grabbing'}
+ board.setPointerCapture(e.pointerId)});
+const toWorld=e=>{const r=board.getBoundingClientRect();return[(e.clientX-r.left-VIEW.x)/VIEW.z,(e.clientY-r.top-VIEW.y)/VIEW.z]};
+const drawTemp=pt=>{drag.p.setAttribute('d',curve(drag.a,pt))};
+board.addEventListener('pointermove',e=>{if(!drag)return;const pt=toWorld(e);if(drag.k==='move'){const n=byId(drag.id);n.x=pt[0]-drag.dx;n.y=pt[1]-drag.dy;drag.moved=1;EL[n.id].style.left=n.x+'px';EL[n.id].style.top=n.y+'px';drawWires()}else if(drag.k==='pan'){VIEW.x=e.clientX-drag.x;VIEW.y=e.clientY-drag.y;drag.moved=1;applyView()}else drawTemp(pt)});
+board.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;board.style.cursor='';if(d.k==='link'){d.p.remove();const el=document.elementFromPoint(e.clientX,e.clientY),pe=el&&el.closest('.port.in'),ne=pe&&pe.closest('.node');if(pe&&ne)connect(d.from,ne.dataset.id,pe.dataset.port);commit();renderBoard();touch()}else if(d.k==='move'){if(d.moved)commit()}else if(d.k==='pan'&&!d.moved&&SELL>=0){SELL=-1;drawWires()}});
+board.addEventListener('wheel',e=>{e.preventDefault();const r=board.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,z=clamp(VIEW.z*Math.exp(-e.deltaY*.0015),.3,1.8);VIEW.x=mx-(mx-VIEW.x)*z/VIEW.z;VIEW.y=my-(my-VIEW.y)*z/VIEW.z;VIEW.z=z;applyView()},{passive:false});
+const zoomBy=f=>{const r=board.getBoundingClientRect(),mx=r.width/2,my=r.height/2,z=clamp(VIEW.z*f,.3,1.8);VIEW.x=mx-(mx-VIEW.x)*z/VIEW.z;VIEW.y=my-(my-VIEW.y)*z/VIEW.z;VIEW.z=z;applyView()};
+$('zIn').onclick=()=>zoomBy(1.2);$('zOut').onclick=()=>zoomBy(1/1.2);$('zFit').onclick=()=>fit();$('zLay').onclick=()=>{layout(G);commit();renderBoard();fit()};
+function fit(){if(!G.nodes.length)return;let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const n of G.nodes){const el=EL[n.id],h=el?el.offsetHeight:260;a=Math.min(a,n.x);b=Math.max(b,n.x+184);c=Math.min(c,n.y);d=Math.max(d,n.y+h)}const r=board.getBoundingClientRect(),z=clamp(Math.min((r.width-40)/(b-a),(r.height-70)/(d-c)),.3,1.05);VIEW.z=z;VIEW.x=(r.width-(b-a)*z)/2-a*z;VIEW.y=Math.max(14,(r.height-50-(d-c)*z)/2)-c*z;applyView()}
+const hEst=n=>34+112+30+portsOf(n).length*24+14;
+function layout(H){const inl={};for(const l of H.links)(inl[l.to]=inl[l.to]||[]).push(l.from);const dep={},d=id=>{if(id in dep)return dep[id];dep[id]=0;return dep[id]=Math.max(0,...(inl[id]||[]).map(f=>d(f)+1))};H.nodes.forEach(n=>d(n.id));const cols={};H.nodes.forEach(n=>(cols[dep[n.id]]=cols[dep[n.id]]||[]).push(n));const Y={};
+ Object.keys(cols).map(Number).sort((a,b)=>a-b).forEach(c=>{const L=cols[c];const bc=n=>{const s=(inl[n.id]||[]).map(f=>Y[f]).filter(v=>v!=null);return s.length?s.reduce((a,b)=>a+b)/s.length:0};L.sort((a,b)=>bc(a)-bc(b));let y=20;for(const n of L){n.x=30+c*232;n.y=Math.max(y,bc(n)-40);Y[n.id]=n.y;y=n.y+hEst(n)+26}})}
+// ---- valutazione e anteprime
+let pend=false;function touch(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;refresh()})}
+function drawFit(cv,o){const r=cv.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*dp)),H=Math.max(1,Math.round(r.height*dp));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const g=cv.getContext('2d');g.clearRect(0,0,W,H);if(!o)return;const s=o.c,k=Math.min(W/s.width,H/s.height)*.94;g.imageSmoothingQuality='high';g.drawImage(s,(W-s.width*k)/2,(H-s.height*k)/2,s.width*k,s.height*k)}
+const shapeTxt=(n,o)=>n+' lati'+(o&&o.list?' ×'+o.list.length:'');
+function refresh(){const t0=performance.now(),E=evalAll(G,512,CACHE);REC=E.rec;ERR=E.err;for(const n of G.nodes){const el=EL[n.id];if(!el)continue;const o=REC[n.id];drawFit(el.querySelector('.th canvas'),o);const sb=el.querySelector('.sb');if(o){sb.textContent=shapeTxt(o.poly.length,o);sb.style.background=colN(o.poly.length)}}drawWires();updPrev();if(document.activeElement!==$('fxt'))$('fxt').value=toFormula(G);$('bExp').disabled=!G.out;REFT=performance.now()-t0}
+let REFT=0;
+function updPrev(){const cv=$('pvc');if(!cv)return;const id=SEL||G.out,o=REC[id];drawFit(cv,o);const i=$('pvi');if(i&&o){i.innerHTML=`<b class="sb" style="background:${colN(o.poly.length)}">${shapeTxt(o.poly.length,o)}</b><span>${esc(o.info||'')}</span>`+(ERR[id]?`<span class="err">Errore: ${esc(ERR[id])}</span>`:'')}}
+// ---- ispettore
+function ctlHTML(n,s){const v=n.p[s.k];if(s.t==='num')return`<label class="ctl"><span>${esc(s.l)}<output>${fmtN(s,v)}</output></span><input type="range" data-k="${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${v}"></label>`;if(s.t==='bool')return`<label class="chk"><input type="checkbox" data-k="${s.k}" ${v?'checked':''}>${esc(s.l)}</label>`;return`<label class="ctl"><span>${esc(s.l)}</span><select data-k="${s.k}">${optsOf(s).map(([a,b])=>`<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`}
+const fmtN=(s,v)=>(s.step<1?(+v).toFixed(s.step<.05?2:2).replace('.',','):v)+(s.u||'');
+function buildInsp(){const n=byId(SEL)||byId(G.out),I=$('insp');if(!n){I.innerHTML='<p class="hint">La tavola è vuota. Scegli un processo a sinistra o una ricetta in alto.</p>';return}SEL=n.id;const P=portsOf(n),down=downstream(n.id),cand=G.nodes.filter(x=>x.id!==n.id&&!down.has(x.id)),T=TY[n.type];
+ const W=new Set(['adatta','giro','ten','specchio']),F=new Set(['fughe','malta','lacune','orient']),M=new Set(['distr','seme']);const mp=T.par.filter(s=>M.has(s.k)),main=T.par.filter(s=>!W.has(s.k)&&!F.has(s.k)&&!M.has(s.k)&&s.t!=='list'),wp=T.par.filter(s=>W.has(s.k)),fp=T.par.filter(s=>F.has(s.k));
+ I.innerHTML=`<div class="ih">${ic(n.type)}<h2>${T.n}</h2></div><p class="desc">${esc(T.d)}</p><div class="pv"><canvas id="pvc"></canvas></div><div class="pvi" id="pvi"></div>
+ <div class="row">${G.out===n.id?'<button disabled>È l’uscita</button>':'<button id="iOut">Rendi uscita</button>'}<button id="iDup">Duplica</button><button id="iDel">Elimina</button></div>
+ ${P.length?`<div class="grp"><h3>Ingressi</h3>${P.map(p=>{const ls=G.links.filter(x=>x.to===n.id&&x.port===p.k),opt=cand.filter(c=>p.one||!ls.some(l=>l.from===c.id)).map(c=>`<option value="${c.id}"${p.one&&ls[0]&&ls[0].from===c.id?' selected':''}>${esc(TY[c.type].n+' · '+TY[c.type].sum(c.p))}</option>`).join('');return`<div class="ctl"><span>${esc(p.l)}${p.pref?`<small style="color:var(--mut);font-weight:400">combacia con ${p.pref} lati</small>`:''}</span>${p.one?'':ls.map((l,j)=>{const c=byId(l.from);return`<div class="lk"><span>${j+1}. ${esc(TY[c.type].n+' · '+TY[c.type].sum(c.p))}</span><button data-un="${G.links.indexOf(l)}" aria-label="Scollega">✕</button></div>`}).join('')}<select data-port="${p.k}"><option value="">${p.one?'Nessuno':ls.length?'Aggiungi un altro ingresso…':p.k==='vuoti'||p.k==='conn'?'Nessuno':'Nessuno (tinta unita) · aggiungi…'}</option>${opt}</select></div>`}).join('')}</div>`:''}
+ ${n.type==='raccolta'?`<div class="grp"><h3>Immagini della raccolta</h3><div class="gal">${[...LIB].map(([k,v])=>{const ix=n.p.src.split('|').indexOf(k);return`<label class="gi${ix>=0?' on':''}"><input type="checkbox" data-g="${esc(k)}"${ix>=0?' checked':''}><canvas data-gc="${esc(k)}" width="64" height="64"></canvas><span>${ix>=0?ix+1+'. ':''}${esc(v.label)}</span></label>`}).join('')}</div><div class="row"><button class="p" id="iUp">Carica immagini</button><input type="file" id="iFile" accept="image/*" multiple hidden></div><p class="hint">L’ordine è quello in cui le spunti. Il nodo che riceve la raccolta sceglie come distribuirle: in ordine, a caso, ad anelli, a settori o per ramo del frattale.</p></div>`:n.type==='img'?`<div class="grp"><h3>Immagine</h3>${ctlHTML(n,T.par[0])}<div class="row"><button class="p" id="iUp">Carica immagini</button><input type="file" id="iFile" accept="image/*" multiple hidden></div><p class="hint">Puoi anche trascinare le foto sulla tavola. Restano nel tuo browser.</p></div>`:main.length?`<div class="grp"><h3>Parametri</h3>${main.map(s=>ctlHTML(n,s)).join('')}</div>`:''}
+ ${n.type==='iter'?'<p class="hint">Collega a «corpo» l’ultimo nodo del processo da ripetere, e metti un nodo $ dove quel processo deve ricevere il giro precedente.</p>':''}
+ ${mp.length?`<div class="grp"><h3>Più immagini nello stesso ingresso</h3>${mp.map(s=>ctlHTML(n,s)).join('')}<p class="hint">Vale quando un ingresso riceve più fili o una Raccolta: decide quale immagine va in ciascun tassello.</p></div>`:''}
+ ${wp.length?`<div class="grp"><h3>Come entra l’immagine</h3>${wp.map(s=>ctlHTML(n,s)).join('')}<p class="hint">«Forma su forma» fa combaciare i vertici quando la forma in arrivo ha gli stessi lati del tassello; le altre due sono le mappature dei simulatori PolyWarp.</p></div>`:''}
+ ${fp.length?`<div class="grp"><h3>Tasselli e fughe</h3>${fp.map(s=>ctlHTML(n,s)).join('')}</div>`:''}`;
+ updPrev();I.querySelectorAll('[data-gc]').forEach(cv=>{const L=LIB.get(cv.dataset.gc);if(!L)return;const g=cv.getContext('2d'),k=Math.min(64/L.c.width,64/L.c.height);g.drawImage(L.c,(64-L.c.width*k)/2,(64-L.c.height*k)/2,L.c.width*k,L.c.height*k)});
+ I.oninput=e=>{const k=e.target.dataset.k;if(!k)return;const s=T.par.find(q=>q.k===k);let v=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;n.p[k]=v;if(s.t==='num'){const o=e.target.closest('.ctl').querySelector('output');if(o)o.textContent=fmtN(s,v)}const before=EL[n.id]&&EL[n.id].querySelectorAll('.port.in').length,pp=portsOf(n).map(p=>p.k).join();pruneG();const el=EL[n.id];if(el){el.querySelector('.sum em').textContent=TY[n.type].sum(n.p)}if(['solido','tipo','da','a','n'].includes(k)&&el&&el.dataset.pp!==pp){el.dataset.pp=pp;renderBoard();return touch()}touch()};
+ I.onchange=e=>{if(e.target.dataset.g!==undefined){let L=n.p.src.split('|').filter(Boolean);const k=e.target.dataset.g;L=e.target.checked?[...L.filter(x=>x!==k),k]:L.filter(x=>x!==k);if(!L.length){e.target.checked=true;return toast('Una raccolta tiene almeno un’immagine')}n.p.src=L.join('|');commit();renderBoard();touch();return}if(e.target.dataset.port!==undefined){const p=e.target.dataset.port,v=e.target.value;if(isOne(n.id,p)){G.links=G.links.filter(l=>!(l.to===n.id&&l.port===p));if(v)connect(v,n.id,p)}else if(v)connect(v,n.id,p);commit();renderBoard();touch();return}if(e.target.dataset.k){commit();if(['solido','tipo','da','a'].includes(e.target.dataset.k)){renderBoard();touch()}}};
+ I.onclick=e=>{const u=e.target.closest('[data-un]');if(!u)return;G.links.splice(+u.dataset.un,1);commit();renderBoard();touch()};
+ const b=(id,f)=>{const x=$(id);if(x)x.onclick=f};
+ b('iOut',()=>{G.out=n.id;commit();renderBoard();touch()});
+ b('iDup',()=>{const m=addNode(n.type,n.x+30,n.y+40,JSON.parse(JSON.stringify(n.p)));G.links.filter(l=>l.to===n.id).forEach(l=>G.links.push({from:l.from,to:m.id,port:l.port}));SEL=m.id;commit();renderBoard();touch()});
+ b('iDel',()=>{removeNode(n.id);commit();renderBoard();touch()});
+ b('iUp',()=>$('iFile').click());const f=$('iFile');if(f)f.onchange=e=>{loadFiles([...e.target.files],n);e.target.value=''}}
+async function loadFiles(files,n,pt){const ok=[];for(const f of files){if(!/^image\//.test(f.type))continue;try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),c=mkC(im.naturalWidth*k,im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let base=(f.name.replace(/\.[^.]+$/,'').toLowerCase().normalize('NFD').replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,'')||'foto').slice(0,24);if(/^\d/.test(base))base='f'+base;let nm=base,i=2;while(LIB.has(nm))nm=base+'_'+i++;addLib(nm,f.name,c);ok.push(nm)}catch(e){toast('Non riesco a leggere '+f.name+'. Prova con JPG, PNG o WebP.')}}if(!ok.length)return;
+ if(n&&n.type==='raccolta'){n.p.src=[...n.p.src.split('|').filter(Boolean),...ok].join('|')}else if(n){n.p.src=ok[0];if(ok.length>1)toast('Le altre immagini sono nella libreria: usa una Raccolta per metterle insieme')}else if(ok.length>1){const m=addNode('raccolta',pt?pt[0]:40,pt?pt[1]:40,{src:ok.join('|')});SEL=m.id;if(!G.out)G.out=m.id}else{const m=addNode('img',pt?pt[0]:40,pt?pt[1]:40,{src:ok[0]});SEL=m.id;if(!G.out)G.out=m.id}commit();renderBoard();touch();toast(ok.length===1?'Immagine caricata: «'+ok[0]+'»':ok.length+' immagini caricate')}
+board.addEventListener('dragover',e=>e.preventDefault());board.addEventListener('drop',e=>{e.preventDefault();const fs=[...e.dataTransfer.files];if(fs.length)loadFiles(fs,null,toWorld(e))});
+// ---- formula
+$('fxA').onclick=()=>{try{const H=parseF($('fxt').value);layout(H);G=H;SEL=G.out;$('fxe').textContent='';commit();renderBoard();touch();requestAnimationFrame(fit)}catch(e){$('fxe').textContent=e.message}};
+$('fxC').onclick=async()=>{try{await navigator.clipboard.writeText($('fxt').value);toast('Formula copiata')}catch(e){$('fxt').select();toast('Selezionata: copia con Ctrl+C')}};
+$('fxt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('fxA').click()}});
+// ---- ricette
+$('pre').innerHTML='<option value="">Ricette…</option>'+PRE.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('');
+function loadFormula(f){const H=parseF(f);layout(H);G=H;SEL=G.out;SELL=-1;renderBoard();touch();requestAnimationFrame(()=>requestAnimationFrame(fit))}
+$('pre').onchange=e=>{if(e.target.value==='')return;loadFormula(PRE[+e.target.value][1]);commit();e.target.value=''};
+// ---- tastiera
+addEventListener('keydown',e=>{const tag=(document.activeElement||{}).tagName;if(/INPUT|SELECT|TEXTAREA/.test(tag))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('bRedo'):$('bUndo')).click()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();$('bRedo').click()}else if(e.key==='Delete'||e.key==='Backspace'){if(SELL>=0){G.links.splice(SELL,1);SELL=-1;commit();renderBoard();touch()}else if(SEL&&$('evo').hidden&&$('exp').hidden){removeNode(SEL);commit();renderBoard();touch()}}});
+// ---- evoluzione
+let GEN=0,KIDS=[];
+async function generation(){GEN++;$('evoT').textContent='Evoluzione · generazione '+GEN;$('evoP').textContent='Genitore: '+toFormula(G).replace(/\n/g,' ; ');const m=+$('evoM').value,pf=toFormula(G),seen=new Set([pf]);KIDS=[];for(let i=0;i<6;i++){let H,f,t=0;do{H=mutate(G,m);f=toFormula(H);t++}while(seen.has(f)&&t<8);seen.add(f);KIDS.push(H)}
+ $('evoG').innerHTML=KIDS.map((H,i)=>`<div class="ec"><div class="pv"><canvas></canvas></div><code>${esc(toFormula(H).replace(/\n/g,' ; '))}</code><button class="p" data-i="${i}">Adotta</button></div>`).join('');
+ const cells=[...$('evoG').querySelectorAll('canvas')],g0=GEN;for(let i=0;i<KIDS.length;i++){await new Promise(r=>setTimeout(r,16));if(g0!==GEN||$('evo').hidden)return;try{const E=mkEnv(KIDS[i],256,EVOC),o=ev(E,KIDS[i].out);drawFit(cells[i],o)}catch(e){console.error(e)}}}
+$('bEvo').onclick=()=>{if(!G.out)return toast('Serve un’uscita da far evolvere');$('evo').hidden=false;generation()};
+$('evoN').onclick=generation;$('evoX').onclick=()=>{$('evo').hidden=true};$('evoM').oninput=e=>$('evoMo').textContent=e.target.value;
+$('evoG').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const H=JSON.parse(JSON.stringify(KIDS[+b.dataset.i]));layout(H);G=H;SEL=G.out;commit();renderBoard();touch();requestAnimationFrame(fit);generation()};
+// ---- esporta
+$('bExp').onclick=()=>{if(!G.out)return;toast('Calcolo a 2048 pixel…');setTimeout(()=>{try{const E=mkEnv(G,2048,mkCache(30)),o=ev(E,G.out);let c=o.c;if(c.width<1000){const k=2048/Math.max(c.width,c.height),d=mkC(c.width*k,c.height*k);d.getContext('2d').drawImage(c,0,0,d.width,d.height);c=d}const u=c.toDataURL('image/png');$('expImg').src=u;$('expA').href=u;$('exp').hidden=false}catch(e){toast('Esportazione non riuscita: '+e.message)}},30)};
+$('expX').onclick=()=>{$('exp').hidden=true};
+for(const m of['evo','exp'])$(m).addEventListener('click',e=>{if(e.target.id===m)$(m).hidden=true});
+// ---- avvio
+demoImages();
+const ro=new ResizeObserver(()=>{updPrev();drawWires()});ro.observe(document.body);
+let saved=null;try{saved=localStorage.getItem('atelier-processi-1')}catch(e){}
+try{if(saved){G=JSON.parse(saved);for(const n of G.nodes){n.p={...defaults(n.type),...n.p};if(n.type==='img'&&!LIB.has(n.p.src))n.p.src='bersaglio'}renderBoard();touch();requestAnimationFrame(()=>requestAnimationFrame(fit))}else loadFormula(PRE[0][1])}catch(e){loadFormula(PRE[0][1])}
+LAST=snap();ub();
+
+}
+</script></body></html>
