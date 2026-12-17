@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TESSERA · simulatore di progetto</title>
+<meta name="claude:search" content="Simulatore del progetto TESSERA sui feltri agugliati auxetici: si sceglie un motivo ricavato da una tassellazione e uno dei processi (feltratura differenziata, agugliatura a restringimento differenziato, deposizione di filati, finissaggio selettivo) e si vede il feltro allungarsi e allargarsi. Mostra le realizzazioni proposte (tomaia, soletta, ginocchiera, pannello fonoassorbente, borsa, polsiera) e il piano di progetto Horizon con partner, pacchetti di lavoro e calcolatori di finanziamento.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#15110e);--pn:light-dark(#fffdf8,#221c17);--ink:light-dark(#241c16,#efe6d8);--mut:light-dark(#6e6155,#a99c8c);--ln:light-dark(#d8cdbd,#3d342c);--acc:#8e2f35;--acc2:#b08a3e;--ok:#3f7d5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+.b{min-height:40px;padding:6px 14px;border:1px solid var(--ln);background:var(--pn);border-radius:9px;cursor:pointer}
+.b[aria-pressed=true],.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.b:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#241c16;color:#efe6d8;border-bottom:4px solid var(--acc)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;padding-top:16px;padding-bottom:12px}
+header h1{font-size:44px}header p{margin:0;color:#c9bcab;flex:1 1 360px;font-size:15px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;padding-top:10px}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#c9bcab;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:500}
+nav.tabs button[aria-selected=true]{color:#fff;border-color:var(--acc2)}
+section.tab{display:none;padding:18px 0 40px}section.tab.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
+canvas.view{width:100%;display:block;border-radius:10px;background:#1d1a17}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.chip{border:1px solid var(--ln);background:var(--pn);border-radius:9px;padding:4px;cursor:pointer;font-size:11px;line-height:1.2;text-align:center}
+.chip canvas{width:100%;display:block;border-radius:6px;margin-bottom:3px}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+label.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px;margin:8px 0}
+label.r input{grid-column:1/-1;width:100%}
+label.r output{font-weight:600}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:10px 0}
+.kpi div{border-top:3px solid var(--acc);background:var(--pn);padding:6px 8px;border-radius:0 0 8px 8px}
+.kpi b{display:block;font-size:24px;font-family:"Cormorant Garamond",serif}
+.kpi span{font-size:12px;color:var(--mut)}
+.chk{list-style:none;padding:0;margin:8px 0;font-size:14px}.chk li{padding:4px 0 4px 22px;position:relative}
+.chk li::before{content:"";position:absolute;left:4px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.chk li.w::before{background:var(--acc2)}.chk li.e::before{background:var(--acc)}
+h2{font-size:30px;margin-bottom:6px}h3{font-size:22px;margin:14px 0 6px}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}header h1{font-size:34px}}
+</style>
+<header><div class="wrap">
+ <h1>TESSERA</h1>
+ <p>Feltri agugliati auxetici da lana rigenerata e fibre rinnovabili, strutturati per geometria. Simulatore del progetto per la call Horizon Europe MAT-PROD-08.</p>
+ <nav class="tabs" role="tablist">
+  <button role="tab" data-t="lab" aria-selected="true">Laboratorio</button>
+  <button role="tab" data-t="real" aria-selected="false">Realizzazioni</button>
+  <button role="tab" data-t="prog" aria-selected="false">Progetto</button>
+  <button role="tab" data-t="note" aria-selected="false">Note e limiti</button>
+ </nav>
+</div></header>
+
+<section class="tab on" id="lab"><div class="wrap grid">
+ <div>
+  <div class="card"><canvas class="view" id="cvL" width="900" height="760"></canvas>
+   <label class="r">Trazione orizzontale <output id="oS"></output><input type="range" id="sL" min="0" max="1" step="0.005" value="0.55"></label>
+   <div class="seg"><button class="b" id="playL">Anima la prova</button></div>
+   <div class="kpi" id="kL"></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Larghezza contro allungamento</h3><canvas id="chL" width="900" height="300" style="width:100%"></canvas><p class="note">Linea scura: il motivo scelto. Linea tratteggiata: un feltro ordinario che si restringe quando viene tirato (coefficiente di Poisson indicativo +0,3).</p></div>
+ </div>
+ <div>
+  <div class="card"><h2>Motivo</h2><p class="note">Le 15 combinazioni auxetiche ricavate dalle vostre tassellazioni.</p><div class="chips" id="motL"></div><p class="note" id="mInfo"></p></div>
+  <div class="card" style="margin-top:14px"><h2>Processo</h2><div class="seg" id="prL"></div><p id="pInfo" style="font-size:14px"></p>
+   <h3>Materiale</h3><div class="seg" id="colL"></div>
+   <label class="r">Lato medio della tessera <output id="oA"></output><input type="range" id="aL" min="6" max="40" step="1" value="16"></label>
+   <label class="r">Cerniera <output id="oW"></output><input type="range" id="wL" min="0.5" max="6" step="0.1" value="1.6"></label>
+   <label class="r">Spessore del feltro <output id="oT"></output><input type="range" id="tL" min="1" max="12" step="0.5" value="3"></label>
+   <label class="r">Pannello <output id="oP"></output><input type="range" id="pL" min="80" max="400" step="10" value="200"></label>
+   <h3>Verifiche</h3><ul class="chk" id="ckL"></ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="tab" id="real"><div class="wrap">
+ <h2>Sei realizzazioni dimostrative</h2>
+ <p class="mut" style="max-width:70ch;margin-top:0">Per ogni caso d’uso proposto nell’allegato E_1: il motivo, il processo e le misure che proporrei come punto di partenza. Il pezzo si deforma come il motivo scelto; potete cambiare motivo e processo.</p>
+ <div class="seg" id="apps" style="margin:10px 0 14px"></div>
+ <div class="grid">
+  <div class="card"><canvas class="view" id="cvR" width="900" height="700"></canvas>
+   <label class="r">Allungamento del pezzo <output id="oSR"></output><input type="range" id="sR" min="0" max="1" step="0.005" value="0.5"></label>
+   <div class="seg"><button class="b" id="playR">Anima</button><button class="b" id="toLab">Apri nel laboratorio</button></div>
+   <div class="kpi" id="kR"></div>
+  </div>
+  <div class="card" id="infoR"></div>
+ </div>
+</div></section>
+
+<section class="tab" id="prog"><div class="wrap">
+ <h2>Il progetto in una pagina</h2>
+ <p class="mut" style="max-width:72ch;margin-top:0">Funzioni richieste dal topic, partner del consorzio attuale e profilo di quelli da individuare, pacchetti di lavoro su 36 mesi (ipotesi di pianificazione) e due calcolatori con le regole riportate negli allegati del Cluster.</p>
+ <h3>Le sei funzioni richieste e gli altri ruoli</h3><p class="note" style="margin-top:0">● nel consorzio attuale · ◌ da individuare: si indicano solo le caratteristiche richieste.</p><div id="fun" class="kpi" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"></div>
+ <h3>Pacchetti di lavoro e maturità tecnologica</h3><div class="card"><div id="gantt"></div><p class="note">Durata di 36 mesi e date indicative: la call non fissa la durata.</p></div>
+ <div class="grid" style="margin-top:14px">
+  <div class="card"><h3 style="margin-top:0">Sostegno alle PMI esterne (FSTP)</h3>
+   <label class="r">Contributo UE al progetto <output id="oEU"></output><input type="range" id="eu" min="4" max="6" step="0.1" value="5"></label>
+   <label class="r">Quota FSTP <output id="oFS"></output><input type="range" id="fs" min="10" max="25" step="1" value="15"></label>
+   <div class="kpi" id="kF"></div><p class="note">La call chiede di destinare il 10–25% del contributo a PMI terze, al massimo 150.000 € ciascuna.</p></div>
+  <div class="card"><h3 style="margin-top:0">Quota di un partner</h3>
+   <div class="seg" id="tipo"></div>
+   <label class="r">Personale <output id="o1"></output><input type="range" id="c1" min="0" max="600" step="10" value="180"></label>
+   <label class="r">Materiali, campioni, prove <output id="o2"></output><input type="range" id="c2" min="0" max="300" step="5" value="60"></label>
+   <label class="r">Ammortamento macchinari (quota d’uso) <output id="o3"></output><input type="range" id="c3" min="0" max="150" step="5" value="20"></label>
+   <label class="r">Subappalti <output id="o4"></output><input type="range" id="c4" min="0" max="150" step="5" value="0"></label>
+   <div class="kpi" id="kC"></div><p class="note">Costi indiretti forfettari del 25% sui costi diretti esclusi i subappalti; impresa finanziata al 70%, ente non profit fino al 100%. Valori in migliaia di euro.</p></div>
+ </div>
+</div></section>
+
+<section class="tab" id="note"><div class="wrap" style="max-width:820px">
+ <h2>Note e limiti</h2>
+ <h3>Crediti</h3>
+ <p>Le tassellazioni vengono dal vostro catalogo di Eleonora Bilotta e Pietro Pantano (capitolo 6 dei Digital Cosmati); i quattro processi vengono dal documento di Trafi Creatività Tessile. La scelta delle tessere rigide, il solutore che trova i meccanismi, i disegni dei pezzi e le proposte di motivo e misure per ogni realizzazione sono del gruppo di lavoro del cluster Made in Italy.</p>
+ <h3>Che cosa calcola il simulatore</h3>
+ <p>Il movimento è quello di un meccanismo ideale: tessere perfettamente rigide, cerniere perfettamente flessibili, pannello infinito senza bordi. Allungamento, allargamento, coefficiente di Poisson e area aperta vengono da questo modello. La massa è grammatura per area. Il feltro reale avrà cerniere con rigidezza propria, attrito e deformazione delle tessere: i valori vanno confermati con le prove previste nel progetto.</p>
+ <h3>Che cosa disegna</h3>
+ <p>Le quattro rese dei processi sono schemi: mostrano dove il materiale è denso, rilevato, rinforzato da filati o finito, non simulano l’agugliatura né la feltratura. Per la feltratura differenziata e il restringimento differenziato non è ancora noto quanto le zone morbide si comportino come cerniere: è proprio una delle domande del progetto.</p>
+ <h3>Che cosa resta da verificare</h3>
+ <p>Il TRL 5 di partenza dei processi Trafi; l’individuazione dei partner mancanti; i requisiti dei casi d’uso con i brand e gli utilizzatori.</p>
+</div></section>
+<style>
+footer{background:#fff;color:#241c16;border-top:4px solid var(--acc);margin-top:20px}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-top:16px;padding-bottom:18px}
+footer img{height:64px;width:auto;display:block}
+footer p{margin:0;font-size:14px;flex:1 1 280px}footer a{color:#241c16}
+</style>
+<footer><div class="wrap"><a href="https://clusterminit.it/"><img src="logo.png" alt="Cluster Nazionale Made in Italy" width="218" height="100"></a><p>© 2026 Cluster Tecnologico Nazionale Made in Italy. Simulatore del progetto TESSERA. <a href="https://clusterminit.it/">clusterminit.it</a></p></div></footer>
+<script src="lib.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
