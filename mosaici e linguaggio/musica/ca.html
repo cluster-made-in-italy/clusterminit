@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECA Fig. 3 (Pag. 437) - Finestra Sonora Mobile & Spettrogramma</title>
+    <style>
+        :root {
+            --bg-color: #06080e;
+            --panel-bg: #101422;
+            --accent-color: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.4);
+            --window-color: #f59e0b;
+            --purple-color: #a855f7;
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 4px;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        p.subtitle {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1020px;
+            width: 100%;
+        }
+
+        .controls {
+            background-color: var(--panel-bg);
+            border: 1px solid #1e263d;
+            border-radius: 10px;
+            padding: 16px 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input, button {
+            background-color: #181d30;
+            color: var(--text-color);
+            border: 1px solid #2a3454;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        select:hover, input:hover, button:hover {
+            border-color: var(--accent-color);
+        }
+
+        button {
+            cursor: pointer;
+            background-color: var(--accent-color);
+            color: #022c17;
+            border: none;
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        button.stop {
+            background-color: #ef4444;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+        }
+
+        button.btn-pcm {
+            background-color: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 880px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid #1e263d;
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .panel h3 {
+            margin: 0 0 12px 0;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            align-self: flex-start;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            background: #f59e0b;
+            color: #000;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .badge-purple {
+            background: #a855f7;
+            color: #fff;
+        }
+
+        .scrollable-canvas {
+            max-height: 448px;
+            overflow-y: auto;
+            border: 1px solid #27314d;
+            border-radius: 6px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            background-color: #040508;
+        }
+
+        canvas {
+            background-color: #040508;
+            display: block;
+        }
+
+        .metrics-bar {
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: #090c16;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .metric-value {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .score-panel {
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Figura 3 (Pag. 437) - Finestra Sonora Mobile & Spettrogramma</h1>
+    <p class="subtitle">Traiettoria Spaziotemporale $X_w(t)$, Campionamento Dinamico e Polifonia (Capitolo 15)</p>
+
+    <div class="container">
+        <!-- Pannello Controlli -->
+        <div class="controls">
+            <div class="control-group">
+                <label for="ruleInput">Regola ECA (0–255)</label>
+                <div style="display:flex; gap:6px;">
+                    <input type="number" id="ruleInput" min="0" max="255" value="150" style="width: 65px;">
+                    <select id="rulePresetSelect" style="flex:1;">
+                        <option value="150">150 (Frattale XOR)</option>
+                        <option value="90">90 (Sierpinski)</option>
+                        <option value="30">30 (Caotico)</option>
+                        <option value="110">110 (Turing Completo)</option>
+                        <option value="105">105 (Additivo)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="trajectorySelect">Traiettoria Finestra $X_w(t)$</label>
+                <select id="trajectorySelect">
+                    <option value="sinusoid" selected>Sinusoidale (LFO Spaziale)</option>
+                    <option value="bounce">Rimbalzo Lineare (L/R Bounce)</option>
+                    <option value="stateSum">Frattale (Guidata da S(t))</option>
+                    <option value="static">Fissa (Centrata)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="winWidthSelect">Ampiezza Finestra $L_w$</label>
+                <select id="winWidthSelect">
+                    <option value="16">16 Celle (Stretta)</option>
+                    <option value="24" selected>24 Celle (Bilanciata)</option>
+                    <option value="32">32 Celle (Ampia)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="btnPlay">Esecuzione Ritmica</label>
+                <button id="btnPlay">Avvia Musica</button>
+            </div>
+
+            <div class="control-group">
+                <label for="pcmStepsSelect">Passi PCM (1 Sec Audio)</label>
+                <select id="pcmStepsSelect">
+                    <option value="64">64 Passi / sec</option>
+                    <option value="128">128 Passi / sec</option>
+                    <option value="256" selected>256 Passi / sec</option>
+                    <option value="512">512 Passi / sec</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="btnRenderPCM">Sintesi 1s PCM</label>
+                <button id="btnRenderPCM" class="btn-pcm">Riproduci PCM 44.1kHz</button>
+            </div>
+        </div>
+
+        <div class="workspace-grid">
+            <!-- Canvas 1: Griglia Spaziotemporale con Finestra Sonora Mobile -->
+            <div class="panel">
+                <h3>Griglia ECA & Traiettoria <span class="badge">Finestra Mobile</span></h3>
+                <div class="scrollable-canvas">
+                    <canvas id="caCanvas" width="448" height="448"></canvas>
+                </div>
+                <div class="metrics-bar">
+                    <div>Tempo (t): <span id="stepVal" class="metric-value">0</span></div>
+                    <div>Pos. Finestra $X_w(t)$: <span id="winPosVal" class="metric-value">20</span></div>
+                </div>
+            </div>
+
+            <!-- Canvas 2: Spettrogramma Waterfall / Traiettoria Spaziale -->
+            <div class="panel">
+                <h3>Spettrogramma Waterfall & Profilo $X_w(t)$ <span class="badge badge-purple">Fig. 3 Pag. 437</span></h3>
+                <canvas id="spectrogramCanvas" width="448" height="210"></canvas>
+                <div style="width:100%; margin-top:12px;">
+                    <h3 style="font-size:0.85rem; margin-bottom:6px;">Curva di Crescita $S(t) = \sum a_i(t)$</h3>
+                    <canvas id="graphCanvas" width="448" height="150"></canvas>
+                </div>
+                <div class="metrics-bar">
+                    <div>S(t) Max: <span id="maxSumVal" class="metric-value">0</span></div>
+                    <div>Polifonia: <span class="metric-value" style="color:#a855f7;">4 Voci Sub-Canali</span></div>
+                </div>
+            </div>
+
+            <!-- Canvas 3: Pentagramma Musicale al Fermo dell'Automa -->
+            <div class="panel score-panel">
+                <h3>Partitura Trascritta dalla Finestra Sonora Mobile (Figura 3)</h3>
+                <canvas id="scoreCanvas" width="940" height="460"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Costanti di Spazio e Tempo ---
+        const GRID_X = 64;
+        const MAX_STEPS = 1000;
+        const CELL_SIZE = 7; // 64 * 7 = 448px
+
+        const SCALES = [0, 2, 3, 5, 7, 8, 10, 12, 14, 15, 17, 19, 20, 22, 24, 26];
+
+        // --- Stato del Sistema ---
+        let currentRule = 150;
+        let isPlaying = false;
+        let timerId = null;
+        let currentRow = new Array(GRID_X).fill(0);
+        let historyGrid = [];
+        let stateSumHistory = [];
+        let windowPosHistory = [];
+        let noteHistory = [];
+        let stepCounter = 0;
+
+        // --- Audio Context ---
+        let audioCtx = null;
+        let filterNode = null;
+        let activePcmSource = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext({ sampleRate: 44100 });
+
+                filterNode = audioCtx.createBiquadFilter();
+                filterNode.type = "lowpass";
+                filterNode.frequency.value = 1600;
+
+                const masterGain = audioCtx.createGain();
+                masterGain.gain.value = 0.18;
+
+                filterNode.connect(masterGain);
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function midiToFreq(midi) {
+            return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function playPolyphonicNotes(notesArray, duration, velocity) {
+            if (!audioCtx || notesArray.length === 0) return;
+
+            notesArray.forEach(midiNote => {
+                const osc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(midiToFreq(midiNote), audioCtx.currentTime);
+
+                const now = audioCtx.currentTime;
+                noteGain.gain.setValueAtTime(0.001, now);
+                noteGain.gain.exponentialRampToValueAtTime(Math.min(0.22, velocity), now + 0.01);
+                noteGain.gain.exponentialRampToValueAtTime(0.001, now + duration - 0.005);
+
+                osc.connect(noteGain);
+                noteGain.connect(filterNode);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            });
+        }
+
+        // --- Calcolo Posizione Finestra Sonora Mobile X_w(t) ---
+        function calculateWindowPosition(t, L_w, currentS_t) {
+            const trajType = document.getElementById('trajectorySelect').value;
+            const maxOrigin = GRID_X - L_w;
+
+            if (trajType === 'static') {
+                return Math.floor((GRID_X - L_w) / 2);
+            } else if (trajType === 'sinusoid') {
+                const center = maxOrigin / 2;
+                const amp = maxOrigin / 2;
+                return Math.floor(center + amp * Math.sin(t * 0.15));
+            } else if (trajType === 'bounce') {
+                const cycle = maxOrigin * 2;
+                const pos = t % cycle;
+                return Math.floor(pos < maxOrigin ? pos : cycle - pos);
+            } else if (trajType === 'stateSum') {
+                return Math.floor((currentS_t * 5) % (maxOrigin + 1));
+            }
+            return 0;
+        }
+
+        // --- Inizializzazione Automa ---
+        function initCA() {
+            currentRule = parseInt(document.getElementById('ruleInput').value);
+            currentRow = new Array(GRID_X).fill(0);
+            currentRow[Math.floor(GRID_X / 2)] = 1;
+
+            historyGrid = [];
+            stateSumHistory = [];
+            windowPosHistory = [];
+            noteHistory = [];
+
+            const L_w = parseInt(document.getElementById('winWidthSelect').value);
+            const initialPos = calculateWindowPosition(0, L_w, 1);
+
+            historyGrid.push([...currentRow]);
+            stateSumHistory.push(1);
+            windowPosHistory.push(initialPos);
+            stepCounter = 0;
+
+            drawEmptyScore();
+            renderCA();
+            renderSpectrogram();
+            renderGraph();
+        }
+
+        // --- Passo dell'Automa ---
+        function stepECA() {
+            const nextRow = new Array(GRID_X).fill(0);
+            for (let i = 0; i < GRID_X; i++) {
+                const left = currentRow[(i - 1 + GRID_X) % GRID_X];
+                const center = currentRow[i];
+                const right = currentRow[(i + 1) % GRID_X];
+                const neighborhood = (left << 2) | (center << 1) | right;
+                nextRow[i] = (currentRule >> neighborhood) & 1;
+            }
+            currentRow = nextRow;
+            historyGrid.unshift([...currentRow]);
+            if (historyGrid.length > MAX_STEPS) historyGrid.pop();
+
+            const currentSum = currentRow.reduce((a, b) => a + b, 0);
+            stateSumHistory.push(currentSum);
+
+            const L_w = parseInt(document.getElementById('winWidthSelect').value);
+            const winPos = calculateWindowPosition(stepCounter + 1, L_w, currentSum);
+            windowPosHistory.push(winPos);
+
+            stepCounter++;
+        }
+
+        // --- Render Canvas 1: Griglia ECA + Finestra Mobile ---
+        const caCanvas = document.getElementById('caCanvas');
+        const caCtx = caCanvas.getContext('2d');
+
+        function renderCA() {
+            const renderRows = Math.min(historyGrid.length, 128);
+            caCanvas.height = renderRows * CELL_SIZE;
+            caCtx.clearRect(0, 0, caCanvas.width, caCanvas.height);
+
+            const L_w = parseInt(document.getElementById('winWidthSelect').value);
+
+            for (let y = 0; y < renderRows; y++) {
+                const row = historyGrid[y];
+                const winX = windowPosHistory[windowPosHistory.length - 1 - y] || 0;
+                const endX = winX + L_w;
+
+                for (let x = 0; x < GRID_X; x++) {
+                    const inWindow = (x >= winX && x < endX);
+                    if (row[x] === 1) {
+                        caCtx.fillStyle = inWindow ? (y === 0 ? '#10b981' : '#059669') : '#1e3a29';
+                        caCtx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1);
+                    } else {
+                        caCtx.fillStyle = inWindow ? '#0c0f18' : '#040508';
+                        caCtx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1);
+                    }
+                }
+
+                // Disegna la cornice della finestra mobile per ogni riga
+                if (y === 0) {
+                    caCtx.strokeStyle = '#f59e0b';
+                    caCtx.lineWidth = 2;
+                    caCtx.strokeRect(winX * CELL_SIZE - 1, 0, L_w * CELL_SIZE + 1, CELL_SIZE - 1);
+                }
+            }
+        }
+
+        // --- Render Canvas 2: Spettrogramma Waterfall ---
+        const specCanvas = document.getElementById('spectrogramCanvas');
+        const spCtx = specCanvas.getContext('2d');
+
+        function renderSpectrogram() {
+            spCtx.clearRect(0, 0, specCanvas.width, specCanvas.height);
+            const pad = 25;
+            const w = specCanvas.width - pad * 2;
+            const h = specCanvas.height - pad * 2;
+
+            if (windowPosHistory.length < 2) return;
+
+            const stepX = w / Math.max(windowPosHistory.length - 1, 1);
+            const L_w = parseInt(document.getElementById('winWidthSelect').value);
+
+            // Traiettoria della Finestra Sonora X_w(t)
+            spCtx.strokeStyle = '#f59e0b';
+            spCtx.lineWidth = 2;
+            spCtx.beginPath();
+
+            for (let i = 0; i < windowPosHistory.length; i++) {
+                const pos = windowPosHistory[i];
+                const x = pad + i * stepX;
+                const y = (specCanvas.height - pad) - (pos / (GRID_X - L_w)) * h;
+
+                if (i === 0) spCtx.moveTo(x, y);
+                else spCtx.lineTo(x, y);
+            }
+            spCtx.stroke();
+
+            // Sotto-canali polifonici (spettrogramma di punti)
+            for (let i = 0; i < noteHistory.length; i++) {
+                const notes = noteHistory[i];
+                const x = pad + i * stepX;
+                notes.forEach(note => {
+                    const y = (specCanvas.height - pad) - ((note - 48) / 36) * h;
+                    spCtx.fillStyle = '#a855f7';
+                    spCtx.beginPath();
+                    spCtx.arc(x, y, 2, 0, Math.PI * 2);
+                    spCtx.fill();
+                });
+            }
+        }
+
+        // --- Render Canvas Somma Stati ---
+        const graphCanvas = document.getElementById('graphCanvas');
+        const gCtx = graphCanvas.getContext('2d');
+
+        function renderGraph() {
+            gCtx.clearRect(0, 0, graphCanvas.width, graphCanvas.height);
+            const pad = 20;
+            const w = graphCanvas.width - pad * 2;
+            const h = graphCanvas.height - pad * 2;
+
+            if (stateSumHistory.length < 2) return;
+            const maxS = Math.max(...stateSumHistory, 16);
+            const stepX = w / Math.max(stateSumHistory.length - 1, 1);
+
+            gCtx.strokeStyle = '#10b981';
+            gCtx.lineWidth = 1.8;
+            gCtx.beginPath();
+
+            for (let i = 0; i < stateSumHistory.length; i++) {
+                const val = stateSumHistory[i];
+                const x = pad + i * stepX;
+                const y = (graphCanvas.height - pad) - (val / maxS) * h;
+                if (i === 0) gCtx.moveTo(x, y);
+                else gCtx.lineTo(x, y);
+            }
+            gCtx.stroke();
+            document.getElementById('maxSumVal').innerText = maxS;
+        }
+
+        // --- Tick Sonoro ---
+        function tick() {
+            if (stepCounter >= MAX_STEPS) {
+                togglePlay();
+                return;
+            }
+
+            stepECA();
+            renderCA();
+            renderSpectrogram();
+            renderGraph();
+
+            const L_w = parseInt(document.getElementById('winWidthSelect').value);
+            const startX = windowPosHistory[windowPosHistory.length - 1];
+            const endX = startX + L_w;
+            const S_t = stateSumHistory[stateSumHistory.length - 1];
+
+            document.getElementById('stepVal').innerText = stepCounter;
+            document.getElementById('winPosVal').innerText = startX;
+
+            const velocity = 0.08 + (S_t / GRID_X) * 0.35;
+            const rootNote = 48 + (S_t % 7);
+
+            let currentWindowNotes = [];
+            for (let x = startX; x < endX; x++) {
+                if (currentRow[x] === 1) {
+                    const windowIndex = x - startX;
+                    const noteOffset = SCALES[windowIndex % SCALES.length];
+                    const midiNote = rootNote + noteOffset;
+
+                    if (currentWindowNotes.length < 4) {
+                        currentWindowNotes.push(midiNote);
+                    }
+                }
+            }
+
+            playPolyphonicNotes(currentWindowNotes, 0.15, velocity);
+            noteHistory.push(currentWindowNotes);
+
+            if (isPlaying) {
+                timerId = setTimeout(tick, 140);
+            }
+        }
+
+        // --- SINTESI DIRETTAMENTE DAL SEGNALE PCM (1 Secondo Fisso) ---
+        function playDirectPCM1Sec() {
+            initAudio();
+            if (activePcmSource) activePcmSource.stop();
+
+            const sampleRate = 44100;
+            const totalSamples = sampleRate * 1.0;
+            const pcmSteps = parseInt(document.getElementById('pcmStepsSelect').value);
+            const L_w = parseInt(document.getElementById('winWidthSelect').value);
+
+            let pcmGrid = [];
+            let pcmWinPos = [];
+            let r = new Array(GRID_X).fill(0);
+            r[Math.floor(GRID_X / 2)] = 1;
+
+            pcmGrid.push([...r]);
+            pcmWinPos.push(calculateWindowPosition(0, L_w, 1));
+
+            for (let t = 1; t < pcmSteps; t++) {
+                let nr = new Array(GRID_X).fill(0);
+                for (let i = 0; i < GRID_X; i++) {
+                    let l = r[(i - 1 + GRID_X) % GRID_X];
+                    let c = r[i];
+                    let right = r[(i + 1) % GRID_X];
+                    nr[i] = (currentRule >> ((l << 2) | (c << 1) | right)) & 1;
+                }
+                r = nr;
+                pcmGrid.push([...r]);
+                let sum = r.reduce((a, b) => a + b, 0);
+                pcmWinPos.push(calculateWindowPosition(t, L_w, sum));
+            }
+
+            const buffer = audioCtx.createBuffer(1, totalSamples, sampleRate);
+            const channelData = buffer.getChannelData(0);
+            const samplesPerStep = totalSamples / pcmSteps;
+
+            let sampleIdx = 0;
+            for (let t = 0; t < pcmSteps; t++) {
+                let startX = pcmWinPos[t];
+                let endX = startX + L_w;
+                let winSum = 0;
+
+                for (let x = startX; x < endX; x++) {
+                    winSum += pcmGrid[t][x];
+                }
+                const sampleVal = (winSum / L_w) * 2 - 1;
+
+                for (let s = 0; s < samplesPerStep && sampleIdx < totalSamples; s++) {
+                    channelData[sampleIdx++] = sampleVal * 0.35;
+                }
+            }
+
+            activePcmSource = audioCtx.createBufferSource();
+            activePcmSource.buffer = buffer;
+            activePcmSource.connect(audioCtx.destination);
+            activePcmSource.start();
+        }
+
+        // --- RENDERER PENTAGRAMMA MUSICALE ---
+        const scoreCanvas = document.getElementById('scoreCanvas');
+        const sCtx = scoreCanvas.getContext('2d');
+
+        function drawEmptyScore() {
+            sCtx.clearRect(0, 0, scoreCanvas.width, scoreCanvas.height);
+            sCtx.fillStyle = '#94a3b8';
+            sCtx.font = '14px sans-serif';
+            sCtx.textAlign = 'center';
+            sCtx.fillText("Premere 'Avvia Musica', poi 'Ferma e Genera Pentagramma' per trascrivere la traiettoria della Figura 3.", scoreCanvas.width / 2, scoreCanvas.height / 2);
+        }
+
+        function midiToDiatonicStep(midi) {
+            const pcToDiatonic = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+            const pcIsSharp = [false, true, false, true, false, false, true, false, true, false, true, false];
+            const octave = Math.floor(midi / 12) - 1;
+            const pc = midi % 12;
+            const diatonicStep = (octave - 4) * 7 + pcToDiatonic[pc];
+            return { step: diatonicStep, isSharp: pcIsSharp[pc] };
+        }
+
+        function renderPentagramScore() {
+            sCtx.clearRect(0, 0, scoreCanvas.width, scoreCanvas.height);
+            const numSystems = 4;
+            const stepsPerSystem = 16;
+            const systemSpacing = 100;
+            const startY = 50;
+
+            for (let sys = 0; sys < numSystems; sys++) {
+                const sysY = startY + sys * systemSpacing;
+                const lineSpacing = 7;
+                const staffTopY = sysY;
+                const staffBottomY = sysY + 4 * lineSpacing;
+
+                sCtx.strokeStyle = '#cbd5e1';
+                sCtx.lineWidth = 1.2;
+                for (let l = 0; l < 5; l++) {
+                    const y = sysY + l * lineSpacing;
+                    sCtx.beginPath();
+                    sCtx.moveTo(40, y);
+                    sCtx.lineTo(900, y);
+                    sCtx.stroke();
+                }
+
+                sCtx.fillStyle = '#ffffff';
+                sCtx.font = '32px serif';
+                sCtx.textAlign = 'left';
+                sCtx.fillText('𝄞', 45, sysY + 24);
+
+                if (sys === 0) {
+                    sCtx.font = 'bold 12px sans-serif';
+                    sCtx.fillText('4', 76, sysY + 11);
+                    sCtx.fillText('4', 76, sysY + 25);
+                }
+
+                const startX = 95;
+                const availableWidth = 800;
+                const stepXWidth = availableWidth / stepsPerSystem;
+
+                sCtx.strokeStyle = '#64748b';
+                sCtx.lineWidth = 1.5;
+                for (let b = 1; b <= 4; b++) {
+                    const barX = startX + b * 4 * stepXWidth;
+                    sCtx.beginPath();
+                    sCtx.moveTo(barX, staffTopY);
+                    sCtx.lineTo(barX, staffBottomY);
+                    sCtx.stroke();
+                }
+
+                const e4LineY = staffBottomY;
+                const halfLineSpacing = lineSpacing / 2;
+
+                for (let t = 0; t < stepsPerSystem; t++) {
+                    const globalStep = sys * stepsPerSystem + t;
+                    if (globalStep >= noteHistory.length) break;
+
+                    const notes = noteHistory[globalStep];
+                    const noteX = startX + t * stepXWidth + 12;
+
+                    notes.forEach(midiNote => {
+                        const { step, isSharp } = midiToDiatonicStep(midiNote);
+                        const noteY = e4LineY - (step - 2) * halfLineSpacing;
+
+                        sCtx.strokeStyle = '#94a3b8';
+                        sCtx.lineWidth = 1;
+                        if (step <= 0) {
+                            for (let s = 0; s >= step; s -= 2) {
+                                const lineY = e4LineY - (s - 2) * halfLineSpacing;
+                                sCtx.beginPath();
+                                sCtx.moveTo(noteX - 7, lineY);
+                                sCtx.lineTo(noteX + 7, lineY);
+                                sCtx.stroke();
+                            }
+                        } else if (step >= 12) {
+                            for (let s = 12; s <= step; s += 2) {
+                                const lineY = e4LineY - (s - 2) * halfLineSpacing;
+                                sCtx.beginPath();
+                                sCtx.moveTo(noteX - 7, lineY);
+                                sCtx.lineTo(noteX + 7, lineY);
+                                sCtx.stroke();
+                            }
+                        }
+
+                        if (isSharp) {
+                            sCtx.fillStyle = '#10b981';
+                            sCtx.font = 'bold 10px sans-serif';
+                            sCtx.fillText('♯', noteX - 9, noteY + 3);
+                        }
+
+                        sCtx.fillStyle = '#10b981';
+                        sCtx.beginPath();
+                        sCtx.ellipse(noteX, noteY, 4, 3, -0.2, 0, Math.PI * 2);
+                        sCtx.fill();
+
+                        sCtx.strokeStyle = '#10b981';
+                        sCtx.lineWidth = 1.2;
+                        sCtx.beginPath();
+                        if (step < 6) {
+                            sCtx.moveTo(noteX + 3.5, noteY);
+                            sCtx.lineTo(noteX + 3.5, noteY - 18);
+                        } else {
+                            sCtx.moveTo(noteX - 3.5, noteY);
+                            sCtx.lineTo(noteX - 3.5, noteY + 18);
+                        }
+                        sCtx.stroke();
+                    });
+                }
+            }
+        }
+
+        // --- Gestione Eventi ---
+        const btnPlay = document.getElementById('btnPlay');
+
+        function togglePlay() {
+            initAudio();
+            isPlaying = !isPlaying;
+
+            if (isPlaying) {
+                btnPlay.innerText = "Ferma e Genera Pentagramma";
+                btnPlay.classList.add('stop');
+                if (stepCounter >= MAX_STEPS) initCA();
+                tick();
+            } else {
+                btnPlay.innerText = "Avvia Musica";
+                btnPlay.classList.remove('stop');
+                clearTimeout(timerId);
+                renderPentagramScore();
+            }
+        }
+
+        btnPlay.addEventListener('click', togglePlay);
+        document.getElementById('btnRenderPCM').addEventListener('click', playDirectPCM1Sec);
+        document.getElementById('ruleInput').addEventListener('change', initCA);
+        document.getElementById('rulePresetSelect').addEventListener('change', (e) => {
+            document.getElementById('ruleInput').value = e.target.value;
+            initCA();
+        });
+        document.getElementById('trajectorySelect').addEventListener('change', () => {
+            if (!isPlaying) renderCA();
+        });
+
+        // Inizializzazione
+        initCA();
+    </script>
+</body>
+</html>

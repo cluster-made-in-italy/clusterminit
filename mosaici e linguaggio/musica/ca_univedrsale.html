@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECA Universale - Somma Stati, Finestra Sonora & Sintesi 1s PCM</title>
+    <style>
+        :root {
+            --bg-color: #080a10;
+            --panel-bg: #111422;
+            --accent-color: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.4);
+            --window-border: #f59e0b;
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 4px;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        p.subtitle {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .controls {
+            background-color: var(--panel-bg);
+            border: 1px solid #22293e;
+            border-radius: 10px;
+            padding: 16px 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input, button {
+            background-color: #1a1f33;
+            color: var(--text-color);
+            border: 1px solid #2d3754;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        select:hover, input:hover, button:hover {
+            border-color: var(--accent-color);
+        }
+
+        button {
+            cursor: pointer;
+            background-color: var(--accent-color);
+            color: #022c17;
+            border: none;
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        button.stop {
+            background-color: #ef4444;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+        }
+
+        button.btn-pcm {
+            background-color: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+        }
+
+        button.btn-pcm:hover {
+            background-color: #60a5fa;
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 880px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid #22293e;
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .panel h3 {
+            margin: 0 0 12px 0;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            align-self: flex-start;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            background: #f59e0b;
+            color: #000;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .scrollable-canvas {
+            max-height: 448px;
+            overflow-y: auto;
+            border: 1px solid #272f45;
+            border-radius: 6px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            background-color: #05060a;
+        }
+
+        canvas {
+            background-color: #05060a;
+            display: block;
+        }
+
+        .metrics-bar {
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: #0a0d18;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .metric-value {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .score-panel {
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>ECA Universale (0–255) - 1000 Passi & Sintesi PCM 1s</h1>
+    <p class="subtitle">Trasduzione Acustica, Somma degli Stati $S(t)$ e Finestra Sonora (Capitolo 15)</p>
+
+    <div class="container">
+        <!-- Pannello Controlli -->
+        <div class="controls">
+            <div class="control-group">
+                <label for="ruleInput">Regola ECA (0–255)</label>
+                <div style="display:flex; gap:6px;">
+                    <input type="number" id="ruleInput" min="0" max="255" value="150" style="width: 65px;">
+                    <select id="rulePresetSelect" style="flex:1;">
+                        <option value="150">150 (Frattale XOR)</option>
+                        <option value="90">90 (Sierpinski)</option>
+                        <option value="30">30 (Caotico)</option>
+                        <option value="110">110 (Turing Completo)</option>
+                        <option value="105">105 (Additivo Simmetrico)</option>
+                        <option value="54">54 (Modelli Strutturati)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="btnPlay">Esecuzione Ritmica</label>
+                <button id="btnPlay">Avvia Musica</button>
+            </div>
+
+            <div class="control-group">
+                <label for="winWidthSelect">Finestra Sonora (Celle)</label>
+                <select id="winWidthSelect">
+                    <option value="16">16 Celle (Stretta)</option>
+                    <option value="32" selected>32 Celle (Centrata)</option>
+                    <option value="48">48 Celle (Ampia)</option>
+                    <option value="64">64 Celle (Griglia Completa)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="pcmStepsSelect">Passi per 1 Sec Audio PCM</label>
+                <select id="pcmStepsSelect">
+                    <option value="64">64 Passi / sec</option>
+                    <option value="128">128 Passi / sec</option>
+                    <option value="256" selected>256 Passi / sec</option>
+                    <option value="512">512 Passi / sec</option>
+                    <option value="1000">1000 Passi / sec</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="btnRenderPCM">Sintesi Diretta (1 Sec)</label>
+                <button id="btnRenderPCM" class="btn-pcm">Riproduci PCM 44.1kHz</button>
+            </div>
+
+            <div class="control-group">
+                <label for="bpmInput">Tempo (BPM): <span id="bpmVal">140</span></label>
+                <input type="range" id="bpmInput" min="60" max="300" value="140">
+            </div>
+        </div>
+
+        <div class="workspace-grid">
+            <!-- Canvas 1: Griglia Spaziotemporale fino a 1000 Passi -->
+            <div class="panel">
+                <h3>Griglia ECA <span class="badge" id="ruleBadge">Regola 150</span></h3>
+                <div class="scrollable-canvas">
+                    <canvas id="caCanvas" width="448" height="448"></canvas>
+                </div>
+                <div class="metrics-bar">
+                    <div>Tempo (t): <span id="stepVal" class="metric-value">0</span>/1000</div>
+                    <div>Somma Stati S(t): <span id="stateSumVal" class="metric-value">0</span></div>
+                </div>
+            </div>
+
+            <!-- Canvas 2: Grafico della Somma degli Stati e Segnale PCM -->
+            <div class="panel">
+                <h3>Forma d'Onda PCM (1 Secondo @ 44.1 kHz)</h3>
+                <canvas id="waveCanvas" width="448" height="180"></canvas>
+                <div style="width:100%; margin-top:12px;">
+                    <h3 style="font-size:0.85rem; margin-bottom:6px;">Curva di Crescita $S(t) = \sum a_i(t)$</h3>
+                    <canvas id="graphCanvas" width="448" height="170"></canvas>
+                </div>
+                <div class="metrics-bar">
+                    <div>S(t) Max: <span id="maxSumVal" class="metric-value">0</span></div>
+                    <div>Durata PCM: <span class="metric-value" style="color:#3b82f6;">1.00 Secondo</span></div>
+                </div>
+            </div>
+
+            <!-- Canvas 3: Pentagramma Musicale al Fermo dell'Automa -->
+            <div class="panel score-panel">
+                <h3>Partitura Trascritta sul Pentagramma (dalla Finestra Sonora)</h3>
+                <canvas id="scoreCanvas" width="940" height="460"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Costanti di Spazio e Tempo ---
+        const GRID_X = 64;
+        const MAX_STEPS = 1000;
+        const CELL_SIZE = 7; // 64 * 7 = 448px
+
+        const SCALES = [0, 2, 3, 5, 7, 8, 10, 12, 14, 15, 17, 19, 20, 22, 24, 26];
+
+        // --- Stato del Sistema ---
+        let currentRule = 150;
+        let isPlaying = false;
+        let timerId = null;
+        let currentRow = new Array(GRID_X).fill(0);
+        let historyGrid = [];
+        let stateSumHistory = [];
+        let noteHistory = [];
+        let stepCounter = 0;
+
+        // --- Audio Context ---
+        let audioCtx = null;
+        let filterNode = null;
+        let masterGain = null;
+        let activePcmSource = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext({ sampleRate: 44100 });
+
+                filterNode = audioCtx.createBiquadFilter();
+                filterNode.type = "lowpass";
+                filterNode.frequency.value = 1400;
+
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = 0.18;
+
+                filterNode.connect(masterGain);
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function midiToFreq(midi) {
+            return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function playPolyphonicNotes(notesArray, duration, velocity) {
+            if (!audioCtx || notesArray.length === 0) return;
+
+            notesArray.forEach(midiNote => {
+                const osc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(midiToFreq(midiNote), audioCtx.currentTime);
+
+                const now = audioCtx.currentTime;
+                noteGain.gain.setValueAtTime(0.001, now);
+                noteGain.gain.exponentialRampToValueAtTime(Math.min(0.25, velocity), now + 0.01);
+                noteGain.gain.exponentialRampToValueAtTime(0.001, now + duration - 0.005);
+
+                osc.connect(noteGain);
+                noteGain.connect(filterNode);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            });
+        }
+
+        // --- Inizializzazione Automa Cellulare ---
+        function initCA() {
+            currentRule = parseInt(document.getElementById('ruleInput').value);
+            currentRow = new Array(GRID_X).fill(0);
+            currentRow[Math.floor(GRID_X / 2)] = 1; // Seme centrale
+
+            historyGrid = [];
+            stateSumHistory = [];
+            noteHistory = [];
+
+            historyGrid.push([...currentRow]);
+            stateSumHistory.push(1);
+            stepCounter = 0;
+
+            document.getElementById('ruleBadge').innerText = "Regola " + currentRule;
+            drawEmptyScore();
+            renderCA();
+            renderGraph();
+        }
+
+        // --- Algoritmo ECA Generico (0–255) ---
+        function stepECA() {
+            const nextRow = new Array(GRID_X).fill(0);
+            for (let i = 0; i < GRID_X; i++) {
+                const left = currentRow[(i - 1 + GRID_X) % GRID_X];
+                const center = currentRow[i];
+                const right = currentRow[(i + 1) % GRID_X];
+
+                const neighborhood = (left << 2) | (center << 1) | right;
+                nextRow[i] = (currentRule >> neighborhood) & 1;
+            }
+            currentRow = nextRow;
+            historyGrid.unshift([...currentRow]); // Righe più recenti in alto
+
+            if (historyGrid.length > MAX_STEPS) {
+                historyGrid.pop();
+            }
+
+            const currentSum = currentRow.reduce((a, b) => a + b, 0);
+            stateSumHistory.push(currentSum);
+            stepCounter++;
+        }
+
+        // --- Finestra Sonora ---
+        function getSoundWindowLimits() {
+            const winWidth = parseInt(document.getElementById('winWidthSelect').value);
+            const startX = Math.floor((GRID_X - winWidth) / 2);
+            const endX = startX + winWidth;
+            return { startX, endX, winWidth };
+        }
+
+        // --- Render Canvas 1: Griglia Spaziotemporale ---
+        const caCanvas = document.getElementById('caCanvas');
+        const caCtx = caCanvas.getContext('2d');
+
+        function renderCA() {
+            const renderRows = Math.min(historyGrid.length, 128); // Mostra fino a 128 righe a schermo
+            caCanvas.height = renderRows * CELL_SIZE;
+            caCtx.clearRect(0, 0, caCanvas.width, caCanvas.height);
+            const { startX, endX } = getSoundWindowLimits();
+
+            for (let y = 0; y < renderRows; y++) {
+                const row = historyGrid[y];
+                for (let x = 0; x < GRID_X; x++) {
+                    const inWindow = (x >= startX && x < endX);
+                    if (row[x] === 1) {
+                        caCtx.fillStyle = inWindow ? (y === 0 ? '#10b981' : '#059669') : '#1e3a29';
+                        caCtx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1);
+                    } else {
+                        caCtx.fillStyle = inWindow ? '#0c0f18' : '#05060a';
+                        caCtx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1);
+                    }
+                }
+            }
+
+            // Cornice Gialla della Finestra Sonora
+            caCtx.strokeStyle = '#f59e0b';
+            caCtx.lineWidth = 2;
+            caCtx.setLineDash([4, 4]);
+            caCtx.strokeRect(startX * CELL_SIZE - 1, 0, (endX - startX) * CELL_SIZE + 1, caCanvas.height);
+            caCtx.setLineDash([]);
+        }
+
+        // --- Render Canvas 2: Grafico della Somma degli Stati S(t) ---
+        const graphCanvas = document.getElementById('graphCanvas');
+        const gCtx = graphCanvas.getContext('2d');
+
+        function renderGraph() {
+            gCtx.clearRect(0, 0, graphCanvas.width, graphCanvas.height);
+            const pad = 25;
+            const w = graphCanvas.width - pad * 2;
+            const h = graphCanvas.height - pad * 2;
+
+            if (stateSumHistory.length < 2) return;
+
+            const maxS = Math.max(...stateSumHistory, 16);
+            const stepX = w / Math.max(stateSumHistory.length - 1, 1);
+
+            gCtx.strokeStyle = '#10b981';
+            gCtx.lineWidth = 2;
+            gCtx.beginPath();
+
+            for (let i = 0; i < stateSumHistory.length; i++) {
+                const val = stateSumHistory[i];
+                const x = pad + i * stepX;
+                const y = (graphCanvas.height - pad) - (val / maxS) * h;
+
+                if (i === 0) gCtx.moveTo(x, y);
+                else gCtx.lineTo(x, y);
+            }
+            gCtx.stroke();
+            document.getElementById('maxSumVal').innerText = maxS;
+        }
+
+        // --- Tick Sonoro Integrato ---
+        function tick() {
+            if (stepCounter >= MAX_STEPS) {
+                togglePlay();
+                return;
+            }
+
+            stepECA();
+            renderCA();
+            renderGraph();
+
+            const bpm = parseInt(document.getElementById('bpmInput').value);
+            const stepDuration = (60 / bpm) / 4;
+            const { startX, endX } = getSoundWindowLimits();
+
+            const S_t = stateSumHistory[stateSumHistory.length - 1];
+            document.getElementById('stateSumVal').innerText = S_t;
+            document.getElementById('stepVal').innerText = stepCounter;
+
+            const velocity = 0.08 + (S_t / GRID_X) * 0.35;
+            const rootNote = 48 + (S_t % 7);
+
+            let currentWindowNotes = [];
+            for (let x = startX; x < endX; x++) {
+                if (currentRow[x] === 1) {
+                    const windowIndex = x - startX;
+                    const noteOffset = SCALES[windowIndex % SCALES.length];
+                    const midiNote = rootNote + noteOffset;
+
+                    if (currentWindowNotes.length < 4) {
+                        currentWindowNotes.push(midiNote);
+                    }
+                }
+            }
+
+            playPolyphonicNotes(currentWindowNotes, stepDuration * 1.1, velocity);
+            noteHistory.push(currentWindowNotes);
+
+            if (isPlaying) {
+                timerId = setTimeout(tick, stepDuration * 1000);
+            }
+        }
+
+        // --- SINTESI DIRETTAMENTE DAL SEGNALE PCM (Finestra Sonora per 1 Secondo Fisso) ---
+        function playDirectPCM1Sec() {
+            initAudio();
+            if (activePcmSource) activePcmSource.stop();
+
+            const sampleRate = 44100; // 44.1 kHz
+            const duration = 1.0;     // 1 secondo esatto
+            const totalSamples = sampleRate * duration;
+
+            const pcmSteps = parseInt(document.getElementById('pcmStepsSelect').value);
+            const { startX, endX, winWidth } = getSoundWindowLimits();
+
+            // Costruiamo una griglia fino ai passi richiesti per il secondo audio
+            let pcmGrid = [];
+            let r = new Array(GRID_X).fill(0);
+            r[Math.floor(GRID_X / 2)] = 1;
+            pcmGrid.push([...r]);
+
+            for (let t = 1; t < pcmSteps; t++) {
+                let nr = new Array(GRID_X).fill(0);
+                for (let i = 0; i < GRID_X; i++) {
+                    let l = r[(i - 1 + GRID_X) % GRID_X];
+                    let c = r[i];
+                    let right = r[(i + 1) % GRID_X];
+                    nr[i] = (currentRule >> ((l << 2) | (c << 1) | right)) & 1;
+                }
+                r = nr;
+                pcmGrid.push([...r]);
+            }
+
+            const buffer = audioCtx.createBuffer(1, totalSamples, sampleRate);
+            const channelData = buffer.getChannelData(0);
+            const samplesPerStep = totalSamples / pcmSteps;
+
+            let sampleIdx = 0;
+            for (let t = 0; t < pcmSteps; t++) {
+                let winSum = 0;
+                for (let x = startX; x < endX; x++) {
+                    winSum += pcmGrid[t][x];
+                }
+                // Convertiamo la somma della finestra sonora in segnale PCM bipolare [-1.0, 1.0]
+                const sampleVal = (winSum / winWidth) * 2 - 1;
+
+                for (let s = 0; s < samplesPerStep && sampleIdx < totalSamples; s++) {
+                    channelData[sampleIdx++] = sampleVal * 0.35;
+                }
+            }
+
+            renderWaveform(channelData);
+
+            activePcmSource = audioCtx.createBufferSource();
+            activePcmSource.buffer = buffer;
+            activePcmSource.connect(audioCtx.destination);
+            activePcmSource.start();
+        }
+
+        // --- Render Canvas Forma d'Onda PCM ---
+        const waveCanvas = document.getElementById('waveCanvas');
+        const wCtx = waveCanvas.getContext('2d');
+
+        function renderWaveform(channelData) {
+            wCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+            wCtx.strokeStyle = '#3b82f6';
+            wCtx.lineWidth = 1.5;
+            wCtx.beginPath();
+
+            const step = Math.ceil(channelData.length / waveCanvas.width);
+            const amp = waveCanvas.height / 2;
+
+            for (let i = 0; i < waveCanvas.width; i++) {
+                const val = channelData[i * step] || 0;
+                const y = amp + val * amp * 0.8;
+                if (i === 0) wCtx.moveTo(i, y);
+                else wCtx.lineTo(i, y);
+            }
+            wCtx.stroke();
+        }
+
+        // --- RENDERER PENTAGRAMMA MUSICALE (Dal Simulatore Originale) ---
+        const scoreCanvas = document.getElementById('scoreCanvas');
+        const sCtx = scoreCanvas.getContext('2d');
+
+        function drawEmptyScore() {
+            sCtx.clearRect(0, 0, scoreCanvas.width, scoreCanvas.height);
+            sCtx.fillStyle = '#94a3b8';
+            sCtx.font = '14px sans-serif';
+            sCtx.textAlign = 'center';
+            sCtx.fillText("Premere 'Avvia Musica', poi 'Ferma e Genera Pentagramma' per la trascrizione della Finestra Sonora.", scoreCanvas.width / 2, scoreCanvas.height / 2);
+        }
+
+        function midiToDiatonicStep(midi) {
+            const pcToDiatonic = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+            const pcIsSharp = [false, true, false, true, false, false, true, false, true, false, true, false];
+            
+            const octave = Math.floor(midi / 12) - 1;
+            const pc = midi % 12;
+            const diatonicStep = (octave - 4) * 7 + pcToDiatonic[pc];
+            return { step: diatonicStep, isSharp: pcIsSharp[pc] };
+        }
+
+        function renderPentagramScore() {
+            sCtx.clearRect(0, 0, scoreCanvas.width, scoreCanvas.height);
+            
+            const numSystems = 4;
+            const stepsPerSystem = 16;
+            const systemSpacing = 100;
+            const startY = 50;
+
+            for (let sys = 0; sys < numSystems; sys++) {
+                const sysY = startY + sys * systemSpacing;
+                const lineSpacing = 7;
+                const staffTopY = sysY;
+                const staffBottomY = sysY + 4 * lineSpacing;
+
+                // 5 Righe del Pentagramma
+                sCtx.strokeStyle = '#cbd5e1';
+                sCtx.lineWidth = 1.2;
+                for (let l = 0; l < 5; l++) {
+                    const y = sysY + l * lineSpacing;
+                    sCtx.beginPath();
+                    sCtx.moveTo(40, y);
+                    sCtx.lineTo(900, y);
+                    sCtx.stroke();
+                }
+
+                // Chiave di Violino e Tempo 4/4
+                sCtx.fillStyle = '#ffffff';
+                sCtx.font = '32px serif';
+                sCtx.textAlign = 'left';
+                sCtx.fillText('𝄞', 45, sysY + 24);
+
+                if (sys === 0) {
+                    sCtx.font = 'bold 12px sans-serif';
+                    sCtx.fillText('4', 76, sysY + 11);
+                    sCtx.fillText('4', 76, sysY + 25);
+                }
+
+                // Stanghette di Battuta
+                const startX = 95;
+                const availableWidth = 800;
+                const stepXWidth = availableWidth / stepsPerSystem;
+
+                sCtx.strokeStyle = '#64748b';
+                sCtx.lineWidth = 1.5;
+                for (let b = 1; b <= 4; b++) {
+                    const barX = startX + b * 4 * stepXWidth;
+                    sCtx.beginPath();
+                    sCtx.moveTo(barX, staffTopY);
+                    sCtx.lineTo(barX, staffBottomY);
+                    sCtx.stroke();
+                }
+
+                // Trascrizione Note catturate dalla Finestra Sonora
+                const e4LineY = staffBottomY;
+                const halfLineSpacing = lineSpacing / 2;
+
+                for (let t = 0; t < stepsPerSystem; t++) {
+                    const globalStep = sys * stepsPerSystem + t;
+                    if (globalStep >= noteHistory.length) break;
+
+                    const notes = noteHistory[globalStep];
+                    const noteX = startX + t * stepXWidth + 12;
+
+                    notes.forEach(midiNote => {
+                        const { step, isSharp } = midiToDiatonicStep(midiNote);
+                        const noteY = e4LineY - (step - 2) * halfLineSpacing;
+
+                        // Tagli addizionali superiori e inferiori
+                        sCtx.strokeStyle = '#94a3b8';
+                        sCtx.lineWidth = 1;
+                        if (step <= 0) {
+                            for (let s = 0; s >= step; s -= 2) {
+                                const lineY = e4LineY - (s - 2) * halfLineSpacing;
+                                sCtx.beginPath();
+                                sCtx.moveTo(noteX - 7, lineY);
+                                sCtx.lineTo(noteX + 7, lineY);
+                                sCtx.stroke();
+                            }
+                        } else if (step >= 12) {
+                            for (let s = 12; s <= step; s += 2) {
+                                const lineY = e4LineY - (s - 2) * halfLineSpacing;
+                                sCtx.beginPath();
+                                sCtx.moveTo(noteX - 7, lineY);
+                                sCtx.lineTo(noteX + 7, lineY);
+                                sCtx.stroke();
+                            }
+                        }
+
+                        // Simbolo Diesis (♯)
+                        if (isSharp) {
+                            sCtx.fillStyle = '#10b981';
+                            sCtx.font = 'bold 10px sans-serif';
+                            sCtx.fillText('♯', noteX - 9, noteY + 3);
+                        }
+
+                        // Testa della Nota
+                        sCtx.fillStyle = '#10b981';
+                        sCtx.beginPath();
+                        sCtx.ellipse(noteX, noteY, 4, 3, -0.2, 0, Math.PI * 2);
+                        sCtx.fill();
+
+                        // Gambo della Nota
+                        sCtx.strokeStyle = '#10b981';
+                        sCtx.lineWidth = 1.2;
+                        sCtx.beginPath();
+                        if (step < 6) {
+                            sCtx.moveTo(noteX + 3.5, noteY);
+                            sCtx.lineTo(noteX + 3.5, noteY - 18);
+                        } else {
+                            sCtx.moveTo(noteX - 3.5, noteY);
+                            sCtx.lineTo(noteX - 3.5, noteY + 18);
+                        }
+                        sCtx.stroke();
+                    });
+                }
+            }
+        }
+
+        // --- Controllo Interfaccia ---
+        const btnPlay = document.getElementById('btnPlay');
+
+        function togglePlay() {
+            initAudio();
+            isPlaying = !isPlaying;
+
+            if (isPlaying) {
+                btnPlay.innerText = "Ferma e Genera Pentagramma";
+                btnPlay.classList.add('stop');
+                if (stepCounter >= MAX_STEPS) initCA();
+                tick();
+            } else {
+                btnPlay.innerText = "Avvia Musica";
+                btnPlay.classList.remove('stop');
+                clearTimeout(timerId);
+                renderPentagramScore();
+            }
+        }
+
+        btnPlay.addEventListener('click', togglePlay);
+        document.getElementById('btnRenderPCM').addEventListener('click', playDirectPCM1Sec);
+
+        document.getElementById('ruleInput').addEventListener('change', initCA);
+        document.getElementById('rulePresetSelect').addEventListener('change', (e) => {
+            document.getElementById('ruleInput').value = e.target.value;
+            initCA();
+        });
+
+        document.getElementById('winWidthSelect').addEventListener('change', () => {
+            renderCA();
+            if (!isPlaying && noteHistory.length > 0) renderPentagramScore();
+        });
+
+        document.getElementById('bpmInput').addEventListener('input', (e) => {
+            document.getElementById('bpmVal').innerText = e.target.value;
+        });
+
+        // Inizializzazione
+        initCA();
+    </script>
+</body>
+</html>
