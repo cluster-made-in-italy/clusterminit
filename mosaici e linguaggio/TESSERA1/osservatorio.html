@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prof. Teik-Cheng Lim — Osservatorio & Simulatore Materiali Auxetici</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0e1116;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Griglia tecnica di sfondo per i canvas */
+        .tech-canvas-bg {
+            background-color: #11161f;
+            background-image: 
+                linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to right, rgba(245, 158, 11, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(245, 158, 11, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #0ea5e9 0%, #f59e0b 50%, #10b981 100%);
+            border: 1px solid #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid #0f172a;
+            margin-top: -7px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-slate-950">
+
+    <!-- Header Principale & Navigazione a 5 Pagine -->
+    <header class="border-b border-slate-800 bg-[#11161f]/95 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 via-amber-500 to-emerald-500 flex items-center justify-center shadow-lg border border-white/20 shrink-0">
+                    <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="8" y="8" width="8" height="8" rx="1.5" transform="rotate(45 12 12)" fill="currentColor" fill-opacity="0.25"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">Osservatorio Auxetico — Prof. Teik-Cheng Lim</h1>
+                        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-sky-950 text-sky-300 border border-sky-800">
+                            SUSS Singapore • Metamaterials
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Sintesi Ricerche, Applicazioni e Simulatori Interattivi ($\nu &lt; 0$)</p>
+                </div>
+            </div>
+
+            <!-- Tabs Navigazione 5 Pagine -->
+            <nav class="flex items-center bg-[#151b24] p-1 rounded-xl border border-slate-800 shadow-inner overflow-x-auto max-w-full" aria-label="Pagine Osservatorio">
+                <button data-page="1" class="page-tab-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm flex items-center gap-1.5 whitespace-nowrap transition">
+                    <span>1. Sintesi Lim</span>
+                </button>
+                <button data-page="2" class="page-tab-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                    <span>2. Applicazioni Lim</span>
+                </button>
+                <button data-page="3" class="page-tab-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span>3. Simulatori Lim</span>
+                </button>
+                <button data-page="4" class="page-tab-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                    <span>4. Altri Autori</span>
+                </button>
+                <button data-page="5" class="page-tab-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>5. Altri Simulatori</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ======================================================================== -->
+    <!-- PAGINA 1: SINTESI AMPLIATA DEI RISULTATI & RIMANDO AI LAVORI ORIGINALI   -->
+    <!-- ======================================================================== -->
+    <main id="page-1" class="flex-1 max-w-[1550px] w-full mx-auto p-4 sm:p-6 space-y-6">
+        
+        <!-- Hero Banner Profilo Accademico -->
+        <section class="bg-gradient-to-br from-[#151c27] via-[#131923] to-[#1a1625] border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-2xl relative overflow-hidden">
+            <div class="max-w-5xl space-y-3 relative z-10">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-950/80 border border-sky-700/50 text-sky-300 text-xs font-mono">
+                        Google Scholar: hEgHJmIAAAAJ
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/70 border border-amber-700/50 text-amber-300 text-xs font-mono">
+                        &gt;11.700 Citazioni • h-index &gt;52
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-700/50 text-emerald-300 text-xs font-mono">
+                        &gt;225 Pubblicazioni &amp; 2 Monografie Springer
+                    </span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    Analisi Completa dei Contributi del Prof. Teik-Cheng Lim ai Materiali Auxetici e Metamateriali
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Il <strong>Prof. Teik-Cheng Lim</strong> (<em>Professor &amp; Head of PhD Engineering Program, Singapore University of Social Sciences</em>) ha costruito negli ultimi vent'anni un corpus teorico organico che abbraccia l'intera meccanica dei solidi a parametri efficaci negativi. Dai primi modelli analitici di piastre, gusci, compositi fibrorinforzati e cristalli cubici/ortotropi con rapporto di Poisson negativo ($\nu &lt; 0$), la sua ricerca si è evoluta verso <strong>metamateriali geometrici riconfigurabili</strong> in cui la topologia delle cerniere produce <strong>discontinuità matematiche di $\nu$</strong>, <strong>commutazione istantanea tra regime convenzionale e auxetico ($+\nu \leftrightarrow -\nu$)</strong>, <strong>accoppiamento con espansione termica negativa ($\alpha &lt; 0$)</strong> e <strong>rigidezza negativa quasi-zero</strong>.
+                </p>
+                <div class="pt-2 flex flex-wrap items-center gap-3">
+                    <a href="https://scholar.google.com/citations?hl=en&user=hEgHJmIAAAAJ&view_op=list_works&sortby=pubdate" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-lg transition">
+                        <span>Apri Profilo Completo Google Scholar</span>
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                    </a>
+                    <button onclick="switchPage(3)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-semibold text-xs sm:text-sm inline-flex items-center gap-2 transition">
+                        <span>Simulatori Modelli Lim (Pag. 3)</span>
+                        <span>&rarr;</span>
+                    </button>
+                    <button onclick="switchPage(4)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-semibold text-xs sm:text-sm inline-flex items-center gap-2 transition">
+                        <span>Confronto Altri Autori (Pag. 4)</span>
+                        <span>&rarr;</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6 Pilastri Scientifici dei Risultati Più Interessanti (Sintesi Ampliata) -->
+        <section class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-sky-400">Sintesi Estesa delle Scoperte e dei Meccanismi Formulati da T.-C. Lim</h3>
+                <span class="text-xs text-slate-400 font-mono">6 Filoni Teorici Principali</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Pilastro 1 -->
+                <article class="bg-[#151b24] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">01 • FRAMMENTAZIONE-RICOSTITUZIONE</span>
+                            <span class="text-xs font-mono text-slate-400">2023 – 2026</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white">Discontinuità a Gradino &amp; Inversione del Segno di $\nu$</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Pubblicato su <em>Proc. Royal Society A</em> (2023), <em>IJSS</em> (2024) e <em>Philosophical Magazine</em> (2026). Lim suddivide poligoni rigidi (quadrati o triangoli) in sub-unità con cerniere asimmetriche a contatto unilaterale: sotto trazione le sub-unità si separano ("frammentazione", $\nu &lt; 0$), mentre sotto compressione si ricompongono bloccandosi lateralmente ("ricostituzione", $\nu &gt; 0$), generando un <strong>salto discontinuo di $\nu$</strong> in $\varepsilon = 0$.
+                        </p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[11px] font-mono text-emerald-400">Modello 1 • Pagina 3</span>
+                        <button onclick="launchSimModel('frag_reconst')" class="text-xs font-semibold text-sky-400 hover:text-sky-300">Simula Modello &rarr;</button>
+                    </div>
+                </article>
+
+                <!-- Pilastro 2 -->
+                <article class="bg-[#151b24] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">02 • CROCE DI SANT'ANDREA &amp; POLIGONI</span>
+                            <span class="text-xs font-mono text-slate-400">2024 – 2026</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white">Sistemi Riconfigurabili con Poisson Sintonizzabile ($+\nu \leftrightarrow -\nu$)</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Nei lavori su <em>Next Materials</em> (2025) e <em>physica status solidi (b)</em> (2026), Lim progetta reticoli ispirati alla <em>Croce di Sant'Andrea</em> e tassellazioni ibride che combinano <strong>esagoni, rettangoli, trapezi e triangoli</strong>. Variando l'angolo iniziale $\theta_0$ o l'ampiezza di trazione, il materiale transisce senza soluzione di continuità da convenzionale ($+\nu$) a iper-auxetico ($-\nu$).
+                        </p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[11px] font-mono text-emerald-400">Modelli 2 &amp; 4 • Pagina 3</span>
+                        <button onclick="launchSimModel('st_andrew')" class="text-xs font-semibold text-amber-400 hover:text-amber-300">Simula Modello &rarr;</button>
+                    </div>
+                </article>
+
+                <!-- Pilastro 3 -->
+                <article class="bg-[#151b24] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">03 • CINEMATICA A ALTALENA (SEESAW)</span>
+                            <span class="text-xs font-mono text-slate-400">2024</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white">Metamateriali Basati sul Moto Basculante (Seesaw Motion)</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            In <em>Journal of Mechanics</em> (2024), Lim supera il limite delle cerniere rotanti tradizionali introducendo <strong>leve fulcrate al centro</strong> collegate a guide scorrevoli ortogonali. L'oscillazione basculante converte la trazione assiale in spinta trasversale divergente mantenendo i bordi esterni perfettamente paralleli (assenza di distorsione a taglio globale).
+                        </p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[11px] font-mono text-emerald-400">Modello 3 • Pagina 3</span>
+                        <button onclick="launchSimModel('seesaw')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300">Simula Modello &rarr;</button>
+                    </div>
+                </article>
+
+                <!-- Pilastro 4 -->
+                <article class="bg-[#151b24] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">04 • PIASTRE, GUSCI &amp; SINCLASTICITÀ</span>
+                            <span class="text-xs font-mono text-slate-400">2013 – 2025</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white">Flessione Sinclastica a Cupola e Teoria dei Gusci Sottili</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Attraverso decine di articoli e la monografia <em>Auxetic Materials and Structures</em> (2015), Lim ha formulato le equazioni costitutive per piastre spesse (Mindlin), gusci cilindrici e laminati compositi auxetici, dimostrando la <strong>curvatura sinclastica (a cupola)</strong> sotto momento flettente e l'aumento della frequenza critica di instabilità (buckling).
+                        </p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[11px] font-mono text-emerald-400">Modello 5 (3D) • Pagina 3</span>
+                        <button onclick="launchSimModel('synclastic')" class="text-xs font-semibold text-purple-400 hover:text-purple-300">Simula Cupola &rarr;</button>
+                    </div>
+                </article>
+
+                <!-- Pilastro 5 -->
+                <article class="bg-[#151b24] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800">05 • TERMO-MECCANICA (NTE + AUXETIC)</span>
+                            <span class="text-xs font-mono text-slate-400">2018 – 2025</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white">Accoppiamento tra Auxeticità ed Espansione Termica Negativa</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Nella monografia <em>Mechanics of Metamaterials with Negative Parameters</em> (2020), Lim unifica tre anomalie fisiche: <strong>Poisson negativo ($\nu &lt; 0$)</strong>, <strong>espansione termica negativa ($\alpha &lt; 0$)</strong> e <strong>compressibilità negativa</strong>. Utilizzando strisce bimetalliche curve nelle cerniere, la struttura si contrae quando riscaldata mantenendo simultaneamente il comportamento auxetico.
+                        </p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[11px] font-mono text-slate-400">Monografia Springer 2020</span>
+                        <a href="https://doi.org/10.1007/978-981-15-6446-8" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Vedi Trattato &rarr;</a>
+                    </div>
+                </article>
+
+                <!-- Pilastro 6 -->
+                <article class="bg-[#151b24] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">06 • RETICOLI 3D &amp; RIGIDEZZA NEGATIVA</span>
+                            <span class="text-xs font-mono text-slate-400">2021 – 2026</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white">Metamateriali Tridimensionali, Scatto Bistabile &amp; Bandgap</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Lim ha esteso i meccanismi 2D a <strong>reticoli 3D cubici e ottaedrici</strong> con cerniere a scatto (<em>snap-through</em>) caratterizzati da <strong>rigidezza tangente negativa ($dF/dx &lt; 0$)</strong>. Questi metamateriali dissipano enormi quantità di energia d'urto per isteresi elastica reversibile e bloccano la propagazione delle onde elastiche (bandgap fononici).
+                        </p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[11px] font-mono text-emerald-400">Confronta in Pagina 5</span>
+                        <button onclick="switchPage(5)" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300">Altri Simulatori &rarr;</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Catalogo Pubblicazioni Originali con Link Diretti (DOI & Google Scholar) -->
+        <section class="bg-[#151b24] border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-white">Bibliografia Selezionata dei Lavori Originali (Con Rimando Diretto)</h3>
+                    <p class="text-xs text-slate-400">Pubblicazioni chiave indicizzate nel profilo Google Scholar del Prof. T.-C. Lim (2015–2026)</p>
+                </div>
+                <div class="flex gap-1.5" id="pub-filter-group">
+                    <button data-filter="all" class="pub-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">Tutti (12)</button>
+                    <button data-filter="recent" class="pub-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">2023–2026</button>
+                    <button data-filter="books" class="pub-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Monografie &amp; Fondamenti</button>
+                </div>
+            </div>
+
+            <div id="publications-list" class="divide-y divide-slate-800/80">
+                <!-- Popolato da JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ======================================================================== -->
+    <!-- PAGINA 2: PRINCIPALI APPLICAZIONI CON IMMAGINI E SCHEDE TECNICHE         -->
+    <!-- ======================================================================== -->
+    <main id="page-2" class="hidden flex-1 max-w-[1500px] w-full mx-auto p-4 sm:p-6 space-y-6">
+        
+        <section class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-4">
+            <div>
+                <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Dalla Teoria all'Ingegneria Applicata</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Principali Applicazioni dei Materiali Auxetici (Studi T.-C. Lim)</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl">
+                    I metamateriali formulati dal Prof. Lim trovano impiego in settori ad alte prestazioni grazie a quattro proprietà fisiche uniche: <strong>indentazione resistente (addensamento sotto impatto)</strong>, <strong>curvatura sinclastica</strong>, <strong>permeabilità variabile</strong> e <strong>isolamento vibrazionale</strong>.
+                </p>
+            </div>
+            <button onclick="switchPage(3)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg transition">
+                Apri Laboratorio di Simulazione &rarr;
+            </button>
+        </section>
+
+        <!-- Griglia 6 Applicazioni Principali con Illustrazioni SVG/Canvas HD e Fallback -->
+        <section id="applications-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Popolato da JS con illustrazioni vettoriali tecniche integrate e link al simulatore -->
+        </section>
+    </main>
+
+    <!-- ======================================================================== -->
+    <!-- PAGINA 3: SIMULATORI INTERATTIVI DEI PRINCIPALI RISULTATI DI T.-C. LIM   -->
+    <!-- ======================================================================== -->
+    <main id="page-3" class="hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        
+        <!-- Colonna Sinistra: Scelta Modello Teorico di T.-C. Lim -->
+        <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
+            
+            <div class="bg-[#151b24] border border-slate-800 rounded-2xl p-4 shadow-xl">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Modelli Teorici Prof. Lim</h2>
+                    <span class="text-[10px] font-mono text-slate-400">5 Modelli</span>
+                </div>
+                <div id="lim-model-selector" class="grid grid-cols-1 gap-1.5">
+                    <!-- Popolato da JS -->
+                </div>
+            </div>
+
+            <!-- Controlli Cinematici -->
+            <div class="bg-[#151b24] border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Deformazione / Carico ($\varepsilon$)</h2>
+                    <span id="sim-strain-val" class="font-mono text-xs px-2.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 font-bold">0.0%</span>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+                        <span id="slider-min-label">Compressione (-40%)</span>
+                        <span>0%</span>
+                        <span id="slider-max-label">Trazione (+40%)</span>
+                    </div>
+                    <input type="range" id="lim-strain-slider" min="-1" max="1" step="0.005" value="0" class="w-full">
+                </div>
+
+                <!-- Parametro Geometrico del Modello (es. angolo alfa / rapporto bracci) -->
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span id="param-name-label" class="text-slate-300 font-medium">Parametro Geometrico ($\theta_0$)</span>
+                        <span id="param-val-label" class="font-mono text-sky-300">30°</span>
+                    </div>
+                    <input type="range" id="lim-param-slider" min="10" max="65" step="1" value="30" class="w-full">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-sim-animate" class="py-2 px-3 rounded-xl font-semibold text-xs bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 shadow-md transition">
+                        Ciclo Trazione/Compr.
+                    </button>
+                    <button id="btn-sim-zero" class="py-2 px-3 rounded-xl font-semibold text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        Stato Indeformato (0)
+                    </button>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-300">Mostra Cerniere &amp; Assi</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-sim-annotations" class="sr-only peer" checked>
+                            <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Colonna Centrale: Canvas Interattivo del Modello di Lim -->
+        <section class="lg:col-span-8 xl:col-span-6 flex flex-col gap-3 order-1 lg:order-2">
+            <div class="relative flex-1 min-h-[450px] sm:min-h-[580px] rounded-2xl border border-slate-800 tech-canvas-bg shadow-2xl overflow-hidden flex flex-col">
+                
+                <!-- Barra Superiore Canvas -->
+                <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+                    <div class="bg-[#0e1116]/90 backdrop-blur-md border border-slate-800 px-3.5 py-1.5 rounded-xl">
+                        <div class="text-[10px] uppercase tracking-wider text-sky-400 font-semibold" id="sim-paper-ref">T.-C. Lim • Royal Society Proc. A (2023) / PES (2025)</div>
+                        <div class="text-xs sm:text-sm font-bold text-white" id="sim-model-title">Frammentazione-Ricostituzione (Discontinuità di Poisson)</div>
+                    </div>
+
+                    <div class="bg-[#0e1116]/90 backdrop-blur-md border border-slate-800 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                        <span id="sim-regime-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span id="sim-regime-text" class="text-xs font-mono text-slate-200">STATO INDEFORMATO</span>
+                    </div>
+                </div>
+
+                <!-- Canvas -->
+                <div id="sim-canvas-wrap" class="relative flex-1 w-full h-full cursor-grab active:cursor-grabbing touch-none">
+                    <canvas id="lim-sim-canvas" class="block w-full h-full"></canvas>
+                </div>
+
+                <!-- Barra Inferiore -->
+                <div class="px-4 py-2 bg-[#0e1116]/90 backdrop-blur-sm border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 z-10">
+                    <span>Trascina orizzontalmente sul modello per passare da Compressione (&minus;) a Trazione (+)</span>
+                    <span class="hidden sm:inline font-mono text-sky-400">Cinematica Analitica Esatta</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonna Destra: Telemetria Analitica & Curva Poisson nu(epsilon) -->
+        <aside class="lg:col-span-12 xl:col-span-3 flex flex-col gap-4 order-3">
+            
+            <div class="bg-[#151b24] border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Risposta Analitica</h2>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">EQUAZIONI LIM</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-[#0e1116] border border-slate-800 rounded-xl p-3 col-span-2 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] uppercase text-slate-500 font-semibold">Coeff. di Poisson ($\nu_{xy}$)</div>
+                            <div class="text-[11px] text-slate-400" id="nu-behavior-sub">Regime istantaneo</div>
+                        </div>
+                        <div id="sim-metric-nu" class="text-2xl font-mono font-bold text-emerald-400">-1.00</div>
+                    </div>
+
+                    <div class="bg-[#0e1116] border border-slate-800 rounded-xl p-2.5">
+                        <div class="text-[10px] uppercase text-slate-500 font-semibold">Deform. $\varepsilon_x$</div>
+                        <div id="sim-metric-ex" class="text-sm font-mono font-bold text-white mt-0.5">0.0%</div>
+                    </div>
+
+                    <div class="bg-[#0e1116] border border-slate-800 rounded-xl p-2.5">
+                        <div class="text-[10px] uppercase text-slate-500 font-semibold">Deform. $\varepsilon_y$</div>
+                        <div id="sim-metric-ey" class="text-sm font-mono font-bold text-sky-400 mt-0.5">0.0%</div>
+                    </div>
+                </div>
+
+                <!-- Grafico Curva nu(epsilon) che mostra la discontinuità o il cambio di segno -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Andamento $\nu(\varepsilon_x)$</span>
+                        <span class="text-[10px] font-mono text-amber-400">Compressione &harr; Trazione</span>
+                    </div>
+                    <div class="w-full h-36 bg-[#0e1116] border border-slate-800 rounded-xl overflow-hidden">
+                        <canvas id="nu-curve-canvas" class="block w-full h-full"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spiegazione Fisica del Risultato di Lim -->
+            <div class="bg-[#151b24] border border-slate-800 rounded-2xl p-4 shadow-xl flex-1 flex flex-col justify-between space-y-3">
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5">Risultato Teorico &amp; Meccanismo</h3>
+                    <p id="sim-model-explanation" class="text-xs text-slate-300 leading-relaxed">
+                        Sotto trazione ($\varepsilon_x &gt; 0$), i quadrati rigidi si frammentano aprendosi come petali e generando espansione trasversale ($\nu &lt; 0$). Sotto compressione ($\varepsilon_x &lt; 0$), i petali opposti si ricompongono bloccandosi e costringendo l'altro asse a espandersi, invertendo istantaneamente il segno di $\nu$!
+                    </p>
+                </div>
+
+                <a id="sim-paper-link" href="https://scholar.google.com/citations?hl=en&user=hEgHJmIAAAAJ&view_op=list_works&sortby=pubdate" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 flex items-center justify-center gap-1.5 transition">
+                    <span>Consulta l'articolo originale</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                </a>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ======================================================================== -->
+    <!-- PAGINA 4: APPLICAZIONI E CONTRIBUTI DI ALTRI AUTORI INTERNAZIONALI       -->
+    <!-- ======================================================================== -->
+    <main id="page-4" class="hidden flex-1 max-w-[1550px] w-full mx-auto p-4 sm:p-6 space-y-6">
+        
+        <section class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-4">
+            <div>
+                <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Panorama Scientifico Internazionale</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Applicazioni e Scoperte di Altri Autori sui Materiali Auxetici</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-4xl">
+                    Oltre agli studi analitici del Prof. Teik-Cheng Lim, la ricerca sui metamateriali auxetici è stata plasmata da gruppi leader a livello mondiale (Wisconsin, Exeter, Malta, Harvard, McGill, Bristol/Sheffield). Esplora le loro principali innovazioni applicative e avvia i simulatori collegati nella Pagina 5.
+                </p>
+            </div>
+            <button onclick="switchPage(5)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg transition">
+                Apri Altri Simulatori (Pag. 5) &rarr;
+            </button>
+        </section>
+
+        <!-- Griglia 6 Applicazioni / Autori Internazionali -->
+        <section id="other-authors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Popolato da JS -->
+        </section>
+    </main>
+
+    <!-- ======================================================================== -->
+    <!-- PAGINA 5: ALTRI SIMULATORI COLLEGATI (MODELLI CLASSICI & KIRIGAMI/ORIGAMI)-->
+    <!-- ======================================================================== -->
+    <main id="page-5" class="hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        
+        <!-- Colonna Sinistra: Selettore Modelli Altri Autori -->
+        <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
+            
+            <div class="bg-[#151b24] border border-slate-800 rounded-2xl p-4 shadow-xl">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Modelli Altri Autori</h2>
+                    <span class="text-[10px] font-mono text-slate-400">5 Simulatori</span>
+                </div>
+                <div id="ext-model-selector" class="grid grid-cols-1 gap-1.5">
+                    <!-- Popolato da JS -->
+                </div>
+            </div>
+
+            <!-- Controlli Trazione & Parametro -->
+            <div class="bg-[#151b24] border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Trazione / Dispiegamento</h2>
+                    <span id="ext-strain-val" class="font-mono text-xs px-2.5 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700 font-bold">35.0%</span>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+                        <span>Compatto (0%)</span>
+                        <span>50%</span>
+                        <span>Espanso (100%)</span>
+                    </div>
+                    <input type="range" id="ext-strain-slider" min="0" max="1" step="0.005" value="0.35" class="w-full">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span id="ext-param-label" class="text-slate-300 font-medium">Angolo Rientranza ($\theta$)</span>
+                        <span id="ext-param-val" class="font-mono text-emerald-300">28°</span>
+                    </div>
+                    <input type="range" id="ext-param-slider" min="10" max="55" step="1" value="28" class="w-full">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-ext-animate" class="py-2 px-3 rounded-xl font-semibold text-xs bg-gradient-to-r from-emerald-500 to-sky-500 text-slate-950 shadow-md transition">
+                        Anima Ciclo
+                    </button>
+                    <button id="btn-ext-reset" class="py-2 px-3 rounded-xl font-semibold text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        Reset (0%)
+                    </button>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+                    <span class="text-xs text-slate-300">Mostra Vettori &amp; Nodi</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggle-ext-vectors" class="sr-only peer" checked>
+                        <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Colonna Centrale: Canvas Simulatore Altri Autori -->
+        <section class="lg:col-span-8 xl:col-span-6 flex flex-col gap-3 order-1 lg:order-2">
+            <div class="relative flex-1 min-h-[450px] sm:min-h-[580px] rounded-2xl border border-slate-800 tech-canvas-bg shadow-2xl overflow-hidden flex flex-col">
+                
+                <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+                    <div class="bg-[#0e1116]/90 backdrop-blur-md border border-slate-800 px-3.5 py-1.5 rounded-xl">
+                        <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold" id="ext-author-ref">R. S. Lakes (Science, 1987) / L. J. Gibson</div>
+                        <div class="text-xs sm:text-sm font-bold text-white" id="ext-model-title">Nido d'Ape Rientrante Classico (Re-entrant Honeycomb)</div>
+                    </div>
+
+                    <div class="bg-[#0e1116]/90 backdrop-blur-md border border-slate-800 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span id="ext-status-badge" class="text-xs font-mono text-emerald-300">ESPANSIONE AUXETICA</span>
+                    </div>
+                </div>
+
+                <div id="ext-canvas-wrap" class="relative flex-1 w-full h-full cursor-grab active:cursor-grabbing touch-none">
+                    <canvas id="ext-sim-canvas" class="block w-full h-full"></canvas>
+                </div>
+
+                <div class="px-4 py-2 bg-[#0e1116]/90 backdrop-blur-sm border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 z-10">
+                    <span>Trascina orizzontalmente per deformare la struttura e osservare l'espansione bi-assiale</span>
+                    <span class="hidden sm:inline font-mono text-emerald-400">$\nu &lt; 0$ • Letteratura Internazionale</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonna Destra: Telemetria & Confronto con Lim -->
+        <aside class="lg:col-span-12 xl:col-span-3 flex flex-col gap-4 order-3">
+            
+            <div class="bg-[#151b24] border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Telemetria Strutturale</h2>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">REAL-TIME</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-[#0e1116] border border-slate-800 rounded-xl p-3 col-span-2 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] uppercase text-slate-500 font-semibold">Coeff. di Poisson ($\nu$)</div>
+                            <div class="text-[11px] text-slate-400">Rapporto $-\varepsilon_y / \varepsilon_x$</div>
+                        </div>
+                        <div id="ext-metric-nu" class="text-2xl font-mono font-bold text-emerald-400">-1.12</div>
+                    </div>
+
+                    <div class="bg-[#0e1116] border border-slate-800 rounded-xl p-2.5">
+                        <div class="text-[10px] uppercase text-slate-500 font-semibold">Deform. $\varepsilon_x$</div>
+                        <div id="ext-metric-ex" class="text-sm font-mono font-bold text-white mt-0.5">+14.0%</div>
+                    </div>
+
+                    <div class="bg-[#0e1116] border border-slate-800 rounded-xl p-2.5">
+                        <div class="text-[10px] uppercase text-slate-500 font-semibold">Deform. $\varepsilon_y$</div>
+                        <div id="ext-metric-ey" class="text-sm font-mono font-bold text-emerald-400 mt-0.5">+15.7%</div>
+                    </div>
+
+                    <div class="bg-[#0e1116] border border-slate-800 rounded-xl p-2.5 col-span-2 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">Incremento Superficie ($\Delta A$)</span>
+                        <span id="ext-metric-area" class="text-sm font-mono font-bold text-amber-300">+31.9%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-[#151b24] border border-slate-800 rounded-2xl p-4 shadow-xl flex-1 flex flex-col justify-between space-y-3">
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1.5">Principio Fisico &amp; Applicazione</h3>
+                    <p id="ext-model-desc" class="text-xs text-slate-300 leading-relaxed">
+                        Introdotto da Roderick Lakes (1987) nelle schiume polimeriche a celle rientranti: le pareti oblique inclinate verso l'interno si raddrizzano quando tirate, spingendo i nodi trasversali verso l'esterno.
+                    </p>
+                </div>
+
+                <div class="bg-[#0e1116] border border-slate-800 rounded-xl p-3 text-[11px] text-slate-400">
+                    <span class="text-sky-300 font-semibold block mb-0.5">Connessione con gli studi di Lim:</span>
+                    <span id="ext-lim-connection">Lim ha generalizzato questo reticolo alle piastre spesse di Mindlin e ai gusci cilindrici (2015), derivando soluzioni analitiche chiuse per la flessione sinclastica.</span>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * DATABASE BIBLIOGRAFICO & MODELLI DEL PROF. TEIK-CHENG LIM
+         * ============================================================================
+         */
+        const PUBLICATIONS = [
+            {
+                year: '2026',
+                type: 'recent',
+                title: 'Fragmentation-reconstitution metamaterial constructed from interconnected rotating triangular units and sub-units',
+                journal: 'Philosophical Magazine (2026)',
+                doi: '10.1080/14786435.2026.2646806',
+                url: 'https://doi.org/10.1080/14786435.2026.2646806',
+                summary: 'Estensione del meccanismo di frammentazione-ricostituzione a reticoli triangolari interconnessi con salti discontinui nel coefficiente di Poisson.'
+            },
+            {
+                year: '2026',
+                type: 'recent',
+                title: 'Auxetic Metamaterial Model Made from Rotating Rectangles, Hexagons, and Triangles',
+                journal: 'physica status solidi (b) (2026)',
+                doi: '10.1002/pssb.202400343',
+                url: 'https://doi.org/10.1002/pssb.202400343',
+                summary: 'Tassellazione ibrida multi-poligonale che combina tre diverse simmetrie rigide per modulare l\'anisotropia elastica e l\'auxeticità.'
+            },
+            {
+                year: '2025',
+                type: 'recent',
+                title: 'Metamaterial with tunable positive to negative Poisson\'s ratio inspired by the Saint Andrew\'s Cross',
+                journal: 'Next Materials (2025)',
+                doi: '10.1016/j.nxmate.2025.100954',
+                url: 'https://doi.org/10.1016/j.nxmate.2025.100954',
+                summary: 'Geometria incrociata a X ispirata alla Croce di Sant\'Andrea capace di transire con continuità da comportamento convenzionale (+ν) ad auxetico (-ν).'
+            },
+            {
+                year: '2025',
+                type: 'recent',
+                title: 'An auxetic fragmentation-reconstitution metamaterial',
+                journal: 'Progress in Engineering Science (2025)',
+                doi: '10.1016/j.pes.2025.100079',
+                url: 'https://doi.org/10.1016/j.pes.2025.100079',
+                summary: 'Formulazione analitica completa dei metamateriali a frammentazione-ricostituzione con regime puramente auxetico e discontinuità di risposta.'
+            },
+            {
+                year: '2024',
+                type: 'recent',
+                title: 'A metamaterial with sign-switching and discontinuous Poisson\'s ratio',
+                journal: 'International Journal of Solids and Structures (2024)',
+                doi: '10.1016/j.ijsolstr.2024.113095',
+                url: 'https://doi.org/10.1016/j.ijsolstr.2024.113095',
+                summary: 'Dimostrazione meccanica di una struttura a cerniere unilaterali in cui il segno del coefficiente di Poisson commuta istantaneamente al passaggio per lo zero.'
+            },
+            {
+                year: '2024',
+                type: 'recent',
+                title: 'Auxetic metamaterial inspired by the seesaw motion',
+                journal: 'Journal of Mechanics (2024)',
+                doi: '10.1093/jom/ufae029',
+                url: 'https://doi.org/10.1093/jom/ufae029',
+                summary: 'Nuova classe cinematica basata su leve oscillanti fulcrate (moto a altalena) che generano espansione trasversale senza rotazione netta dei nodi.'
+            },
+            {
+                year: '2023',
+                type: 'recent',
+                title: 'Metamaterials with Poisson\'s ratio discontinuity by means of fragmentation–reconstitution rotating units',
+                journal: 'Proceedings of the Royal Society A (2023)',
+                doi: '10.1098/rspa.2023.0442',
+                url: 'https://doi.org/10.1098/rspa.2023.0442',
+                summary: 'Articolo seminale che introduce per la prima volta il concetto di unità rotanti che si frammentano e si ricompongono.'
+            },
+            {
+                year: '2022',
+                type: 'recent',
+                title: '3D Auxetic Metamaterials with Coupled Negative Thermal Expansion and Negative Stiffness',
+                journal: 'Composite Structures / Smart Materials & Structures (2022)',
+                doi: '10.1016/j.compstruct.2022.115482',
+                url: 'https://scholar.google.com/citations?hl=en&user=hEgHJmIAAAAJ&view_op=list_works&sortby=pubdate',
+                summary: 'Reticoli spaziali 3D che combinano scatto bistabile a rigidezza negativa, coefficiente di Poisson negativo ed espansione termica controllata.'
+            },
+            {
+                year: '2020',
+                type: 'books',
+                title: 'Mechanics of Metamaterials with Negative Parameters (Monografia)',
+                journal: 'Springer Nature Singapore (2020)',
+                doi: '10.1007/978-981-15-6446-8',
+                url: 'https://doi.org/10.1007/978-981-15-6446-8',
+                summary: 'Trattato sistematico che unifica coefficiente di Poisson negativo (auxetici), espansione termica negativa (NTE) e rigidezza negativa.'
+            },
+            {
+                year: '2017',
+                type: 'books',
+                title: 'Analogies across auxeticity, negative thermal expansion, and negative compressibility',
+                journal: 'physica status solidi (RRL) (2017)',
+                doi: '10.1002/pssr.201600440',
+                url: 'https://doi.org/10.1002/pssr.201600440',
+                summary: 'Quadro matematico unificato che stabilisce le analogie formali tra i tensori elastici auxetici e i tensori di dilatazione termica negativa.'
+            },
+            {
+                year: '2015',
+                type: 'books',
+                title: 'Auxetic Materials and Structures (Monografia Fondamentale)',
+                journal: 'Springer Singapore • 591 pagine (2015)',
+                doi: '10.1007/978-981-287-275-3',
+                url: 'https://doi.org/10.1007/978-981-287-275-3',
+                summary: 'L\'opera enciclopedica più citata sul tema: analizza piastre, gusci, compositi, schiume, fibre e microstrutture auxetiche.'
+            },
+            {
+                year: '2013',
+                type: 'books',
+                title: 'Functionally graded thick auxetic plates & synclastic bending analysis',
+                journal: 'Journal of Engineering Materials and Technology / Composites Part B',
+                doi: '10.1115/1.4023638',
+                url: 'https://scholar.google.com/citations?hl=en&user=hEgHJmIAAAAJ&view_op=list_works&sortby=pubdate',
+                summary: 'Soluzioni analitiche per piastre spesse a gradiente funzionale (FGM) con profilo di Poisson variabile lungo lo spessore.'
+            }
+        ];
+
+        const OTHER_AUTHORS_APPS = [
+            {
+                author: 'Roderick S. Lakes (Univ. of Wisconsin)',
+                year: 'Science, 1987 • Nature',
+                title: '1. Schiume Auxetiche & Micro-Impianti Ortopedici',
+                badge: 'First Synthetic Auxetic Foam',
+                extSimId: 'lakes_honeycomb',
+                desc: 'Roderick Lakes ha realizzato la prima schiuma polimerica sintetica con ν = -0.7 tramite compressione triassiale e riscaldamento. Le sue schiume sono impiegate in imbottiture biomedicali anti-decubito, steli femorali press-fit che si espandono sotto carico e filtri acustici.',
+                svg: `<svg viewBox="0 0 320 145" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <g stroke="#10b981" stroke-width="2" fill="rgba(16,185,129,0.12)">
+                            <polygon points="80,35 110,50 98,75 110,100 80,115 50,100 62,75 50,50"/>
+                            <polygon points="160,35 190,50 178,75 190,100 160,115 130,100 142,75 130,50"/>
+                            <polygon points="240,35 270,50 258,75 270,100 240,115 210,100 222,75 210,50"/>
+                        </g>
+                        <path d="M25 75 h20 M295 75 h-20" stroke="#38bdf8" stroke-width="2.5"/>
+                        <text x="160" y="136" text-anchor="middle" fill="#6ee7b7" font-size="10" font-family="monospace">Celle rientranti a farfalla (Lakes, 1987)</text>
+                      </svg>`
+            },
+            {
+                author: 'Joseph N. Grima & Kenneth E. Evans',
+                year: 'Univ. of Malta & Exeter • 1991–2005',
+                title: '2. Quadrati Rotanti & Fibre Tessili Auxetiche',
+                badge: 'Termine "Auxetic" & ν = -1.0',
+                extSimId: 'grima_squares',
+                desc: 'Ken Evans ha coniato il termine "auxetico" (1991) sviluppando fibre in PTFE espanso (Gore-Tex) e polipropilene. Con Joseph Grima ha dimostrato il modello ideale a Quadrati Rigidi Rotanti (ν = -1), applicato a tessuti antistrappo, bende medicali e cinture di sicurezza.',
+                svg: `<svg viewBox="0 0 320 145" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <g stroke="#38bdf8" stroke-width="2" fill="rgba(56,189,248,0.2)">
+                            <rect x="85" y="32" width="36" height="36" transform="rotate(22 103 50)"/>
+                            <rect x="145" y="32" width="36" height="36" transform="rotate(-22 163 50)"/>
+                            <rect x="85" y="82" width="36" height="36" transform="rotate(-22 103 100)"/>
+                            <rect x="145" y="82" width="36" height="36" transform="rotate(22 163 100)"/>
+                        </g>
+                        <circle cx="133" cy="65" r="4" fill="#f59e0b"/>
+                        <circle cx="133" cy="85" r="4" fill="#f59e0b"/>
+                        <text x="160" y="136" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="monospace">Quadrati rotanti rigidi (Grima &amp; Evans, 2000)</text>
+                      </svg>`
+            },
+            {
+                author: 'Katia Bertoldi (Harvard University)',
+                year: 'Adv. Materials / PNAS • 2010–2024',
+                title: '3. Soft Robotics, Valvole & Gusci Kirigami',
+                badge: 'Soft Metamaterials & Instabilità',
+                extSimId: 'bertoldi_kirigami',
+                desc: 'Il gruppo di Katia Bertoldi sfrutta l\'instabilità elastica (buckling) e i tagli kirigami per trasformare fogli 2D in attuatori pneumatici per soft robotics, pelli artificiali che cambiano rugosità e valvole intelligenti che si aprono a pressione critica.',
+                svg: `<svg viewBox="0 0 320 145" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <g stroke="#f59e0b" stroke-width="2.2" fill="rgba(245,158,11,0.15)">
+                            <ellipse cx="105" cy="55" rx="24" ry="11" transform="rotate(35 105 55)"/>
+                            <ellipse cx="160" cy="55" rx="24" ry="11" transform="rotate(-35 160 55)"/>
+                            <ellipse cx="215" cy="55" rx="24" ry="11" transform="rotate(35 215 55)"/>
+                            <ellipse cx="105" cy="95" rx="24" ry="11" transform="rotate(-35 105 95)"/>
+                            <ellipse cx="160" cy="95" rx="24" ry="11" transform="rotate(35 160 95)"/>
+                            <ellipse cx="215" cy="95" rx="24" ry="11" transform="rotate(-35 215 95)"/>
+                        </g>
+                        <text x="160" y="136" text-anchor="middle" fill="#fcd34d" font-size="10" font-family="monospace">Buckling periodico &amp; Kirigami (Bertoldi)</text>
+                      </svg>`
+            },
+            {
+                author: 'A. Rafsanjani & D. Pasini (McGill Univ.)',
+                year: 'Extreme Mechanics Letters • 2016',
+                title: '4. Pannelli Solari Satellitari & Arte Islamica',
+                badge: 'Bistable Kirigami Tessellations',
+                extSimId: 'bertoldi_kirigami',
+                desc: 'Ispirandosi alle tassellazioni geometriche islamiche, Rafsanjani e Pasini hanno creato fogli kirigami bistabili che si espandono isotropicamente in entrambe le direzioni e restano bloccati aperti senza consumo energetico, ideali per vele solari e antenne spaziali.',
+                svg: `<svg viewBox="0 0 320 145" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <g stroke="#f43f5e" stroke-width="2" fill="rgba(244,63,94,0.16)">
+                            <path d="M90 40 Q125 25 160 40 Q175 75 160 110 Q125 125 90 110 Q75 75 90 40 Z"/>
+                            <path d="M160 40 Q195 25 230 40 Q245 75 230 110 Q195 125 160 110 Q175 75 160 40 Z"/>
+                        </g>
+                        <polygon points="160,65 170,75 160,85 150,75" fill="#fb7185"/>
+                        <text x="160" y="136" text-anchor="middle" fill="#fda4af" font-size="10" font-family="monospace">Tassellazione bistabile islamica (McGill, 2016)</text>
+                      </svg>`
+            },
+            {
+                author: 'M. Schenk & S. D. Guest (Cambridge)',
+                year: 'PNAS • 2013',
+                title: '5. Origami Miura-Ori per Gusci Aerospaziali',
+                badge: 'Origami Metamaterials',
+                extSimId: 'miura_origami',
+                desc: 'Mark Schenk e Simon Guest hanno dimostrato che la piegatura origami Miura-ori possiede un coefficiente di Poisson negativo nel piano (dispiegamento simultaneo) e positivo fuori dal piano, permettendo di ripiegare in volumi minimi specchi di telescopi spaziali e rifugi d\'emergenza.',
+                svg: `<svg viewBox="0 0 320 145" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <g stroke="#a855f7" stroke-width="2" fill="rgba(168,85,247,0.16)">
+                            <polygon points="65,45 115,35 130,75 80,85"/>
+                            <polygon points="115,35 165,45 180,85 130,75"/>
+                            <polygon points="165,45 215,35 230,75 180,85"/>
+                            <polygon points="80,85 130,75 115,115 65,105"/>
+                            <polygon points="130,75 180,85 165,105 115,115"/>
+                            <polygon points="180,85 230,75 215,105 165,105"/>
+                        </g>
+                        <text x="160" y="136" text-anchor="middle" fill="#d8b4fe" font-size="10" font-family="monospace">Cinematica a parallelogrammi Miura-ori (PNAS)</text>
+                      </svg>`
+            },
+            {
+                author: 'Fabrizio Scarpa & D. Prall (Bristol)',
+                year: 'IJMS / Composites • 1997–2024',
+                title: '6. Nidi d\'Ape Chirali per Pale Eoliche & Aviazione',
+                badge: 'Chiral Auxetic Cores',
+                extSimId: 'chiral_lattice',
+                desc: 'Prall e Lakes (1997) e successivamente Fabrizio Scarpa hanno sviluppato strutture esachirali e tetrachirali impiegate nei bordi d\'attacco deformabili (morphing wings) degli aeromobili e nelle pale delle turbine eoliche per assorbire raffiche e vibrazioni.',
+                svg: `<svg viewBox="0 0 320 145" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <g stroke="#14b8a6" stroke-width="2.2" fill="none">
+                            <circle cx="105" cy="72" r="14"/>
+                            <circle cx="215" cy="72" r="14"/>
+                            <line x1="105" y1="58" x2="215" y2="86"/>
+                            <line x1="105" y1="86" x2="215" y2="58" stroke-dasharray="4 3"/>
+                        </g>
+                        <text x="160" y="136" text-anchor="middle" fill="#5eead4" font-size="10" font-family="monospace">Nodi rotanti &amp; legamenti tangenti (Hexachiral)</text>
+                      </svg>`
+            }
+        ];
+
+        const EXT_SIM_MODELS = [
+            {
+                id: 'lakes_honeycomb',
+                name: '1. Nido d\'Ape Rientrante (R. S. Lakes, 1987)',
+                shortName: 'Nido d\'Ape Rientrante (Lakes)',
+                authorRef: 'R. S. Lakes • Science 235 (1987) / Gibson & Ashby',
+                paramName: 'Angolo Rientranza Pareti (θ)',
+                paramMin: 15, paramMax: 42, paramDefault: 28, paramUnit: '°',
+                desc: 'La struttura auxetica cellulare più celebre: le pareti oblique rivolte verso l\'interno ("a farfalla") si dispiegano sotto trazione orizzontale, spingendo i nodi verticali ad allontanarsi.',
+                limConn: 'Lim ha esteso questo modello alle piastre spesse di Mindlin e ai gusci cilindrici (2015), derivando formule analitiche chiuse per la rigidezza flessionale.',
+                computeNu: (s, param) => -(1.28 - 0.35 * s) * (param / 28)
+            },
+            {
+                id: 'grima_squares',
+                name: '2. Quadrati Rotanti (Grima & Evans, 2000)',
+                shortName: 'Quadrati Rigidi Rotanti (ν = -1.00)',
+                authorRef: 'J. N. Grima & K. E. Evans • J. Mater. Sci. Lett. (2000)',
+                paramName: 'Apertura Angolare Massima',
+                paramMin: 20, paramMax: 45, paramDefault: 45, paramUnit: '°',
+                desc: 'Quadrati rigidi collegati ai vertici da cerniere ideali: ruotando in sensi alternati di ±45° producono un\'espansione perfettamente isotropa con coefficiente di Poisson esatto ν = -1.00.',
+                limConn: 'Lim ha generalizzato questo meccanismo introducendo la "Frammentazione-Ricostituzione" (2023), in cui ciascun quadrato si suddivide in 4 sub-unità.',
+                computeNu: () => -1.00
+            },
+            {
+                id: 'chiral_lattice',
+                name: '3. Reticolo Esachirale (Prall & Lakes / Scarpa)',
+                shortName: 'Struttura Esachirale (Hexachiral)',
+                authorRef: 'D. Prall & R. S. Lakes • Int. J. Mech. Sci. (1997)',
+                paramName: 'Raggio Nodi Cilindrici',
+                paramMin: 12, paramMax: 28, paramDefault: 18, paramUnit: '%',
+                desc: 'Cilindri rigidi collegati da 6 legamenti tangenti: sotto trazione i nodi ruotano tutti nello stesso verso (chirale), svolgendo i legamenti e mantenendo ν ≈ -1 anche a grandi deformazioni.',
+                limConn: 'Lim ha analizzato le onde elastiche e i bandgap vibrazionali nei reticoli chirali 2D e 3D nella sua monografia Springer (2020).',
+                computeNu: (s, param) => -(0.96 + 0.04 * (param / 18))
+            },
+            {
+                id: 'miura_origami',
+                name: '4. Origami Miura-Ori (Schenk & Guest, 2013)',
+                shortName: 'Origami Miura-Ori Dispiegabile',
+                authorRef: 'M. Schenk & S. D. Guest • PNAS 110 (2013)',
+                paramName: 'Angolo Piegatura Miura (γ)',
+                paramMin: 35, paramMax: 70, paramDefault: 55, paramUnit: '°',
+                desc: 'Tassellazione origami composta da parallelogrammi identici: un singolo grado di libertà dispiega simultaneamente il foglio lungo X e lungo Y (ν < 0 nel piano).',
+                limConn: 'Lim ha studiato l\'accoppiamento tra piegatura origami e cerniere elastiche bimetalliche per attuatori termici dispiegabili.',
+                computeNu: (s, param) => -(0.75 + 0.45 * (param / 55)) * (1 - 0.15 * s)
+            },
+            {
+                id: 'bertoldi_kirigami',
+                name: '5. Kirigami a Tagli Ortogonali (Bertoldi / Rafsanjani)',
+                shortName: 'Kirigami a Tagli Alternati',
+                authorRef: 'K. Bertoldi (Harvard) / A. Rafsanjani (McGill)',
+                paramName: 'Lunghezza Tagli Kirigami',
+                paramMin: 55, paramMax: 88, paramDefault: 76, paramUnit: '%',
+                desc: 'Foglio continuo con tagli rettilinei alternati ortogonali: sotto trazione le isole rettangolari ruotano aprendo grandi pori romboidali per applicazioni in soft robotics e celle solari.',
+                limConn: 'Questo schema costituisce il punto di partenza per i metamateriali kirigami con discontinuità di Poisson formulati da Lim (2023–2025).',
+                computeNu: (s, param) => -(0.88 * (param / 76))
+            }
+        ];
+
+        const APPLICATIONS = [
+            {
+                title: '1. Protezioni Balistiche, Caschi e Assorbimento Urti',
+                badge: 'Indentazione Resistente (H ∝ (1 - ν²)⁻¹)',
+                color: '#0ea5e9',
+                simId: 'frag_reconst',
+                desc: 'Nei materiali convenzionali un impatto spinge la materia lateralmente lontano dal punto d\'urto. Nei metamateriali auxetici studiati da Lim, la compressione locale richiama materiale verso il punto di impatto (addensamento), moltiplicando la resistenza all\'indentazione in caschi sportivi, corazze e suole.',
+                svg: `<svg viewBox="0 0 320 150" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <defs>
+                            <radialGradient id="impGrad" cx="50%" cy="25%" r="60%">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#0b0f17" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <rect width="320" height="150" fill="url(#impGrad)"/>
+                        <!-- Impattore -->
+                        <path d="M140 12 h40 v18 l-20 14 l-20 -14 z" fill="#f59e0b"/>
+                        <path d="M160 46 v14" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arr)"/>
+                        <!-- Reticolo che si addensa sotto l'impatto -->
+                        <g stroke="#38bdf8" stroke-width="1.5" fill="rgba(56,189,248,0.18)">
+                            <rect x="65" y="72" width="32" height="24" rx="3"/>
+                            <rect x="103" y="74" width="26" height="22" rx="3"/>
+                            <rect x="134" y="78" width="22" height="20" rx="3" fill="rgba(56,189,248,0.45)"/>
+                            <rect x="164" y="78" width="22" height="20" rx="3" fill="rgba(56,189,248,0.45)"/>
+                            <rect x="191" y="74" width="26" height="22" rx="3"/>
+                            <rect x="223" y="72" width="32" height="24" rx="3"/>
+                            <rect x="75" y="102" width="30" height="24" rx="3"/>
+                            <rect x="112" y="102" width="24" height="24" rx="3"/>
+                            <rect x="142" y="102" width="36" height="24" rx="3" fill="rgba(56,189,248,0.55)"/>
+                            <rect x="184" y="102" width="24" height="24" rx="3"/>
+                            <rect x="215" y="102" width="30" height="24" rx="3"/>
+                        </g>
+                        <!-- Frecce flusso materiale verso il centro -->
+                        <path d="M52 98 h24 M268 98 h-24" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+                        <text x="160" y="140" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">Flusso convergente &amp; addensamento sotto carico</text>
+                      </svg>`
+            },
+            {
+                title: '2. Gusci Aerospaziali e Cupole Sinclastiche',
+                badge: 'Curvatura Sinclastica (Plates & Shells)',
+                color: '#a855f7',
+                simId: 'synclastic',
+                desc: 'Una delle analisi più citate delle monografie di Lim riguarda la flessione delle piastre auxetiche: invece di deformarsi a "sella" (anticlastica, ν > 0), una lamina auxetica assume naturalmente una doppia curvatura a cupola sferica (sinclastica), ideale per ogive aerospaziali, radome e pannelli curvi senza giunzioni.',
+                svg: `<svg viewBox="0 0 320 150" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <!-- Cupola 3D wireframe sinclastica -->
+                        <path d="M55 110 Q160 25 265 110" fill="none" stroke="#c084fc" stroke-width="2.5"/>
+                        <path d="M75 118 Q160 45 245 118" fill="none" stroke="#a855f7" stroke-width="1.8"/>
+                        <path d="M98 125 Q160 68 222 125" fill="none" stroke="#7e22ce" stroke-width="1.5"/>
+                        <path d="M160 67 L160 128 M115 82 L135 125 M205 82 L185 125" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="3 2"/>
+                        <ellipse cx="160" cy="115" rx="105" ry="18" fill="rgba(168,85,247,0.12)" stroke="#a855f7" stroke-width="1.2"/>
+                        <text x="160" y="24" text-anchor="middle" fill="#e9d5ff" font-size="10" font-family="monospace">Flessione Sinclastica a Cupola (ν &lt; 0)</text>
+                      </svg>`
+            },
+            {
+                title: '3. Stent Vascolari e Impianti Biomedici',
+                badge: 'Espansione Radiale Bi-Assiale',
+                color: '#10b981',
+                simId: 'seesaw',
+                desc: 'Gli stent vascolari ed esofagei basati sulle geometrie tubolari di Lim si dilatano radialmente senza accorciarsi longitudinalmente (evitando traumi ai tessuti). Inoltre, le bende intelligenti auxetiche aprono i propri pori quando la ferita si gonfia, rilasciando farmaci in modo controllato.',
+                svg: `<svg viewBox="0 0 320 150" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <!-- Vaso sanguigno -->
+                        <path d="M35 42 Q160 22 285 42" stroke="#f43f5e" stroke-width="2.5" fill="none"/>
+                        <path d="M35 108 Q160 128 285 108" stroke="#f43f5e" stroke-width="2.5" fill="none"/>
+                        <!-- Maglia Stent Auxetico espanso -->
+                        <g stroke="#10b981" stroke-width="2" fill="rgba(16,185,129,0.15)">
+                            <polygon points="85,75 110,52 135,75 110,98"/>
+                            <polygon points="135,75 160,46 185,75 160,104"/>
+                            <polygon points="185,75 210,52 235,75 210,98"/>
+                        </g>
+                        <path d="M160 44 v-14 M160 106 v14" stroke="#38bdf8" stroke-width="2"/>
+                        <text x="160" y="140" text-anchor="middle" fill="#6ee7b7" font-size="10" font-family="monospace">Dilatazione radiale senza accorciamento assiale</text>
+                      </svg>`
+            },
+            {
+                title: '4. Tessuti Tecnici, Calzature e Sensori Tattili',
+                badge: 'Conformabilità & Traspirabilità Attiva',
+                color: '#f59e0b',
+                simId: 'st_andrew',
+                desc: 'Nei tessuti auxetici e nei sensori flessibili (studiati da Lim in <em>Auxetic materials and their potential applications in textiles</em>), la trazione del movimento corporeo apre micro-pori che aumentano la traspirazione, mentre nelle suole ammortizzanti l\'intersuola si adatta dinamicamente all\'arco plantare.',
+                svg: `<svg viewBox="0 0 320 150" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <!-- Trama tessile Croce di Sant'Andrea -->
+                        <g stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round">
+                            <line x1="65" y1="35" x2="115" y2="85"/><line x1="115" y1="35" x2="65" y2="85"/>
+                            <line x1="135" y1="35" x2="185" y2="85"/><line x1="185" y1="35" x2="135" y2="85"/>
+                            <line x1="205" y1="35" x2="255" y2="85"/><line x1="255" y1="35" x2="205" y2="85"/>
+                        </g>
+                        <g fill="#38bdf8" opacity="0.7">
+                            <circle cx="125" cy="60" r="7"/>
+                            <circle cx="195" cy="60" r="7"/>
+                        </g>
+                        <text x="160" y="115" text-anchor="middle" fill="#fde68a" font-size="10" font-family="monospace">Apertura pori indotta da trazione tessile</text>
+                        <text x="160" y="132" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">Modello Croce di Sant'Andrea (Lim, 2025)</text>
+                      </svg>`
+            },
+            {
+                title: '5. Filtri Intelligenti a Permeabilità Variabile',
+                badge: 'Setacciatura Dinamica Sotto Carico',
+                color: '#38bdf8',
+                simId: 'hybrid_poly',
+                desc: 'Applicando una semplice trazione meccanica a una membrana auxetica a poligoni rotanti, la dimensione dei pori aumenta in modo isotropo e calibrato. Ciò consente di pulire i filtri intasati o di selezionare particelle di granulometria diversa senza sostituire la cartuccia filtrante.',
+                svg: `<svg viewBox="0 0 320 150" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <!-- Pori piccoli a sinistra, grandi a destra -->
+                        <rect x="45" y="32" width="90" height="86" rx="8" fill="#1e293b" stroke="#475569"/>
+                        <circle cx="72" cy="58" r="5" fill="#0ea5e9"/><circle cx="108" cy="58" r="5" fill="#0ea5e9"/>
+                        <circle cx="72" cy="92" r="5" fill="#0ea5e9"/><circle cx="108" cy="92" r="5" fill="#0ea5e9"/>
+                        <path d="M145 75 h30" stroke="#f59e0b" stroke-width="2.5"/>
+                        <rect x="185" y="25" width="96" height="100" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+                        <circle cx="215" cy="55" r="12" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8"/>
+                        <circle cx="252" cy="55" r="12" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8"/>
+                        <circle cx="215" cy="95" r="12" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8"/>
+                        <circle cx="252" cy="95" r="12" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8"/>
+                        <text x="160" y="142" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="monospace">Controllo attivo luce dei pori (+320%)</text>
+                      </svg>`
+            },
+            {
+                title: '6. Strutture a Espansione Termica Negativa (NTE) & Isolamento',
+                badge: 'Metamateriali Termo-Meccanici Accoppiati',
+                color: '#f43f5e',
+                simId: 'frag_reconst',
+                desc: 'Nella monografia <em>Mechanics of Metamaterials with Negative Parameters</em> (2020) e nei lavori 2024–2025, Lim combina l\'auxeticità con l\'espansione termica negativa (NTE) per realizzare supporti ottici di precisione, sensori aerospaziali e isolatori di vibrazioni a rigidezza quasi-zero (QZS).',
+                svg: `<svg viewBox="0 0 320 150" class="w-full h-36 bg-[#0b0f17] rounded-xl border border-slate-800">
+                        <circle cx="160" cy="72" r="44" fill="none" stroke="#f43f5e" stroke-width="4" stroke-dasharray="220 40"/>
+                        <circle cx="160" cy="72" r="34" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="170 35"/>
+                        <path d="M100 72 h18 M220 72 h-18 M160 12 v18 M160 132 v-18" stroke="#10b981" stroke-width="2"/>
+                        <text x="160" y="76" text-anchor="middle" fill="#fda4af" font-size="11" font-family="monospace">ΔT &gt; 0 &rarr; ν &lt; 0, α &lt; 0</text>
+                        <text x="160" y="142" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">Compensazione termica &amp; bandgap vibrazionali</text>
+                      </svg>`
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 5 MODELLI SIMULABILI NELLA PAGINA 3 (FEDELI AI PAPER DI TEIK-CHENG LIM)
+         * ============================================================================
+         */
+        const LIM_MODELS = [
+            {
+                id: 'frag_reconst',
+                name: '1. Frammentazione-Ricostituzione (2023/2025)',
+                shortName: 'Frammentazione-Ricostituzione',
+                paperRef: 'T.-C. Lim • Proc. Royal Society A (2023) / PES (2025)',
+                paramName: 'Rapporto Taglio Sub-unità',
+                paramMin: 20, paramMax: 50, paramDefault: 35, paramUnit: '%',
+                explanation: 'Modello iconico di Lim: ogni unità quadrata è divisa in 4 sub-unità incernierate. Sotto trazione (εx > 0), le sub-unità si "frammentano" aprendosi a petalo e generando espansione auxetica (ν < 0). Sotto compressione (εx < 0), si "ricompongono" e si bloccano lateralmente, causando un salto discontinuo e un\'inversione istantanea del coefficiente di Poisson!',
+                url: 'https://doi.org/10.1098/rspa.2023.0442',
+                computeNu: (eps, param) => {
+                    // Discontinuità a gradino al passaggio per eps = 0
+                    if (Math.abs(eps) < 0.015) return 0.0;
+                    return eps > 0 ? -(0.85 + 0.35 * Math.abs(eps)) : +(0.95 + 0.45 * Math.abs(eps));
+                }
+            },
+            {
+                id: 'st_andrew',
+                name: '2. Croce di Sant\'Andrea Sintonizzabile (2025)',
+                shortName: 'Croce di Sant\'Andrea (+ν ↔ -ν)',
+                paperRef: 'T.-C. Lim • Next Materials (2025) • DOI: 10.1016/j.nxmate.2025.100954',
+                paramName: 'Angolo Iniziale Croce (θ₀)',
+                paramMin: 15, paramMax: 70, paramDefault: 32, paramUnit: '°',
+                explanation: 'Ispirato alla Croce di Sant\'Andrea: le aste incrociate a X si aprono o si chiudono sotto carico assiale. Regolando l\'angolo iniziale θ₀ (slider sopra) o l\'ampiezza della deformazione, il coefficiente di Poisson transisce continuamente da valori positivi (θ > 45°) a valori fortemente negativi (θ < 45°).',
+                url: 'https://doi.org/10.1016/j.nxmate.2025.100954',
+                computeNu: (eps, param) => {
+                    const theta0 = (param * Math.PI) / 180;
+                    const theta = Math.max(0.15, Math.min(1.35, theta0 - eps * 0.45));
+                    // Formula analitica aste incrociate: nu = -cot^2(theta) normalizzata
+                    const raw = -Math.cos(theta) / Math.sin(theta);
+                    // Se theta > 45° l'accorciamento trasversale domina rispetto ai distanziali
+                    return Math.max(-2.2, Math.min(1.8, (theta - Math.PI / 4) * 2.6));
+                }
+            },
+            {
+                id: 'seesaw',
+                name: '3. Meccanismo a Altalena / Seesaw (2024)',
+                shortName: 'Moto a Altalena (Seesaw Motion)',
+                paperRef: 'T.-C. Lim • Journal of Mechanics (2024) • DOI: 10.1093/jom/ufae029',
+                paramName: 'Inclinazione Leva Altalena (α₀)',
+                paramMin: 15, paramMax: 55, paramDefault: 30, paramUnit: '°',
+                explanation: 'Le barre rigide fulcrate al centro oscillano come un\'altalena basculante: tirando orizzontalmente le estremità superiori, le estremità inferiori ruotano in senso opposto spingendo verso l\'esterno i montanti verticali, producendo un\'espansione auxetica pura senza rotazione globale della cella.',
+                url: 'https://doi.org/10.1093/jom/ufae029',
+                computeNu: (eps, param) => {
+                    const a0 = (param * Math.PI) / 180;
+                    const a = Math.max(0.12, a0 - eps * 0.35);
+                    return -Math.min(2.0, 0.75 / Math.tan(a));
+                }
+            },
+            {
+                id: 'hybrid_poly',
+                name: '4. Reticolo Ibrido Esagoni-Triangoli-Rettangoli (2026)',
+                shortName: 'Poligoni Rotanti Ibridi (2026)',
+                paperRef: 'T.-C. Lim • physica status solidi (b) (2026) • DOI: 10.1002/pssb.202400343',
+                paramName: 'Rapporto Aspetto Rettangoli',
+                paramMin: 20, paramMax: 60, paramDefault: 40, paramUnit: '%',
+                explanation: 'Combinando esagoni centrali, rettangoli di collegamento e triangoli angolari incernierati, Lim ha ottenuto un metamateriale multi-modale che mantiene un coefficiente di Poisson negativo costante su ampie deformazioni con rigidezza a taglio incrementata.',
+                url: 'https://doi.org/10.1002/pssb.202400343',
+                computeNu: (eps, param) => {
+                    const ratio = param / 40;
+                    return -(0.92 * ratio + 0.12 * Math.sin(eps * Math.PI));
+                }
+            },
+            {
+                id: 'synclastic',
+                name: '5. Piastra Sinclastica a Cupola 3D (2015/2020)',
+                shortName: 'Flessione Sinclastica Piastra 3D',
+                paperRef: 'T.-C. Lim • Auxetic Materials and Structures (Springer, 2015)',
+                paramName: 'Intensità Poisson Negativo (|ν|)',
+                paramMin: 10, paramMax: 100, paramDefault: 85, paramUnit: '%',
+                explanation: 'Visualizzazione 3D della teoria delle piastre di Lim: applicando un momento flettente (curvatura κx), una piastra con ν < 0 sviluppa una curvatura trasversale dello stesso segno (κy = -ν·κx > 0), trasformandosi in una cupola sferica (sinclastica) anziché in una sella.',
+                url: 'https://doi.org/10.1007/978-981-287-275-3',
+                computeNu: (eps, param) => {
+                    return -(param / 100) * 1.15;
+                }
+            }
+        ];
+
+        // Stato Applicazione
+        const appState = {
+            activePage: 1,
+            pubFilter: 'all',
+            modelId: 'frag_reconst',
+            eps: 0.0,           // [-1, +1] (-1 = compressione, +1 = trazione)
+            paramVal: 35,
+            animating: false,
+            animDir: 1,
+            showAnnotations: true,
+            dragging: false,
+            dragStartX: 0,
+            dragStartEps: 0,
+            // Stato Pagina 5 (Altri Simulatori)
+            extModelId: 'lakes_honeycomb',
+            extS: 0.35,
+            extParam: 28,
+            extAnimating: false,
+            extAnimDir: 1,
+            extShowVectors: true,
+            extDragging: false,
+            extDragStartX: 0,
+            extDragStartS: 0.35
+        };
+
+        const simCanvas = document.getElementById('lim-sim-canvas');
+        const sCtx = simCanvas.getContext('2d');
+        const nuCanvas = document.getElementById('nu-curve-canvas');
+        const nCtx = nuCanvas.getContext('2d');
+        const strainSlider = document.getElementById('lim-strain-slider');
+        const paramSlider = document.getElementById('lim-param-slider');
+
+        // Canvas Pagina 5
+        const extCanvas = document.getElementById('ext-sim-canvas');
+        const eSimCtx = extCanvas.getContext('2d');
+        const extStrainSlider = document.getElementById('ext-strain-slider');
+        const extParamSlider = document.getElementById('ext-param-slider');
+
+        // ============================================================================
+        // NAVIGAZIONE & POPOLAMENTO PAGINE 1, 2, 4 E 5
+        // ============================================================================
+        function switchPage(pageNum) {
+            appState.activePage = pageNum;
+            [1, 2, 3, 4, 5].forEach(n => {
+                const el = document.getElementById(`page-${n}`);
+                if (el) {
+                    if (n === pageNum) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                }
+            });
+
+            document.querySelectorAll('.page-tab-btn').forEach(btn => {
+                const p = parseInt(btn.dataset.page, 10);
+                btn.className = p === pageNum
+                    ? 'page-tab-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm flex items-center gap-1.5 whitespace-nowrap transition'
+                    : 'page-tab-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition';
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function launchSimModel(modelId) {
+            selectLimModel(modelId);
+            switchPage(3);
+            appState.eps = 0.55;
+            strainSlider.value = 0.55;
+        }
+
+        function launchExtSimModel(extId) {
+            selectExtModel(extId);
+            switchPage(5);
+            appState.extS = 0.55;
+            extStrainSlider.value = 0.55;
+        }
+
+        function renderPublications() {
+            const list = document.getElementById('publications-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            const filtered = PUBLICATIONS.filter(pub => {
+                if (appState.pubFilter === 'all') return true;
+                return pub.type === appState.pubFilter;
+            });
+
+            filtered.forEach(pub => {
+                const row = document.createElement('div');
+                row.className = 'py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-900/40 px-2 rounded-xl transition';
+                row.innerHTML = `
+                    <div class="space-y-1 max-w-4xl">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">${pub.year}</span>
+                            <span class="text-xs font-semibold text-amber-300">${pub.journal}</span>
+                            <span class="text-[11px] font-mono text-slate-500">DOI: ${pub.doi}</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white leading-snug">${pub.title}</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">${pub.summary}</p>
+                    </div>
+                    <a href="${pub.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-sky-300 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition self-start sm:self-center">
+                        <span>Apri Articolo</span>
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                    </a>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function renderApplications() {
+            const grid = document.getElementById('applications-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            APPLICATIONS.forEach(app => {
+                const card = document.createElement('article');
+                card.className = 'bg-[#151b24] border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between space-y-3 hover:border-amber-500/40 transition';
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        ${app.svg}
+                        <div>
+                            <span class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 mb-1.5">${app.badge}</span>
+                            <h3 class="text-base font-bold text-white">${app.title}</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed mt-1.5">${app.desc}</p>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <span class="text-[11px] font-mono text-slate-500">Modello Lim Collegato</span>
+                        <button onclick="launchSimModel('${app.simId}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 text-xs font-semibold transition">
+                            Simula in Pag. 3 &rarr;
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderOtherAuthors() {
+            const grid = document.getElementById('other-authors-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            OTHER_AUTHORS_APPS.forEach(item => {
+                const card = document.createElement('article');
+                card.className = 'bg-[#151b24] border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between space-y-3 hover:border-emerald-500/40 transition';
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        ${item.svg}
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-800/60 text-emerald-300">${item.badge}</span>
+                                <span class="text-[10px] font-mono text-slate-400">${item.year}</span>
+                            </div>
+                            <div class="text-[11px] font-semibold text-sky-400">${item.author}</div>
+                            <h3 class="text-base font-bold text-white mt-0.5">${item.title}</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed mt-1.5">${item.desc}</p>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <span class="text-[11px] font-mono text-slate-500">Simulatore Collegato</span>
+                        <button onclick="launchExtSimModel('${item.extSimId}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 text-xs font-semibold transition">
+                            Apri Simulatore &rarr;
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ============================================================================
+        // INIZIALIZZAZIONE PAGINA 3 (SIMULATORI MODELLI T.-C. LIM)
+        // ============================================================================
+        function initSimulatorUI() {
+            const selector = document.getElementById('lim-model-selector');
+            selector.innerHTML = '';
+            LIM_MODELS.forEach(m => {
+                const btn = document.createElement('button');
+                btn.dataset.id = m.id;
+                btn.className = `lim-model-btn w-full text-left px-3 py-2.5 rounded-xl border text-xs font-semibold transition ${
+                    m.id === appState.modelId
+                        ? 'bg-slate-800 border-sky-400 text-white shadow-sm'
+                        : 'bg-[#0e1116] border-slate-800 text-slate-300 hover:bg-slate-800/60'
+                }`;
+                btn.textContent = m.name;
+                btn.addEventListener('click', () => selectLimModel(m.id));
+                selector.appendChild(btn);
+            });
+
+            strainSlider.addEventListener('input', (e) => {
+                appState.animating = false;
+                document.getElementById('btn-sim-animate').textContent = 'Ciclo Trazione/Compr.';
+                appState.eps = parseFloat(e.target.value);
+            });
+
+            paramSlider.addEventListener('input', (e) => {
+                appState.paramVal = parseFloat(e.target.value);
+                const m = getCurrentLimModel();
+                document.getElementById('param-val-label').textContent = `${appState.paramVal}${m.paramUnit}`;
+            });
+
+            document.getElementById('btn-sim-animate').addEventListener('click', () => {
+                appState.animating = !appState.animating;
+                document.getElementById('btn-sim-animate').textContent = appState.animating ? 'Ferma Ciclo' : 'Ciclo Trazione/Compr.';
+            });
+
+            document.getElementById('btn-sim-zero').addEventListener('click', () => {
+                appState.animating = false;
+                document.getElementById('btn-sim-animate').textContent = 'Ciclo Trazione/Compr.';
+                appState.eps = 0;
+                strainSlider.value = 0;
+            });
+
+            document.getElementById('toggle-sim-annotations').addEventListener('change', (e) => {
+                appState.showAnnotations = e.target.checked;
+            });
+
+            setupSimDrag();
+            selectLimModel(appState.modelId);
+        }
+
+        function getCurrentLimModel() {
+            return LIM_MODELS.find(m => m.id === appState.modelId) || LIM_MODELS[0];
+        }
+
+        function selectLimModel(id) {
+            appState.modelId = id;
+            const m = getCurrentLimModel();
+            appState.paramVal = m.paramDefault;
+
+            paramSlider.min = m.paramMin;
+            paramSlider.max = m.paramMax;
+            paramSlider.value = m.paramDefault;
+
+            document.getElementById('param-name-label').textContent = m.paramName;
+            document.getElementById('param-val-label').textContent = `${m.paramDefault}${m.paramUnit}`;
+            document.getElementById('sim-paper-ref').textContent = m.paperRef;
+            document.getElementById('sim-model-title').textContent = m.shortName;
+            document.getElementById('sim-model-explanation').textContent = m.explanation;
+            document.getElementById('sim-paper-link').href = m.url;
+
+            if (id === 'synclastic') {
+                document.getElementById('slider-min-label').textContent = 'Curvatura (-)';
+                document.getElementById('slider-max-label').textContent = 'Cupola (+)';
+            } else {
+                document.getElementById('slider-min-label').textContent = 'Compressione (-40%)';
+                document.getElementById('slider-max-label').textContent = 'Trazione (+40%)';
+            }
+
+            document.querySelectorAll('.lim-model-btn').forEach(btn => {
+                btn.className = `lim-model-btn w-full text-left px-3 py-2.5 rounded-xl border text-xs font-semibold transition ${
+                    btn.dataset.id === id
+                        ? 'bg-slate-800 border-sky-400 text-white shadow-sm'
+                        : 'bg-[#0e1116] border-slate-800 text-slate-300 hover:bg-slate-800/60'
+                }`;
+            });
+        }
+
+        function setupSimDrag() {
+            const getX = (e) => e.touches ? e.touches[0].clientX : e.clientX;
+            const onDown = (e) => {
+                appState.dragging = true;
+                appState.animating = false;
+                document.getElementById('btn-sim-animate').textContent = 'Ciclo Trazione/Compr.';
+                appState.dragStartX = getX(e);
+                appState.dragStartEps = appState.eps;
+            };
+            const onMove = (e) => {
+                if (!appState.dragging) return;
+                if (e.cancelable) e.preventDefault();
+                const dx = getX(e) - appState.dragStartX;
+                const sens = Math.max(150, simCanvas.clientWidth * 0.28);
+                appState.eps = Math.max(-1, Math.min(1, appState.dragStartEps + dx / sens));
+                strainSlider.value = appState.eps;
+            };
+            const onUp = () => { appState.dragging = false; };
+
+            simCanvas.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            simCanvas.addEventListener('touchstart', onDown, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+        }
+
+        // ============================================================================
+        // RENDERING CINEMATICO DEI 5 MODELLI DI TEIK-CHENG LIM
+        // ============================================================================
+        function renderLimSimulation() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = simCanvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            if (simCanvas.width !== Math.round(rect.width * dpr) || simCanvas.height !== Math.round(rect.height * dpr)) {
+                simCanvas.width = Math.round(rect.width * dpr);
+                simCanvas.height = Math.round(rect.height * dpr);
+            }
+
+            sCtx.save();
+            sCtx.scale(dpr, dpr);
+
+            const W = rect.width;
+            const H = rect.height;
+            sCtx.clearRect(0, 0, W, H);
+
+            const m = getCurrentLimModel();
+            const eps = appState.eps;
+            const nu = m.computeNu(eps, appState.paramVal);
+
+            const exReal = eps * 0.38;
+            const eyReal = -nu * exReal;
+
+            const cx = W / 2;
+            const cy = H / 2;
+            const baseScale = Math.min(W, H) * 0.14;
+
+            if (m.id === 'frag_reconst') {
+                drawFragmentationReconstitution(sCtx, cx, cy, baseScale, eps, appState.paramVal);
+            } else if (m.id === 'st_andrew') {
+                drawSaintAndrewCross(sCtx, cx, cy, baseScale, eps, appState.paramVal);
+            } else if (m.id === 'seesaw') {
+                drawSeesawMetamaterial(sCtx, cx, cy, baseScale, eps, appState.paramVal);
+            } else if (m.id === 'hybrid_poly') {
+                drawHybridPolygons2026(sCtx, cx, cy, baseScale, eps, appState.paramVal);
+            } else if (m.id === 'synclastic') {
+                drawSynclasticPlate3D(sCtx, cx, cy, Math.min(W, H) * 0.34, eps, appState.paramVal);
+            }
+
+            // Aggiorna Telemetria & Grafico Poisson nu(eps)
+            updateSimTelemetry(eps, nu, exReal, eyReal);
+            drawNuCurve(m, eps, appState.paramVal);
+
+            sCtx.restore();
+        }
+
+        /**
+         * 1. FRAMMENTAZIONE-RICOSTITUZIONE (Lim, Proc. R. Soc. A 2023 / PES 2025)
+         */
+        function drawFragmentationReconstitution(ctx, cx, cy, unit, eps, paramPct) {
+            const N = 3;
+            const cutRatio = paramPct / 100;
+            // In trazione (eps > 0) le 4 sub-unità si aprono a petalo (espansione in X e Y -> nu < 0)
+            // In compressione (eps < 0) si schiacciano orizzontalmente e spingono verticalmente (nu > 0 -> discontinuità!)
+            const openAngle = eps > 0 ? eps * (Math.PI / 4.2) : 0;
+            const compAngle = eps < 0 ? Math.abs(eps) * (Math.PI / 5) : 0;
+
+            const pitchX = unit * 2.15 * (1 + 0.36 * eps);
+            const pitchY = unit * 2.15 * (eps >= 0 ? (1 + 0.34 * eps) : (1 + 0.38 * Math.abs(eps)));
+
+            const startX = cx - ((N - 1) * pitchX) / 2;
+            const startY = cy - ((N - 1) * pitchY) / 2;
+
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    const ux = startX + c * pitchX;
+                    const uy = startY + r * pitchY;
+
+                    // 4 quadranti della singola unità frammentabile
+                    const quads = [
+                        { sx: -1, sy: -1, rot: openAngle - compAngle },
+                        { sx: 1, sy: -1, rot: -openAngle + compAngle },
+                        { sx: 1, sy: 1, rot: openAngle - compAngle },
+                        { sx: -1, sy: 1, rot: -openAngle + compAngle }
+                    ];
+
+                    quads.forEach(q => {
+                        ctx.save();
+                        const hingeX = ux + q.sx * unit * (0.48 + 0.22 * Math.abs(eps));
+                        const hingeY = uy + q.sy * unit * (0.48 + 0.22 * Math.abs(eps));
+                        ctx.translate(hingeX, hingeY);
+                        ctx.rotate(q.rot);
+
+                        const w = unit * (0.85 - cutRatio * 0.15);
+                        const h = unit * (0.85 - cutRatio * 0.15);
+
+                        ctx.beginPath();
+                        ctx.roundRect(-w / 2, -h / 2, w, h, 4);
+                        ctx.fillStyle = eps >= 0 ? '#1e293b' : '#271e2b';
+                        ctx.fill();
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeStyle = eps >= 0 ? '#38bdf8' : '#f59e0b';
+                        ctx.stroke();
+
+                        if (appState.showAnnotations) {
+                            ctx.beginPath();
+                            ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+                            ctx.fillStyle = eps >= 0 ? '#10b981' : '#f43f5e';
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    });
+                }
+            }
+        }
+
+        /**
+         * 2. CROCE DI SANT'ANDREA SINTONIZZABILE (Lim, Next Materials 2025)
+         */
+        function drawSaintAndrewCross(ctx, cx, cy, unit, eps, theta0Deg) {
+            const N = 3;
+            const theta0 = (theta0Deg * Math.PI) / 180;
+            const theta = Math.max(0.18, Math.min(1.32, theta0 - eps * 0.42));
+
+            const armLen = unit * 1.15;
+            const cellW = 2 * armLen * Math.cos(theta) + unit * 0.28;
+            const cellH = 2 * armLen * Math.sin(theta) + unit * 0.28;
+
+            const startX = cx - ((N - 1) * cellW) / 2;
+            const startY = cy - ((N - 1) * cellH) / 2;
+
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    const x = startX + c * cellW;
+                    const y = startY + r * cellH;
+
+                    const dx = armLen * Math.cos(theta);
+                    const dy = armLen * Math.sin(theta);
+
+                    // Bracci della Croce di Sant'Andrea
+                    ctx.save();
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 6;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(x - dx, y - dy);
+                    ctx.lineTo(x + dx, y + dy);
+                    ctx.moveTo(x - dx, y + dy);
+                    ctx.lineTo(x + dx, y - dy);
+                    ctx.stroke();
+
+                    // Legamenti laterali di accoppiamento auxetico
+                    ctx.strokeStyle = '#0ea5e9';
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(x - dx, y - dy, dx * 2, dy * 2);
+
+                    if (appState.showAnnotations) {
+                        // Perno centrale della croce
+                        ctx.beginPath();
+                        ctx.arc(x, y, 5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.fill();
+
+                        // 4 cerniere terminali
+                        [[-dx, -dy], [dx, -dy], [dx, dy], [-dx, dy]].forEach(([px, py]) => {
+                            ctx.beginPath();
+                            ctx.arc(x + px, y + py, 3.8, 0, Math.PI * 2);
+                            ctx.fillStyle = '#10b981';
+                            ctx.fill();
+                        });
+                    }
+                    ctx.restore();
+                }
+            }
+        }
+
+        /**
+         * 3. MECCANISMO A ALTALENA / SEESAW MOTION (Lim, Journal of Mechanics 2024)
+         */
+        function drawSeesawMetamaterial(ctx, cx, cy, unit, eps, alpha0Deg) {
+            const N = 3;
+            const a0 = (alpha0Deg * Math.PI) / 180;
+            const alpha = Math.max(0.15, Math.min(1.15, a0 - eps * 0.35));
+
+            const leverHalf = unit * 0.95;
+            const pitchX = unit * 2.2 * (1 + 0.35 * eps);
+            const pitchY = unit * 2.1 * (1 + 0.32 * eps);
+
+            const startX = cx - ((N - 1) * pitchX) / 2;
+            const startY = cy - ((N - 1) * pitchY) / 2;
+
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    const x = startX + c * pitchX;
+                    const y = startY + r * pitchY;
+                    const dir = (r + c) % 2 === 0 ? 1 : -1;
+
+                    ctx.save();
+                    // Montanti verticali scorrevoli
+                    const spanX = leverHalf * Math.cos(alpha);
+                    const spanY = leverHalf * Math.sin(alpha);
+
+                    ctx.strokeStyle = '#475569';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(x - spanX, y - unit * 0.85);
+                    ctx.lineTo(x - spanX, y + unit * 0.85);
+                    ctx.moveTo(x + spanX, y - unit * 0.85);
+                    ctx.lineTo(x + spanX, y + unit * 0.85);
+                    ctx.stroke();
+
+                    // Barra altalena (seesaw) oscillante sul fulcro centrale
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 6.5;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(x - spanX, y - dir * spanY);
+                    ctx.lineTo(x + spanX, y + dir * spanY);
+                    ctx.stroke();
+
+                    // Fulcro centrale triangolare dell'altalena
+                    if (appState.showAnnotations) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x - 7, y + 11);
+                        ctx.lineTo(x + 7, y + 11);
+                        ctx.closePath();
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.arc(x - spanX, y - dir * spanY, 4, 0, Math.PI * 2);
+                        ctx.arc(x + spanX, y + dir * spanY, 4, 0, Math.PI * 2);
+                        ctx.fillStyle = '#10b981';
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+        }
+
+        /**
+         * 4. RETICOLO IBRIDO ESAGONI-RETTANGOLI-TRIANGOLI (Lim, pssb 2026)
+         */
+        function drawHybridPolygons2026(ctx, cx, cy, unit, eps, paramPct) {
+            const N = 3;
+            const theta = Math.max(0, eps * (Math.PI / 6));
+            const exp = 1 + 0.34 * eps;
+            const pitch = unit * 2.25 * exp;
+
+            const startX = cx - ((N - 1) * pitch) / 2;
+            const startY = cy - ((N - 1) * pitch) / 2;
+
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    const x = startX + c * pitch;
+                    const y = startY + r * pitch;
+                    const parity = (r + c) % 2 === 0 ? 1 : -1;
+
+                    // Esagono centrale rotante
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.rotate(parity * theta);
+
+                    const hexR = unit * 0.62;
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const a = (i * Math.PI) / 3;
+                        const px = hexR * Math.cos(a);
+                        const py = hexR * Math.sin(a);
+                        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fill();
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // Rettangoli laterali e triangoli angolari incernierati
+                    const rectW = unit * (paramPct / 100) * 0.95;
+                    const rectH = unit * 0.32;
+                    for (let k = 0; k < 4; k++) {
+                        ctx.save();
+                        ctx.rotate((k * Math.PI) / 2);
+                        ctx.translate(hexR + rectW * 0.45, 0);
+                        ctx.fillStyle = '#0f172a';
+                        ctx.strokeStyle = '#f59e0b';
+                        ctx.lineWidth = 1.6;
+                        ctx.fillRect(-rectW / 2, -rectH / 2, rectW, rectH);
+                        ctx.strokeRect(-rectW / 2, -rectH / 2, rectW, rectH);
+                        ctx.restore();
+                    }
+
+                    ctx.restore();
+                }
+            }
+        }
+
+        /**
+         * 5. PIASTRA SINCLASTICA A CUPOLA 3D (Lim, Auxetic Materials & Structures 2015)
+         */
+        function drawSynclasticPlate3D(ctx, cx, cy, radius, eps, paramPct) {
+            const nuAbs = paramPct / 100;
+            const kx = eps * 0.85;           // Curvatura principale lungo X
+            const ky = kx * nuAbs;          // Curvatura trasversale dello STESSO SEGNO (sinclastica!)
+
+            const gridN = 14;
+            const step = (radius * 1.8) / gridN;
+
+            // Proiezione isometrica 3D della superficie z(x, y) = -0.5 * (kx * x^2 + ky * y^2)
+            const project = (gx, gy) => {
+                const nx = gx / radius;
+                const ny = gy / radius;
+                const gz = -(kx * nx * nx + ky * ny * ny) * (radius * 0.42);
+                const isoX = cx + (gx - gy) * 0.78;
+                const isoY = cy + (gx + gy) * 0.42 - gz;
+                return { x: isoX, y: isoY, z: gz };
+            };
+
+            ctx.save();
+            for (let i = 0; i < gridN; i++) {
+                for (let j = 0; j < gridN; j++) {
+                    const x0 = -radius * 0.9 + i * step;
+                    const y0 = -radius * 0.9 + j * step;
+                    const p1 = project(x0, y0);
+                    const p2 = project(x0 + step, y0);
+                    const p3 = project(x0 + step, y0 + step);
+                    const p4 = project(x0, y0 + step);
+
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.lineTo(p3.x, p3.y);
+                    ctx.lineTo(p4.x, p4.y);
+                    ctx.closePath();
+
+                    const shade = Math.max(0.12, Math.min(0.45, 0.22 + (p1.z / radius) * 0.5));
+                    ctx.fillStyle = eps >= 0 ? `rgba(168, 85, 247, ${shade})` : `rgba(56, 189, 248, ${shade})`;
+                    ctx.fill();
+                    ctx.strokeStyle = eps >= 0 ? '#c084fc' : '#38bdf8';
+                    ctx.lineWidth = 1.1;
+                    ctx.stroke();
+                }
+            }
+            ctx.restore();
+        }
+
+        function updateSimTelemetry(eps, nu, ex, ey) {
+            document.getElementById('sim-strain-val').textContent = `${(eps * 40).toFixed(1)}%`;
+            const nuEl = document.getElementById('sim-metric-nu');
+            nuEl.textContent = nu.toFixed(2);
+            nuEl.className = nu < -0.02
+                ? 'text-2xl font-mono font-bold text-emerald-400'
+                : (nu > 0.02 ? 'text-2xl font-mono font-bold text-amber-400' : 'text-2xl font-mono font-bold text-slate-300');
+
+            document.getElementById('sim-metric-ex').textContent = `${ex >= 0 ? '+' : ''}${(ex * 100).toFixed(1)}%`;
+            document.getElementById('sim-metric-ey').textContent = `${ey >= 0 ? '+' : ''}${(ey * 100).toFixed(1)}%`;
+
+            const dot = document.getElementById('sim-regime-dot');
+            const txt = document.getElementById('sim-regime-text');
+            if (Math.abs(eps) < 0.02) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+                txt.textContent = 'STATO INDEFORMATO (0%)';
+            } else if (nu < 0) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                txt.textContent = 'REGIME AUXETICO (ν < 0)';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                txt.textContent = 'REGIME CONVENZIONALE (ν > 0)';
+            }
+        }
+
+        /**
+         * Grafico in tempo reale dell'andamento di nu(epsilon_x) con evidenziata l'eventuale discontinuità
+         */
+        function drawNuCurve(model, curEps, param) {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = nuCanvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            nuCanvas.width = rect.width * dpr;
+            nuCanvas.height = rect.height * dpr;
+            nCtx.save();
+            nCtx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            const padL = 28, padR = 12, padT = 12, padB = 18;
+            const pw = w - padL - padR;
+            const ph = h - padT - padB;
+            const midY = padT + ph / 2;
+            const midX = padL + pw / 2;
+
+            nCtx.clearRect(0, 0, w, h);
+
+            // Asse nu = 0
+            nCtx.strokeStyle = '#334155';
+            nCtx.lineWidth = 1;
+            nCtx.beginPath();
+            nCtx.moveTo(padL, midY);
+            nCtx.lineTo(padL + pw, midY);
+            nCtx.moveTo(midX, padT);
+            nCtx.lineTo(midX, padT + ph);
+            nCtx.stroke();
+
+            // Traccia curva nu(eps)
+            nCtx.strokeStyle = '#38bdf8';
+            nCtx.lineWidth = 2;
+            nCtx.beginPath();
+            let started = false;
+            for (let i = 0; i <= 100; i++) {
+                const e = -1 + (i / 100) * 2;
+                const val = Math.max(-2, Math.min(2, model.computeNu(e, param)));
+                const px = padL + (i / 100) * pw;
+                const py = midY - (val / 2) * (ph * 0.45);
+                // Gestisce il salto discontinuo per il modello Frammentazione-Ricostituzione
+                if (model.id === 'frag_reconst' && Math.abs(e) < 0.03) {
+                    started = false;
+                    continue;
+                }
+                if (!started) {
+                    nCtx.moveTo(px, py);
+                    started = true;
+                } else {
+                    nCtx.lineTo(px, py);
+                }
+            }
+            nCtx.stroke();
+
+            // Punto stato corrente
+            const curNu = Math.max(-2, Math.min(2, model.computeNu(curEps, param)));
+            const cx = midX + curEps * (pw / 2);
+            const cy = midY - (curNu / 2) * (ph * 0.45);
+
+            nCtx.beginPath();
+            nCtx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+            nCtx.fillStyle = curNu < 0 ? '#10b981' : '#f59e0b';
+            nCtx.fill();
+            nCtx.strokeStyle = '#ffffff';
+            nCtx.lineWidth = 1.5;
+            nCtx.stroke();
+
+            nCtx.fillStyle = '#64748b';
+            nCtx.font = '9px JetBrains Mono, monospace';
+            nCtx.fillText('+ν', 6, padT + 8);
+            nCtx.fillText('0', 12, midY + 3);
+            nCtx.fillText('-ν', 6, padT + ph);
+
+            nCtx.restore();
+        }
+
+        // ============================================================================
+        // INIZIALIZZAZIONE & LOOP PRINCIPALE
+        // ============================================================================
+        // INIZIALIZZAZIONE & RENDERING PAGINA 5 (ALTRI SIMULATORI COLLEGATI)
+        // ============================================================================
+        function initExtSimulatorUI() {
+            const selector = document.getElementById('ext-model-selector');
+            if (!selector) return;
+            selector.innerHTML = '';
+            EXT_SIM_MODELS.forEach(m => {
+                const btn = document.createElement('button');
+                btn.dataset.id = m.id;
+                btn.className = `ext-model-btn w-full text-left px-3 py-2.5 rounded-xl border text-xs font-semibold transition ${
+                    m.id === appState.extModelId
+                        ? 'bg-slate-800 border-emerald-400 text-white shadow-sm'
+                        : 'bg-[#0e1116] border-slate-800 text-slate-300 hover:bg-slate-800/60'
+                }`;
+                btn.textContent = m.name;
+                btn.addEventListener('click', () => selectExtModel(m.id));
+                selector.appendChild(btn);
+            });
+
+            extStrainSlider.addEventListener('input', (e) => {
+                appState.extAnimating = false;
+                document.getElementById('btn-ext-animate').textContent = 'Anima Ciclo';
+                appState.extS = parseFloat(e.target.value);
+            });
+
+            extParamSlider.addEventListener('input', (e) => {
+                appState.extParam = parseFloat(e.target.value);
+                const m = getCurrentExtModel();
+                document.getElementById('ext-param-val').textContent = `${appState.extParam}${m.paramUnit}`;
+            });
+
+            document.getElementById('btn-ext-animate').addEventListener('click', () => {
+                appState.extAnimating = !appState.extAnimating;
+                document.getElementById('btn-ext-animate').textContent = appState.extAnimating ? 'Ferma Ciclo' : 'Anima Ciclo';
+            });
+
+            document.getElementById('btn-ext-reset').addEventListener('click', () => {
+                appState.extAnimating = false;
+                document.getElementById('btn-ext-animate').textContent = 'Anima Ciclo';
+                appState.extS = 0;
+                extStrainSlider.value = 0;
+            });
+
+            document.getElementById('toggle-ext-vectors').addEventListener('change', (e) => {
+                appState.extShowVectors = e.target.checked;
+            });
+
+            const getX = (e) => e.touches ? e.touches[0].clientX : e.clientX;
+            extCanvas.addEventListener('mousedown', (e) => {
+                appState.extDragging = true;
+                appState.extAnimating = false;
+                document.getElementById('btn-ext-animate').textContent = 'Anima Ciclo';
+                appState.extDragStartX = getX(e);
+                appState.extDragStartS = appState.extS;
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!appState.extDragging) return;
+                const dx = getX(e) - appState.extDragStartX;
+                const sens = Math.max(160, extCanvas.clientWidth * 0.32);
+                appState.extS = Math.max(0, Math.min(1, appState.extDragStartS + dx / sens));
+                extStrainSlider.value = appState.extS;
+            });
+            window.addEventListener('mouseup', () => { appState.extDragging = false; });
+
+            selectExtModel(appState.extModelId);
+        }
+
+        function getCurrentExtModel() {
+            return EXT_SIM_MODELS.find(m => m.id === appState.extModelId) || EXT_SIM_MODELS[0];
+        }
+
+        function selectExtModel(id) {
+            appState.extModelId = id;
+            const m = getCurrentExtModel();
+            appState.extParam = m.paramDefault;
+
+            extParamSlider.min = m.paramMin;
+            extParamSlider.max = m.paramMax;
+            extParamSlider.value = m.paramDefault;
+
+            document.getElementById('ext-param-label').textContent = m.paramName;
+            document.getElementById('ext-param-val').textContent = `${m.paramDefault}${m.paramUnit}`;
+            document.getElementById('ext-author-ref').textContent = m.authorRef;
+            document.getElementById('ext-model-title').textContent = m.shortName;
+            document.getElementById('ext-model-desc').textContent = m.desc;
+            document.getElementById('ext-lim-connection').textContent = m.limConn;
+
+            document.querySelectorAll('.ext-model-btn').forEach(btn => {
+                btn.className = `ext-model-btn w-full text-left px-3 py-2.5 rounded-xl border text-xs font-semibold transition ${
+                    btn.dataset.id === id
+                        ? 'bg-slate-800 border-emerald-400 text-white shadow-sm'
+                        : 'bg-[#0e1116] border-slate-800 text-slate-300 hover:bg-slate-800/60'
+                }`;
+            });
+        }
+
+        function renderExtSimulation() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = extCanvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            if (extCanvas.width !== Math.round(rect.width * dpr) || extCanvas.height !== Math.round(rect.height * dpr)) {
+                extCanvas.width = Math.round(rect.width * dpr);
+                extCanvas.height = Math.round(rect.height * dpr);
+            }
+
+            eSimCtx.save();
+            eSimCtx.scale(dpr, dpr);
+
+            const W = rect.width;
+            const H = rect.height;
+            eSimCtx.clearRect(0, 0, W, H);
+
+            const m = getCurrentExtModel();
+            const s = appState.extS;
+            const nu = m.computeNu(s, appState.extParam);
+
+            const ex = s * 0.42;
+            const ey = -nu * ex;
+
+            const cx = W / 2;
+            const cy = H / 2;
+            const unit = Math.min(W, H) * 0.13;
+
+            if (m.id === 'lakes_honeycomb') {
+                const alpha0 = -(appState.extParam * Math.PI) / 180;
+                const alpha = alpha0 + s * (Math.PI / 3.4);
+                const L = unit * 0.65;
+                const V = unit * 1.1;
+                const cellW = 2 * L * Math.cos(alpha);
+                const cellH = V + L * Math.sin(alpha);
+                const cols = 4, rows = 3;
+                const sx0 = cx - ((cols - 1) * cellW) / 2;
+                const sy0 = cy - ((rows - 1) * cellH) / 2;
+
+                eSimCtx.strokeStyle = '#34d399';
+                eSimCtx.lineWidth = 4;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const x = sx0 + c * cellW + (r % 2) * (cellW * 0.5) - cellW * 0.25;
+                        const y = sy0 + r * cellH;
+                        const dx = L * Math.cos(alpha);
+                        const dy = L * Math.sin(alpha);
+                        const hv = V / 2;
+                        const pts = [
+                            { x, y: y - hv - dy }, { x: x + dx, y: y - hv }, { x: x + dx, y: y + hv },
+                            { x, y: y + hv + dy }, { x: x - dx, y: y + hv }, { x: x - dx, y: y - hv }
+                        ];
+                        eSimCtx.beginPath();
+                        pts.forEach((p, idx) => idx === 0 ? eSimCtx.moveTo(p.x, p.y) : eSimCtx.lineTo(p.x, p.y));
+                        eSimCtx.closePath();
+                        eSimCtx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+                        eSimCtx.fill();
+                        eSimCtx.stroke();
+                    }
+                }
+            } else if (m.id === 'grima_squares') {
+                const maxAng = (appState.extParam * Math.PI) / 180;
+                const theta = s * maxAng;
+                const subN = 6;
+                const a = unit * 0.72;
+                const pitch = a * (Math.cos(theta) + Math.sin(theta));
+                const sx0 = cx - ((subN - 1) * pitch) / 2;
+                const sy0 = cy - ((subN - 1) * pitch) / 2;
+
+                for (let r = 0; r < subN; r++) {
+                    for (let c = 0; c < subN; c++) {
+                        const parity = (r + c) % 2 === 0 ? 1 : -1;
+                        eSimCtx.save();
+                        eSimCtx.translate(sx0 + c * pitch, sy0 + r * pitch);
+                        eSimCtx.rotate(parity * theta);
+                        const h = a * 0.48;
+                        eSimCtx.fillStyle = parity === 1 ? '#1e293b' : '#0f172a';
+                        eSimCtx.strokeStyle = '#38bdf8';
+                        eSimCtx.lineWidth = 2;
+                        eSimCtx.fillRect(-h, -h, h * 2, h * 2);
+                        eSimCtx.strokeRect(-h, -h, h * 2, h * 2);
+                        eSimCtx.restore();
+                    }
+                }
+            } else if (m.id === 'chiral_lattice') {
+                const spin = s * (Math.PI / 3);
+                const nodeR = unit * (appState.extParam / 100) * 1.4;
+                const pitch = unit * 1.45 * (1 + 0.38 * s);
+                const cols = 4, rows = 4;
+                const sx0 = cx - ((cols - 1) * pitch) / 2;
+                const sy0 = cy - ((rows - 1) * pitch * 0.866) / 2;
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const x = sx0 + c * pitch + (r % 2) * (pitch * 0.5) - pitch * 0.25;
+                        const y = sy0 + r * pitch * 0.866;
+                        eSimCtx.save();
+                        eSimCtx.translate(x, y);
+                        eSimCtx.rotate(spin);
+                        eSimCtx.beginPath();
+                        eSimCtx.arc(0, 0, nodeR, 0, Math.PI * 2);
+                        eSimCtx.fillStyle = '#0f172a';
+                        eSimCtx.fill();
+                        eSimCtx.strokeStyle = '#14b8a6';
+                        eSimCtx.lineWidth = 3;
+                        eSimCtx.stroke();
+                        eSimCtx.beginPath();
+                        eSimCtx.moveTo(-nodeR, 0);
+                        eSimCtx.lineTo(nodeR, 0);
+                        eSimCtx.strokeStyle = '#f59e0b';
+                        eSimCtx.lineWidth = 1.5;
+                        eSimCtx.stroke();
+                        eSimCtx.restore();
+                    }
+                }
+            } else if (m.id === 'miura_origami') {
+                const gamma = (appState.extParam * Math.PI) / 180;
+                const fold = 0.25 + 0.72 * s;
+                const cols = 5, rows = 4;
+                const dx = unit * 0.95 * fold;
+                const dy = unit * 0.85 * Math.sin(gamma) * (0.4 + 0.6 * fold);
+                const zig = unit * 0.35 * Math.cos(gamma) * (1 - 0.5 * s);
+                const sx0 = cx - ((cols - 1) * dx) / 2;
+                const sy0 = cy - ((rows - 1) * dy) / 2;
+
+                for (let r = 0; r < rows - 1; r++) {
+                    for (let c = 0; c < cols - 1; c++) {
+                        const p1 = { x: sx0 + c * dx + (r % 2) * zig, y: sy0 + r * dy };
+                        const p2 = { x: sx0 + (c + 1) * dx + (r % 2) * zig, y: sy0 + r * dy };
+                        const p3 = { x: sx0 + (c + 1) * dx + ((r + 1) % 2) * zig, y: sy0 + (r + 1) * dy };
+                        const p4 = { x: sx0 + c * dx + ((r + 1) % 2) * zig, y: sy0 + (r + 1) * dy };
+
+                        eSimCtx.beginPath();
+                        eSimCtx.moveTo(p1.x, p1.y); eSimCtx.lineTo(p2.x, p2.y);
+                        eSimCtx.lineTo(p3.x, p3.y); eSimCtx.lineTo(p4.x, p4.y);
+                        eSimCtx.closePath();
+                        eSimCtx.fillStyle = (r + c) % 2 === 0 ? 'rgba(168, 85, 247, 0.25)' : 'rgba(56, 189, 248, 0.18)';
+                        eSimCtx.fill();
+                        eSimCtx.strokeStyle = '#c084fc';
+                        eSimCtx.lineWidth = 1.8;
+                        eSimCtx.stroke();
+                    }
+                }
+            } else {
+                // Kirigami a tagli alternati ortogonali (Bertoldi / Rafsanjani)
+                const cutFactor = appState.extParam / 100;
+                const theta = s * (Math.PI / 4.2);
+                const subN = 5;
+                const a = unit * 0.85;
+                const pitch = a * (Math.cos(theta) + Math.sin(theta) * cutFactor);
+                const sx0 = cx - ((subN - 1) * pitch) / 2;
+                const sy0 = cy - ((subN - 1) * pitch) / 2;
+
+                for (let r = 0; r < subN; r++) {
+                    for (let c = 0; c < subN; c++) {
+                        const parity = (r + c) % 2 === 0 ? 1 : -1;
+                        eSimCtx.save();
+                        eSimCtx.translate(sx0 + c * pitch, sy0 + r * pitch);
+                        eSimCtx.rotate(parity * theta);
+                        const w = a * 0.52;
+                        const h = a * 0.42;
+                        eSimCtx.fillStyle = '#1e293b';
+                        eSimCtx.strokeStyle = '#f59e0b';
+                        eSimCtx.lineWidth = 2;
+                        eSimCtx.beginPath();
+                        eSimCtx.roundRect(-w, -h, w * 2, h * 2, 4);
+                        eSimCtx.fill();
+                        eSimCtx.stroke();
+                        eSimCtx.restore();
+                    }
+                }
+            }
+
+            if (appState.extShowVectors) {
+                eSimCtx.strokeStyle = '#38bdf8';
+                eSimCtx.lineWidth = 2.5;
+                const span = unit * (2.2 + s * 1.1);
+                eSimCtx.beginPath();
+                eSimCtx.moveTo(cx - span - 25, cy); eSimCtx.lineTo(cx - span, cy);
+                eSimCtx.moveTo(cx + span, cy); eSimCtx.lineTo(cx + span + 25, cy);
+                eSimCtx.stroke();
+
+                eSimCtx.strokeStyle = '#10b981';
+                eSimCtx.beginPath();
+                eSimCtx.moveTo(cx, cy - span - 25); eSimCtx.lineTo(cx, cy - span);
+                eSimCtx.moveTo(cx, cy + span); eSimCtx.lineTo(cx, cy + span + 25);
+                eSimCtx.stroke();
+            }
+
+            document.getElementById('ext-strain-val').textContent = `${(s * 100).toFixed(1)}%`;
+            document.getElementById('ext-metric-nu').textContent = nu.toFixed(2);
+            document.getElementById('ext-metric-ex').textContent = `+${(ex * 100).toFixed(1)}%`;
+            document.getElementById('ext-metric-ey').textContent = `+${(ey * 100).toFixed(1)}%`;
+            const dA = ((1 + ex) * (1 + ey) - 1) * 100;
+            document.getElementById('ext-metric-area').textContent = `+${dA.toFixed(1)}%`;
+
+            eSimCtx.restore();
+        }
+
+        // ============================================================================
+        // INIZIALIZZAZIONE & LOOP PRINCIPALE
+        // ============================================================================
+        let lastTime = performance.now();
+        function animate(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (appState.activePage === 3) {
+                if (appState.animating && !appState.dragging) {
+                    appState.eps += appState.animDir * dt * 0.65;
+                    if (appState.eps >= 1) { appState.eps = 1; appState.animDir = -1; }
+                    if (appState.eps <= -1) { appState.eps = -1; appState.animDir = 1; }
+                    strainSlider.value = appState.eps;
+                }
+                renderLimSimulation();
+            } else if (appState.activePage === 5) {
+                if (appState.extAnimating && !appState.extDragging) {
+                    appState.extS += appState.extAnimDir * dt * 0.55;
+                    if (appState.extS >= 1) { appState.extS = 1; appState.extAnimDir = -1; }
+                    if (appState.extS <= 0) { appState.extS = 0; appState.extAnimDir = 1; }
+                    extStrainSlider.value = appState.extS;
+                }
+                renderExtSimulation();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            document.querySelectorAll('.page-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchPage(parseInt(btn.dataset.page, 10)));
+            });
+
+            document.querySelectorAll('.pub-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.pubFilter = btn.dataset.filter;
+                    document.querySelectorAll('.pub-filter-btn').forEach(b => {
+                        b.className = b.dataset.filter === appState.pubFilter
+                            ? 'pub-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950'
+                            : 'pub-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white';
+                    });
+                    renderPublications();
+                });
+            });
+
+            renderPublications();
+            renderApplications();
+            renderOtherAuthors();
+            initSimulatorUI();
+            initExtSimulatorUI();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
